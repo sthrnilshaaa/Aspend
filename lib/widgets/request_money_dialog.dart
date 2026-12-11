@@ -12,6 +12,7 @@ import '../core/view_models/theme_view_model.dart';
 import '../core/const/app_dimensions.dart';
 import '../core/const/app_colors.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../screens/settings_page.dart';
 
 class RequestMoneyDialog extends StatelessWidget {
   final String personName;
@@ -44,7 +45,10 @@ class RequestMoneyDialog extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
-              // Navigation to settings is handled by the caller or we can use a callback
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SettingsPage()),
+              );
             },
             child: Text(l10n.openSettings),
           ),

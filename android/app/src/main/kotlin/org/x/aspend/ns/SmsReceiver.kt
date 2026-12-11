@@ -19,6 +19,8 @@ class SmsReceiver : BroadcastReceiver() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (!DetectionPrefs.isEnabled(context)) return
+
         if (intent.action == Telephony.Sms.Intents.SMS_RECEIVED_ACTION) {
             try {
                 val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)

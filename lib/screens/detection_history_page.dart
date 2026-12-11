@@ -20,6 +20,7 @@ import '../core/const/app_assets.dart';
 import '../core/view_models/theme_view_model.dart';
 import '../core/repositories/settings_repository.dart';
 import '../core/utils/transaction_parser.dart';
+import 'package:aspends_tracker/core/utils/app_haptics.dart';
 
 class DetectionHistoryPage extends StatefulWidget {
   const DetectionHistoryPage({super.key});
@@ -42,7 +43,7 @@ class _DetectionHistoryPageState extends State<DetectionHistoryPage> {
         _selectedIndices.add(index);
       }
     });
-    HapticFeedback.lightImpact();
+    AppHaptics.lightImpact();
   }
 
   void _enterSelectionMode(int index) {
@@ -50,7 +51,7 @@ class _DetectionHistoryPageState extends State<DetectionHistoryPage> {
       _isSelectionMode = true;
       _selectedIndices.add(index);
     });
-    HapticFeedback.mediumImpact();
+    AppHaptics.mediumImpact();
   }
 
   void _exitSelectionMode() {
@@ -129,7 +130,7 @@ class _DetectionHistoryPageState extends State<DetectionHistoryPage> {
             centerTitle: true,
             leading: GestureDetector(
               onTap: () {
-                HapticFeedback.lightImpact();
+                AppHaptics.lightImpact();
                 if (_isSelectionMode) {
                   _exitSelectionMode();
                 } else {
@@ -178,7 +179,7 @@ class _DetectionHistoryPageState extends State<DetectionHistoryPage> {
                   padding: const EdgeInsets.only(right: 8.0),
                   child: GestureDetector(
                     onTap: () async {
-                      HapticFeedback.lightImpact();
+                      AppHaptics.lightImpact();
                       await TransactionDetectionService
                           .recheckSkippedTransactions();
                       if (context.mounted) {
@@ -206,7 +207,7 @@ class _DetectionHistoryPageState extends State<DetectionHistoryPage> {
                   padding: const EdgeInsets.only(right: 16.0),
                   child: GestureDetector(
                     onTap: () {
-                      HapticFeedback.lightImpact();
+                      AppHaptics.lightImpact();
                       _showClearConfirmation(context);
                     },
                     child: Container(
@@ -779,7 +780,7 @@ class _HistoryCard extends StatelessWidget {
       bool isIncome, AppLocalizations l10n) {
     return ZoomTapAnimation(
       onTap: () {
-        HapticFeedback.lightImpact();
+        AppHaptics.lightImpact();
         showModalBottomSheet(
           context: context,
           isScrollControlled: true,

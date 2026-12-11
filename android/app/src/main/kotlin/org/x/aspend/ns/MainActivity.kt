@@ -71,23 +71,19 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                 }
 
-                "startKeepAliveService" -> {
+                "setDetectionEnabled" -> {
                     try {
-                        KeepAliveService.startService(this)
+                        val enabled = call.argument<Boolean>("enabled") ?: false
+                        DetectionPrefs.setEnabled(this, enabled)
+                        if (enabled) {
+                            KeepAliveService.startService(this)
+                        } else {
+                            KeepAliveService.stopService(this)
+                        }
                         result.success(true)
                     } catch (e: Exception) {
-                        Log.e(TAG, "Error starting keep alive service: ${e.message}")
-                        result.error("KEEP_ALIVE_ERROR", e.message, null)
-                    }
-                }
-
-                "stopKeepAliveService" -> {
-                    try {
-                        KeepAliveService.stopService(this)
-                        result.success(true)
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Error stopping keep alive service: ${e.message}")
-                        result.error("KEEP_ALIVE_ERROR", e.message, null)
+                        Log.e(TAG, "Error updating detection state: ${e.message}")
+                        result.error("DETECTION_STATE_ERROR", e.message, null)
                     }
                 }
 
@@ -225,7 +221,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Start keep alive service when app resumes
+        // Restart the keep alive service on resume (no-op while detection is off)
         KeepAliveService.startService(this)
 
         // Handle widget intents

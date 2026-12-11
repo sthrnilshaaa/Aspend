@@ -33,6 +33,8 @@ class ErrorHandler {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         duration: duration ?? const Duration(seconds: 3),
+        // An action would otherwise keep the bar up until tapped.
+        persist: false,
         action: SnackBarAction(
           label: l10n.okay,
           textColor: Colors.white,
@@ -74,6 +76,8 @@ class ErrorHandler {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         duration: duration ?? const Duration(seconds: 3),
+        // An action would otherwise keep the bar up until tapped.
+        persist: false,
         action: SnackBarAction(
           label: l10n.okay,
           textColor: Colors.white,
@@ -115,6 +119,8 @@ class ErrorHandler {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         duration: duration ?? const Duration(seconds: 3),
+        // An action would otherwise keep the bar up until tapped.
+        persist: false,
         action: SnackBarAction(
           label: l10n.okay,
           textColor: Colors.white,
@@ -155,6 +161,8 @@ class ErrorHandler {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         duration: duration ?? const Duration(seconds: 3),
+        // An action would otherwise keep the bar up until tapped.
+        persist: false,
         action: SnackBarAction(
           label: l10n.okay,
           textColor: Colors.white,

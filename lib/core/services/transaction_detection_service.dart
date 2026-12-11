@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:aspends_tracker/core/models/detection_history.dart';
 import 'package:aspends_tracker/core/models/transaction.dart';
 import 'package:aspends_tracker/core/utils/transaction_parser.dart';
+import 'package:aspends_tracker/core/utils/transaction_utils.dart';
 import 'package:aspends_tracker/core/repositories/transaction_repository.dart';
 import 'package:aspends_tracker/core/repositories/settings_repository.dart';
 import 'package:aspends_tracker/core/services/currency_service.dart';
@@ -29,11 +30,18 @@ class TransactionDetectionService {
         await startMonitoring();
         await _processPendingNotifications();
         await scanHistory();
+      } else {
+        // Re-sync the native flag on every launch so nothing keeps running in
+        // the background while detection is off (e.g. after a backup restore).
+        await stopMonitoring();
       }
 
       // Load ignored patterns into parser
       final ignored = _settingsRepo.getIgnoredPatterns();
       TransactionParser.dynamicIgnoredPatterns = List<String>.from(ignored);
+
+      // Load built-in keyword edits/removals + user-added keywords
+      refreshKeywordConfig();
 
       // Run auto-delete if enabled
       await deleteOldUndetectedHistory();
@@ -45,6 +53,18 @@ class TransactionDetectionService {
   static Future<void> updateIgnoredPatterns(List<String> patterns) async {
     TransactionParser.dynamicIgnoredPatterns = patterns;
     await _settingsRepo.setIgnoredPatterns(patterns);
+  }
+
+  /// Re-reads built-in keyword overrides + user-added keywords from
+  /// Settings and rebuilds the parser's live income/expense keyword lists.
+  /// Called on init and again after every add/edit/remove in Settings >
+  /// Detection Keywords so a change affects the very next message parsed,
+  /// with no restart needed.
+  static void refreshKeywordConfig() {
+    TransactionParser.applyKeywordConfig(
+      builtInOverrides: _settingsRepo.getBuiltInKeywordOverrides(),
+      customKeywords: _settingsRepo.getCustomDetectionKeywords(),
+    );
   }
 
   static Future<void> _processPendingNotifications() async {
@@ -89,7 +109,7 @@ class TransactionDetectionService {
   static Future<void> startMonitoring() async {
     try {
       await _startNotificationMonitoring();
-      await NativeBridge.startKeepAliveService();
+      await NativeBridge.setDetectionEnabled(true);
       _startRecheckTimer();
       recheckSkippedTransactions();
       debugPrint('Transaction detection monitoring started successfully');
@@ -101,7 +121,7 @@ class TransactionDetectionService {
   static Future<void> stopMonitoring() async {
     try {
       _recheckTimer?.cancel();
-      await NativeBridge.stopKeepAliveService();
+      await NativeBridge.setDetectionEnabled(false);
       debugPrint('Transaction detection monitoring stopped');
     } catch (e) {
       debugPrint('Error stopping transaction detection: $e');
@@ -254,11 +274,7 @@ class TransactionDetectionService {
 
   static Future<bool> _isDuplicateHash(String text) async {
     try {
-      // Normalize text: lowercase, remove non-alphanumeric, remove extra whitespace
-      final normalized = text.toLowerCase()
-          .replaceAll(RegExp(r'[^a-z0-9]'), '')
-          .trim();
-      final hash = normalized.hashCode.toString();
+      final hash = TransactionUtils.normalizeText(text).hashCode.toString();
       
       final history = _transactionRepo.getDetectionHistory();
       
@@ -268,10 +284,8 @@ class TransactionDetectionService {
           : history;
       
       return recent.any((e) {
-        final eNormalized = e.text.toLowerCase()
-            .replaceAll(RegExp(r'[^a-z0-9]'), '')
-            .trim();
-        return eNormalized.hashCode.toString() == hash && 
+        final eNormalized = TransactionUtils.normalizeText(e.text);
+        return eNormalized.hashCode.toString() == hash &&
             DateTime.now().difference(e.timestamp).inHours < 48;
       });
     } catch (e) {

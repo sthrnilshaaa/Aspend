@@ -56,6 +56,7 @@
   "upiIdDesc": "धन अनुरोधों के लिए अपनी UPI आईडी सेट करें",
   "upiName": "प्रदर्शित होने वाला नाम",
   "upiNameDesc": "वैकल्पिक: UPI अनुरोध में दिखाया गया नाम",
+  "personUpiIdHelp": "UPI भारत का तुरंत भुगतान नेटवर्क है (फ़ॉर्मैट: name@bank)। यह फ़ील्ड तभी दिखता है जब आपकी ऐप मुद्रा भारतीय रुपया (₹) हो।",
   "analytics": "एनालिटिक्स",
   "people": "लोग",
   "charts": "चार्ट",
@@ -83,6 +84,14 @@
   },
   "patternsIgnored": "{count} पैटर्न को स्थायी रूप से अनदेखा कर दिया गया",
   "@patternsIgnored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transactionsCount": "{count} लेनदेन",
+  "@transactionsCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -125,10 +134,10 @@
   "howItWorksTitle4": "4. अल्टीमेट प्राइवेसी लॉक",
   "howItWorksDesc4": "कोई सर्वर नहीं, कोई वेब अनुरोध नहीं। आपका वित्तीय डेटा एन्क्रिप्टेड हाइव स्टोरेज के अंदर स्थानीय रूप से सुरक्षित है।",
   "autoDetectionSetup": "ऑटो-डिटेक्शन सेटअप",
-  "autoDetectionSetupDesc": "लेनदेन का स्वचालित रूप से पता लगाने के लिए, हमें विशिष्ट अनुमतियों की आवश्यकता होती है। सभी बैंकिंग और लेनदेन ऐप्स की सुरक्षित निगरानी की जाएगी।",
-  "notificationAccess": "1. अधिसूचना पहुंच",
+  "autoDetectionSetupDesc": "लेन-देन अपने आप पहचानने के लिए Aspends को एसएमएस अनुमति चाहिए। नोटिफ़िकेशन एक्सेस वैकल्पिक है और इससे पेमेंट ऐप्स के अलर्ट भी पकड़े जाते हैं। सब कुछ आपके डिवाइस पर, पूरी तरह ऑफ़लाइन पढ़ा जाता है — आपके संदेश कभी अपलोड या साझा नहीं किए जाते।",
+  "notificationAccess": "2. अधिसूचना पहुंच (वैकल्पिक)",
   "notificationAccessDesc": "हमें बैंक और भुगतान ऐप्स से लेनदेन अलर्ट पढ़ने की अनुमति देता है।",
-  "smsPermission": "2. एसएमएस अनुमति",
+  "smsPermission": "1. एसएमएस अनुमति",
   "smsPermissionDesc": "आपके बैंक से लेनदेन एसएमएस पढ़ने में सक्षम बनाता है।",
   "finishSetup": "सेटअप समाप्त करें",
   "grant": "अनुदान",
@@ -194,6 +203,15 @@
   "readyTitle": "शुरू करने के लिए तैयार हैं?",
   "readySubtitle": "आइए अपनी यात्रा शुरू करें",
   "readyDesc": "तुम सब सेट हो! अपने वित्त पर नज़र रखना शुरू करें और आज ही अपने पैसे पर नियंत्रण रखें।",
+  "introFeaturesLabel": "आप क्या कर सकते हैं",
+  "introCurrencyTitle": "अपनी मुद्रा चुनें",
+  "introCurrencySubtitle": "हर राशि, आपकी मुद्रा में",
+  "introCurrencyDesc": "वह मुद्रा चुनें जिसका आप रोज़ उपयोग करते हैं। हम हर राशि उसी अनुसार दिखाएंगे — आप इसे कभी भी सेटिंग्स में बदल सकते हैं।",
+  "introCurrencyDetectedLabel": "आपके डिवाइस से पहचानी गई",
+  "introTrustOffline": "100% डिवाइस पर",
+  "introTrustPrivate": "कुछ भी कभी अपलोड नहीं होता",
+  "introTrustControl": "कभी भी बंद करें",
+  "introAutoDetectOffLabel": "ऑटो-डिटेक्शन बंद है",
   "settingUpApp": "आपका ऐप सेट किया जा रहा है...",
   "skip": "छोडना",
   "next": "अगला",
@@ -282,10 +300,10 @@
   "listeningHint": "सुनना...",
   "keepSpeaking": "बोलते रहो...",
   "done": "हो गया",
-  "fullBackupTitle": "पूर्ण बैकअप (JSON)",
-  "fullBackupDesc": "सभी डेटा का JSON पर बैकअप लें",
-  "restoreBackupTitle": "बैकअप पुनर्स्थापित करें (JSON)",
-  "restoreBackupDesc": "JSON बैकअप से सभी डेटा पुनर्स्थापित करें",
+  "fullBackupTitle": "पूर्ण बैकअप",
+  "fullBackupDesc": "सारा डेटा और रसीद की तस्वीरें एक फ़ाइल में सहेजें",
+  "restoreBackupTitle": "बैकअप पुनर्स्थापित करें",
+  "restoreBackupDesc": "बैकअप फ़ाइल से अपना डेटा पुनर्स्थापित करें",
   "backupCompleted": "बैकअप पूरा हुआ!",
   "backupFailed": "बैकअप विफल: {error}",
   "@backupFailed": {
@@ -379,6 +397,17 @@
   "showDetectionHistorySubtitle": "पहचानी गई लेन-देन के विस्तृत लॉग देखें",
   "autoDeleteUndetectedTitle": "अनडिटेक्टेड इतिहास स्वतः हटाएं",
   "autoDeleteUndetectedSubtitle": "12 घंटे बाद अनडिटेक्टेड आइटम हटाएं",
+  "detectionKeywordsTitle": "डिटेक्शन कीवर्ड",
+  "detectionKeywordsSubtitle": "वे शब्द जो ऑटो-डिटेक्शन को ट्रिगर करते हैं",
+  "detectionKeywordsSheetDesc": "ये शब्द या छोटे वाक्यांश आने वाले बैंक संदेशों से मिलाए जाते हैं ताकि आय (हरा) और खर्च (लाल) लेनदेन को स्वचालित रूप से पहचाना जा सके। किसी भी कीवर्ड को संपादित या हटाने के लिए उस पर टैप करें।",
+  "keywordsInYourLanguage": "आपकी भाषा में",
+  "keywordsEnglishSection": "अंग्रेज़ी",
+  "keywordsOtherSection": "अन्य",
+  "noKeywordsYet": "अभी तक कोई कीवर्ड नहीं",
+  "addKeywordTitle": "कीवर्ड जोड़ें",
+  "keywordHint": "जैसे: जमा हुआ, या 'पैसा मिला' जैसा छोटा वाक्यांश",
+  "editKeywordTitle": "कीवर्ड संपादित करें",
+  "removeKeyword": "कीवर्ड हटाएं",
   "testParserDiagnosticTitle": "पार्सर डायग्नोस्टिक टेस्ट",
   "testParserDiagnosticDesc": "यह देखने के लिए एक नमूना नोटिफिकेशन संदेश दर्ज करें कि हमारा पार्सर इसे कैसे संभालता है।",
   "pasteNotificationHint": "यहां नोटिफिकेशन टेक्स्ट पेस्ट करें...",
@@ -481,6 +510,7 @@
       }
     }
   },
+  "chooseIconLabel": "आइकन चुनें",
   "monthlyLimitSubtitle": "मासिक सीमा: {budget}",
   "@monthlyLimitSubtitle": {
     "placeholders": {
@@ -648,27 +678,463 @@
   "lowestLabel": "सबसे कम",
   "glassBlurEffectsTitle": "ग्लास ब्लर इफ़ेक्ट",
   "glassBlurEffectsSubtitle": "ग्लास पैनल और डायलॉग पर हल्का ब्लर प्रभाव — इसमें अधिक प्रोसेसिंग पावर लगती है, पुराने डिवाइस पर बेहतर प्रदर्शन के लिए इसे बंद करें।",
-  "tourBalanceCardTitle": "Your Balance",
-  "tourBalanceCardDesc": "Tap for income & expense details. Long-press to edit your starting balance.",
-  "tourAddIncomeTitle": "Add Income",
-  "tourAddIncomeDesc": "Log money you've received.",
-  "tourMicTitle": "Record by Voice",
-  "tourMicDesc": "Press and hold, say the amount and what it was for, then release — it's saved automatically.",
-  "tourAddExpenseTitle": "Add Expense",
-  "tourAddExpenseDesc": "Log money you've spent.",
-  "tourAddPersonTitle": "Add a Person",
-  "tourAddPersonDesc": "Track what you owe each other over time.",
-  "tourPersonCardTitle": "Open Their Ledger",
-  "tourPersonCardDesc": "Tap a card to see the full history with this person and settle up.",
-  "tourPayNowTitle": "Settle Up",
-  "tourPayNowDesc": "Pay what you owe them directly via UPI.",
-  "tourEditPersonTitle": "Edit Person",
-  "tourEditPersonDesc": "Change their name or photo.",
-  "tourDeletePersonTitle": "Careful — Long-Press Deletes",
-  "tourDeletePersonDesc": "Long-pressing this header permanently deletes this person and their history. You'll be asked to confirm first.",
-  "tourDeleteTxTitle": "Long-Press to Delete",
-  "tourDeleteTxDesc": "Tap a transaction to edit it, or long-press to delete it.",
-  "replayTipsTitle": "Show Tips Again",
-  "replayTipsSubtitle": "Replay the pointer-hint tours on Home, People, and Person Details.",
-  "replayTipsDone": "Tips will show again next time you open those screens."
+  "tourBalanceCardTitle": "आपका बैलेंस",
+  "tourBalanceCardDesc": "आय और व्यय का विवरण देखने के लिए टैप करें। शुरुआती बैलेंस बदलने के लिए देर तक दबाएँ।",
+  "tourAddIncomeTitle": "आय जोड़ें",
+  "tourAddIncomeDesc": "मिला हुआ पैसा दर्ज करें।",
+  "tourMicTitle": "आवाज़ से दर्ज करें",
+  "tourMicDesc": "दबाकर रखें, रकम और कारण बोलें, फिर छोड़ दें — यह अपने आप सहेज लिया जाएगा।",
+  "tourAddExpenseTitle": "व्यय जोड़ें",
+  "tourAddExpenseDesc": "खर्च किया हुआ पैसा दर्ज करें।",
+  "tourAddPersonTitle": "व्यक्ति जोड़ें",
+  "tourAddPersonDesc": "देखें कि आप एक-दूसरे के कितने देनदार हैं।",
+  "tourPersonCardTitle": "उनका खाता खोलें",
+  "tourPersonCardDesc": "इस व्यक्ति के साथ पूरा इतिहास देखने और हिसाब चुकाने के लिए कार्ड पर टैप करें।",
+  "tourPayNowTitle": "हिसाब चुकाएँ",
+  "tourPayNowDesc": "जो आपको देना है, सीधे UPI से चुकाएँ।",
+  "tourEditPersonTitle": "व्यक्ति संपादित करें",
+  "tourEditPersonDesc": "उनका नाम या फ़ोटो बदलें।",
+  "tourDeletePersonTitle": "सावधान — देर तक दबाने पर हटता है",
+  "tourDeletePersonDesc": "इस हेडर को देर तक दबाने से व्यक्ति और उनका पूरा इतिहास हमेशा के लिए हट जाएगा। पहले आपसे पुष्टि माँगी जाएगी।",
+  "tourDeleteTxTitle": "हटाने के लिए देर तक दबाएँ",
+  "tourDeleteTxDesc": "लेनदेन संपादित करने के लिए उस पर टैप करें, या हटाने के लिए देर तक दबाएँ।",
+  "replayTipsTitle": "सुझाव फिर से दिखाएँ",
+  "replayTipsSubtitle": "हर स्क्रीन पर संकेत वाले टूर फिर से चलाएँ।",
+  "replayTipsDone": "इन स्क्रीन को अगली बार खोलने पर सुझाव फिर से दिखेंगे।",
+  "undo": "Undo",
+  "transactionDeleted": "Transaction deleted",
+  "rangeCustom": "Custom",
+  "selectDateRangeTitle": "Select Date Range",
+  "filterSectionTitle": "Filter",
+  "allCategories": "All Categories",
+  "allAccounts": "All Accounts",
+  "clearFilters": "Clear Filters",
+  "searchSettingsHint": "Search settings",
+  "noSettingsFound": "No matching settings",
+  "micBlockedTitle": "Microphone Blocked",
+  "micBlockedDesc": "You've denied microphone access. Enable it in system settings to use voice input.",
+  "noResultsInRangeHint": "No matches in the selected range.",
+  "searchAllTime": "Search all time",
+  "exportRangeTitle": "Export Range",
+  "exportRangeAll": "All Time",
+  "exportRangeCustom": "Custom Range",
+  "hapticFeedbackTitle": "Haptic Feedback",
+  "hapticFeedbackDesc": "Vibrate on taps and actions",
+  "transferLabel": "Transfer",
+  "transferBetweenAccounts": "This is a transfer between my own accounts",
+  "toAccountLabel": "To Account",
+  "transferDesc": "Moves money between your own accounts — not counted as income or expense",
+  "accountsMustDiffer": "Choose two different accounts",
+  "multiplePeopleMentioned": "Mentioned more than one person, so this wasn't auto-linked. Add the split manually.",
+  "syncingTooltip": "Checking for new bank messages…",
+  "deleteItemTitle": "Delete this item?",
+  "deleteItemInUseDesc": "It's used by existing transactions — they'll keep their current label. This only removes it from the picker.",
+  "hideAmounts": "Hide amounts",
+  "showAmounts": "Show amounts",
+  "currencyChangeWarningTitle": "Change currency?",
+  "currencyChangeWarningDesc": "This only changes how amounts are displayed. Existing transaction amounts are not converted.",
+  "transactionTypeLabel": "Type",
+  "reviewBeforeSaving": "Review before saving",
+  "invalidAmount": "Enter a valid amount greater than zero",
+  "staleTransactionError": "Couldn't save that change — please reopen this transaction and try again.",
+  "alsoAddToMainTransactions": "Also add to main transactions",
+  "forPersonLabel": "For {name}",
+  "@forPersonLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyNameError": "Please enter a name",
+  "personNameExists": "A person with this name already exists",
+  "todayLabel": "Today",
+  "yesterdayLabel": "Yesterday",
+  "importSmsTitle": "एसएमएस से आयात करें",
+  "importSmsSubtitle": "अपने एसएमएस इनबॉक्स में पिछले लेनदेन खोजें",
+  "importRangeAllTitle": "सभी संदेश",
+  "importRangeAllDesc": "पूरा एसएमएस इनबॉक्स स्कैन करें",
+  "importRangeDateTitle": "किसी तारीख से",
+  "importRangeDateDesc": "किसी तारीख से आज तक स्कैन करें",
+  "importPickDateHelp": "इस तारीख से संदेश आयात करें",
+  "importScanning": "आपके संदेश स्कैन किए जा रहे हैं…",
+  "importNothingFound": "कोई नया लेनदेन नहीं मिला",
+  "importNothingFoundDesc": "इस अवधि का कोई संदेश ऑटो डिटेक्शन से मेल नहीं खाया, या वह पहले से आपके इतिहास में मौजूद है।",
+  "importPermissionTitle": "एसएमएस एक्सेस चाहिए",
+  "importPermissionDesc": "एसएमएस एक्सेस की अनुमति दें ताकि Aspends आपके बैंक और भुगतान संदेश ढूंढ सके।",
+  "importFoundCount": "{count} मिले",
+  "@importFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSelectAll": "सभी चुनें",
+  "importDeselectAll": "सभी का चयन हटाएं",
+  "importConfirmButton": "चयनित {count} आयात करें",
+  "@importConfirmButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "आयात पूर्ण: {count} जोड़े गए",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tourWalletsTitle": "आपके खाते",
+  "tourWalletsDesc": "हर खाते का बैलेंस देखने के लिए स्वाइप करें; नीचे की सूची उसी खाते की हो जाती है। नाम बदलने या हटाने के लिए कार्ड को देर तक दबाएँ। आख़िरी कार्ड नया खाता जोड़ता है।",
+  "tourDetectionTitle": "ऑटो डिटेक्शन",
+  "tourDetectionDesc": "बैंक एसएमएस और भुगतान नोटिफ़िकेशन अपने आप दर्ज होते हैं। जो मिला उसे देखने के लिए टैप करें।",
+  "tourSearchTitle": "खोजें और फ़िल्टर करें",
+  "tourSearchDesc": "अपने लेनदेन खोजें, या फ़िल्टर बटन दबाकर श्रेणी या खाते के अनुसार क्रमबद्ध और फ़िल्टर करें।",
+  "tourHomeTxTitle": "लेनदेन का विवरण",
+  "tourHomeTxDesc": "विवरण देखने के लिए लेनदेन पर टैप करें, फिर उसे संपादित या हटाएँ।",
+  "tourPeopleSearchTitle": "खोजें और क्रमबद्ध करें",
+  "tourPeopleSearchDesc": "नाम से किसी को खोजें, या फ़िल्टर बटन दबाकर नाम या बैलेंस के अनुसार क्रमबद्ध करें।",
+  "tourPersonSummaryTitle": "किसे कितना देना है",
+  "tourPersonSummaryDesc": "दिखाता है कि उन्हें आपको देना है या आपको उन्हें, और कुल रकम।",
+  "tourRequestMoneyTitle": "पैसे माँगें",
+  "tourRequestMoneyDesc": "UPI QR कोड दिखाएँ ताकि वे तुरंत भुगतान कर सकें।",
+  "tourPersonSortTitle": "इतिहास क्रमबद्ध करें",
+  "tourPersonSortDesc": "लेनदेन को सबसे नए, सबसे पुराने, सबसे ज़्यादा या सबसे कम रकम के अनुसार लगाएँ।",
+  "tourPersonActionsTitle": "जोड़ें और हिसाब चुकाएँ",
+  "tourPersonActionsDesc": "जब उन्हें आपको ज़्यादा देना हो तो + दबाएँ, और जब आपको ज़्यादा देना हो तो −। “संतुलन व्यवस्थित करें” कुल रकम बराबर कर देता है।",
+  "tourChartsRangeTitle": "अवधि चुनें",
+  "tourChartsRangeDesc": "सभी, दिन, सप्ताह, माह और वर्ष के बीच बदलें — नीचे सब कुछ उसी के अनुसार बदल जाता है।",
+  "tourChartsStatsTitle": "आय और व्यय",
+  "tourChartsStatsDesc": "कुल रकम के पीछे के लेनदेन देखने के लिए किसी भी कार्ड पर टैप करें।",
+  "tourChartsTabsTitle": "चार्ट देखें",
+  "tourChartsTabsDesc": "आँकड़े देखने के लिए किसी बार को छुएँ, और इतिहास फ़िल्टर करने के लिए नीचे किसी श्रेणी पर टैप करें।",
+  "tourSettingsSearchTitle": "सेटिंग खोजें",
+  "tourSettingsSearchDesc": "किसी भी सेटिंग तक सीधे पहुँचने के लिए टाइप करें।",
+  "tourSettingsDetectionTitle": "ऑटो डिटेक्शन",
+  "tourSettingsDetectionDesc": "बैंक एसएमएस और नोटिफ़िकेशन से अपने आप पहचान चालू करें। सब कुछ आपके फ़ोन में ही रहता है।",
+  "tourSettingsBackupTitle": "अपना डेटा बैकअप करें",
+  "tourSettingsBackupDesc": "यहाँ कोई खाता या सर्वर नहीं है, इसलिए डेटा सुरक्षित रखने के लिए यहाँ पूरा बैकअप बनाएँ।",
+  "tourSettingsReplayTitle": "ये सुझाव फिर देखें",
+  "tourSettingsReplayDesc": "सभी टूर फिर से देखने के लिए कभी भी यहाँ टैप करें।",
+  "budgets": "बजट",
+  "categoryBudgets": "श्रेणी बजट",
+  "categoryBudgetsDesc": "हर श्रेणी के लिए खर्च सीमा तय करें",
+  "categoryBudgetsCount": "सक्रिय बजट: {count}",
+  "@categoryBudgetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addBudget": "बजट जोड़ें",
+  "editBudget": "बजट संपादित करें",
+  "periodWeekly": "साप्ताहिक",
+  "periodMonthly": "मासिक",
+  "periodYearly": "वार्षिक",
+  "budgetSpentOf": "{limit} में से {spent}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLeft": "{amount} शेष",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetDaysLeft": "इस अवधि में शेष दिन: {count}",
+  "@budgetDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetDailyAllowance": "आप प्रतिदिन {amount} खर्च कर सकते हैं",
+  "@budgetDailyAllowance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNoBudgetsTitle": "अभी कोई श्रेणी बजट नहीं",
+  "budgetNoBudgetsDesc": "किसी श्रेणी के लिए सीमा जोड़ें और खर्च के साथ शेष राशि देखें।",
+  "budgetDuplicate": "इस अवधि के लिए इस श्रेणी का बजट पहले से मौजूद है",
+  "budgetSaved": "बजट सहेजा गया",
+  "deleteBudgetTitle": "यह बजट हटाएँ?",
+  "deleteBudgetDesc": "आपके लेन-देन प्रभावित नहीं होंगे।",
+  "selectCategoryPrompt": "एक श्रेणी चुनें",
+  "budgetBiggestExpenses": "सबसे बड़े खर्च",
+  "budgetNoSpendingYet": "इस अवधि में अभी कोई खर्च नहीं",
+  "backupProtectTitle": "इस बैकअप को सुरक्षित करें?",
+  "backupProtectDesc": "बैकअप फ़ाइल को एन्क्रिप्ट करने के लिए पासवर्ड जोड़ें, या बिना पासवर्ड सहेजने के लिए खाली छोड़ दें। भूला हुआ पासवर्ड वापस नहीं पाया जा सकता।",
+  "backupPasswordOptionalLabel": "पासवर्ड (वैकल्पिक)",
+  "backupPasswordRepeatLabel": "पासवर्ड दोहराएँ",
+  "backupPasswordMismatch": "पासवर्ड मेल नहीं खाते",
+  "backupPasswordTooShort": "कम से कम 8 अक्षर उपयोग करें",
+  "backupCreateAction": "बैकअप बनाएँ",
+  "backupPasswordNeededTitle": "बैकअप पासवर्ड",
+  "backupPasswordNeededDesc": "यह बैकअप पासवर्ड से सुरक्षित है।",
+  "backupPasswordWrong": "इस पासवर्ड से बैकअप नहीं खुला",
+  "passwordLabel": "पासवर्ड",
+  "restoreAction": "पुनर्स्थापित करें",
+  "goals": "लक्ष्य",
+  "goalsDesc": "किसी चीज़ के लिए बचत करें और खरीदी गई चीज़ें टिक करें",
+  "goalsCount": "लक्ष्य: {count}",
+  "@goalsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addGoal": "लक्ष्य जोड़ें",
+  "editGoal": "लक्ष्य संपादित करें",
+  "goalTitleLabel": "यह किसके लिए है?",
+  "goalTargetLabel": "लक्ष्य राशि (वैकल्पिक)",
+  "goalTargetHelp": "चेकलिस्ट के कुल योग का उपयोग करने के लिए खाली छोड़ें",
+  "goalDeadlineLabel": "लक्ष्य तिथि",
+  "goalNoDeadline": "कोई लक्ष्य तिथि नहीं",
+  "goalNoGoalsTitle": "अभी कोई लक्ष्य नहीं",
+  "goalNoGoalsDesc": "यात्रा, गैजेट या शादी के लिए लक्ष्य बनाएँ, ज़रूरी चीज़ों की सूची बनाएँ और उसे पूरा होते देखें।",
+  "goalSaved": "लक्ष्य सहेजा गया",
+  "deleteGoalTitle": "यह लक्ष्य हटाएँ?",
+  "deleteGoalDesc": "इसकी चेकलिस्ट भी हटा दी जाएगी।",
+  "goalFundedOf": "{target} में से {funded}",
+  "@goalFundedOf": {
+    "placeholders": {
+      "funded": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSavedLabel": "अलग रखा",
+  "goalBoughtLabel": "खरीदा",
+  "goalRemainingLabel": "अभी चाहिए",
+  "goalPerMonth": "समय पर पहुँचने के लिए हर महीने {amount} अलग रखें",
+  "@goalPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDaysLeft": "शेष दिन: {count}",
+  "@goalDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalOverdue": "लक्ष्य तिथि निकल चुकी है",
+  "goalReached": "लक्ष्य पूरा हुआ",
+  "goalUpdateSavings": "बचत अपडेट करें",
+  "goalSavingsLabel": "अलग रखी गई राशि",
+  "goalChecklist": "चेकलिस्ट",
+  "goalChecklistProgress": "{total} में से {done} पूरे",
+  "@goalChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addItem": "आइटम जोड़ें",
+  "editItem": "आइटम संपादित करें",
+  "goalItemTitleLabel": "आइटम",
+  "goalItemPriceLabel": "कीमत (वैकल्पिक)",
+  "goalItemLinkLabel": "दुकान या लिंक (वैकल्पिक)",
+  "goalNoItems": "चेकलिस्ट में अभी कुछ नहीं है",
+  "goalItemRequired": "नाम दर्ज करें",
+  "sortAdded": "जोड़े जाने का क्रम",
+  "sortPendingFirst": "पहले बिना खरीदे",
+  "sortCheapest": "सबसे सस्ता",
+  "sortMostExpensive": "सबसे महँगा",
+  "goalLogExpense": "खर्च के रूप में जोड़ें",
+  "goalItemBought": "“{title}” को खरीदा हुआ चिह्नित किया",
+  "@goalItemBought": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pinGoal": "होम पर पिन करें",
+  "unpinGoal": "होम से अनपिन करें",
+  "openLink": "लिंक खोलें",
+  "paste": "पेस्ट करें",
+  "netFlowTitle": "शुद्ध प्रवाह",
+  "netFlowDesc": "आय में से खर्च घटाकर चलता कुल",
+  "netFlowNeedsMoreDays": "रुझान देखने के लिए एक से अधिक दिनों के लेन-देन जोड़ें",
+  "savingsRate": "बचत दर",
+  "spendingVsPrevious": "पिछली अवधि की तुलना में खर्च",
+  "recurringTitle": "आवर्ती लेन-देन",
+  "recurringDesc": "किराया, वेतन, सब्सक्रिप्शन — समय पर अपने आप दर्ज",
+  "recurringCount": "सक्रिय: {count}",
+  "@recurringCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addRecurring": "आवर्ती जोड़ें",
+  "editRecurring": "आवर्ती संपादित करें",
+  "recurringNameLabel": "नाम (जैसे किराया)",
+  "recurringNextDateLabel": "अगली तिथि",
+  "recurringEndDateLabel": "समाप्ति",
+  "recurringNoEnd": "कभी नहीं",
+  "recurringAutoPostTitle": "अपने आप जोड़ें",
+  "recurringAutoPostOnDesc": "तिथि आने पर आपके लेन-देन में दर्ज हो जाएगा",
+  "recurringAutoPostOffDesc": "आपको याद दिलाया जाएगा और आप इसे दर्ज या छोड़ सकते हैं",
+  "recurringSaved": "आवर्ती लेन-देन सहेजा गया",
+  "deleteRecurringTitle": "यह आवर्ती लेन-देन हटाएँ?",
+  "deleteRecurringDesc": "इसके द्वारा पहले से जोड़े गए लेन-देन बने रहेंगे।",
+  "recurringEmptyTitle": "अभी कुछ आवर्ती नहीं",
+  "recurringEmptyDesc": "किराया, वेतन या सब्सक्रिप्शन एक बार जोड़ें और यह समय पर दर्ज होता रहेगा।",
+  "recurringDueNow": "अभी देय",
+  "recurringAllRules": "सभी आवर्ती",
+  "recurringWaitingCount": "प्रतीक्षारत बार: {count}",
+  "@recurringWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recurringRecordNow": "दर्ज करें",
+  "recurringRecorded": "लेन-देन दर्ज किया गया",
+  "recurringNextOn": "अगला: {date}",
+  "@recurringNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPaused": "रुका हुआ",
+  "recurringDueTitle": "आज देय: {name}",
+  "@recurringDueTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPostedCount": "दर्ज किए गए आवर्ती लेन-देन: {count}",
+  "@recurringPostedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDaily": "दैनिक",
+  "selectAccountPrompt": "एक खाता चुनें",
+  "remindersSection": "रिमाइंडर और आवर्ती",
+  "dailyReminderSettingTitle": "दैनिक रिमाइंडर",
+  "dailyReminderSettingDesc": "हर दिन {time} बजे",
+  "@dailyReminderSettingDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReminderOffDesc": "अपना खर्च दर्ज करने के लिए याद दिलाएँ",
+  "dailyReminderTitle": "आज का खर्च दर्ज करें",
+  "dailyReminderBody": "आज के लेन-देन जोड़ने के लिए एक पल निकालें।",
+  "remindersChannelName": "रिमाइंडर",
+  "notificationsDenied": "Aspends के लिए नोटिफ़िकेशन बंद हैं। रिमाइंडर पाने के लिए सिस्टम सेटिंग्स में अनुमति दें।",
+  "subcategoryOfLabel": "किसकी उप-श्रेणी",
+  "subcategoryNone": "कोई नहीं (मुख्य स्तर)",
+  "budgetIncludes": "शामिल: {names}",
+  "@budgetIncludes": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyTitle": "{wallet} की मुद्रा",
+  "@walletCurrencyTitle": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyDesc": "इस वॉलेट की राशियाँ इसी मुद्रा में दर्ज और दिखाई जाती हैं।",
+  "exchangeRateLabel": "1 {code} = कितने {base}",
+  "@exchangeRateLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeRateHelp": "इस वॉलेट को कुल योग, बजट और चार्ट में शामिल करने के लिए उपयोग होता है। कुछ भी ऑनलाइन नहीं लिया जाता — जब चाहें इसे बदलें।",
+  "exchangeRateInvalid": "शून्य से बड़ी दर दर्ज करें",
+  "walletCurrencySaved": "वॉलेट की मुद्रा अपडेट की गई",
+  "appColorDefault": "डिफ़ॉल्ट",
+  "adaptiveColorDesc": "आपके सिस्टम के रंगों का उपयोग करता है। Android 12 और बाद के संस्करणों में ये आपके वॉलपेपर के अनुसार होते हैं।",
+  "netLabel": "शुद्ध",
+  "incomeVsSpendingTitle": "आय बनाम खर्च",
+  "spendingByCategoryTitle": "श्रेणी के अनुसार खर्च",
+  "spendingByCategoryDesc": "नीचे का इतिहास फ़िल्टर करने के लिए श्रेणी पर टैप करें",
+  "weekdayTitle": "आप कब खर्च करते हैं",
+  "weekdayDesc": "सप्ताह के दिन के अनुसार कुल खर्च",
+  "showAll": "सभी {count} दिखाएँ",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showLess": "कम दिखाएँ",
+  "vsPreviousPeriod": "पिछली अवधि से",
+  "previousPeriod": "पिछली अवधि",
+  "nextPeriod": "अगली अवधि",
+  "jumpToCurrent": "वर्तमान अवधि पर जाएँ",
+  "aboutRate": "रेट करें",
+  "aboutShare": "साझा करें",
+  "aboutSource": "सोर्स",
+  "aboutSupport": "सहायता",
+  "aboutShareText": "मैं Aspends से अपना खर्च ट्रैक करता हूँ — निजी, ऑफ़लाइन और मुफ़्त: {url}",
+  "@aboutShareText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutVersion": "संस्करण",
+  "aboutVersionCopied": "संस्करण कॉपी किया गया",
+  "navTabSemantic": "{label} टैब",
+  "pressBackAgainToExit": "बाहर निकलने के लिए फिर से वापस दबाएँ"
 }

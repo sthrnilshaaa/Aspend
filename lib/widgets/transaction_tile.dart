@@ -12,12 +12,16 @@ import '../core/view_models/transaction_view_model.dart';
 import '../core/view_models/theme_view_model.dart';
 import '../core/utils/transaction_utils.dart';
 import 'add_transaction_dialog.dart';
+import 'image_preview_widgets.dart';
 import '../core/utils/responsive_utils.dart';
 import '../core/const/app_colors.dart';
+import '../core/const/app_constants.dart';
 import '../core/const/app_dimensions.dart';
 import '../core/const/app_typography.dart';
 import '../core/utils/blur_utils.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'package:aspends_tracker/core/utils/app_haptics.dart';
+import '../core/utils/undo_snackbar.dart';
 
 class TransactionTile extends StatefulWidget {
   final Transaction transaction;
@@ -52,9 +56,15 @@ class _TransactionTileState extends State<TransactionTile> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final isDark = context.select<ThemeViewModel, bool>((vm) => vm.isDarkMode);
+    // .select isn't safe here — this widget is built by a SliverList.builder
+    // itemBuilder, and Provider can't track selector state across recycled
+    // Sliver elements (throws "Tried to use context.select inside a
+    // SliverList/SliverGridView" instead of just working).
+    final themeVm = context.watch<ThemeViewModel>();
+    final isDark = themeVm.isDarkMode;
+    // The symbol of the wallet the transaction was made in.
     final currencySymbol =
-        context.select<ThemeViewModel, String>((vm) => vm.currencySymbol);
+        themeVm.converter.symbolFor(widget.transaction.account);
     final color =
         TransactionUtils.getCategoryColor(widget.transaction.category);
     final iconSvg =
@@ -179,15 +189,23 @@ class _TransactionTileState extends State<TransactionTile> {
                           // const SizedBox(height: 2),
                           Row(
                             children: [
-                              Text(
-                                widget.transaction.category.isNotEmpty
-                                    ? widget.transaction.category
-                                    : l10n.uncategorized,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: AppTypography.fontSizeSmall,
-                                  fontWeight: AppTypography.fontWeightMedium,
-                                  color: theme.colorScheme.onSurface.withValues(
-                                      alpha: 0.5), // Elegant subtle subtitle
+                              // Flexible: a long category name is cut
+                              // short instead of overflowing the row.
+                              Flexible(
+                                child: Text(
+                                  widget.transaction.category.isNotEmpty
+                                      ? widget.transaction.category
+                                      : l10n.uncategorized,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.dmSans(
+                                    fontSize: AppTypography.fontSizeSmall,
+                                    fontWeight: AppTypography.fontWeightMedium,
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(
+                                            alpha:
+                                                0.5), // Elegant subtle subtitle
+                                  ),
                                 ),
                               ),
                               if (widget.transaction.bankName != null &&
@@ -312,7 +330,10 @@ class _TransactionTileState extends State<TransactionTile> {
   void _showDetailsSheet(BuildContext context, bool isDark) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final currencySymbol = context.read<ThemeViewModel>().currencySymbol;
+    final currencySymbol = context
+        .read<ThemeViewModel>()
+        .converter
+        .symbolFor(widget.transaction.account);
     final color =
         TransactionUtils.getCategoryColor(widget.transaction.category);
     final iconSvg =
@@ -558,19 +579,35 @@ class _TransactionTileState extends State<TransactionTile> {
                           itemCount: widget.transaction.imagePaths!.length,
                           itemBuilder: (context, index) {
                             final path = widget.transaction.imagePaths![index];
-                            return Container(
-                              margin: const EdgeInsets.only(right: 12),
-                              width: 120,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(
-                                    AppDimensions.borderRadiusMedium),
-                                image: DecorationImage(
-                                  image: FileImage(File(path)),
-                                  fit: BoxFit.cover,
+                            return GestureDetector(
+                              // Opens the full attachment set, starting on
+                              // the tapped photo, so multiple receipts can be
+                              // swiped through instead of closing and
+                              // reopening each one individually.
+                              onTap: () => showDialog(
+                                context: context,
+                                builder: (context) => FullScreenImageGallery(
+                                  imagePaths: widget.transaction.imagePaths!,
+                                  initialIndex: index,
                                 ),
-                                border: Border.all(
-                                  color:
-                                      theme.dividerColor.withValues(alpha: 0.1),
+                              ),
+                              child: Hero(
+                                tag: path,
+                                child: Container(
+                                  margin: const EdgeInsets.only(right: 12),
+                                  width: 120,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(
+                                        AppDimensions.borderRadiusMedium),
+                                    image: DecorationImage(
+                                      image: FileImage(File(path)),
+                                      fit: BoxFit.cover,
+                                    ),
+                                    border: Border.all(
+                                      color: theme.dividerColor
+                                          .withValues(alpha: 0.1),
+                                    ),
+                                  ),
                                 ),
                               ),
                             );
@@ -621,78 +658,81 @@ class _TransactionTileState extends State<TransactionTile> {
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                 child: Row(
                   children: [
-                    ZoomTapAnimation(
-                      onTap: () {
-                        Navigator.pop(context);
-                        _showDeleteConfirmation(context);
-                      },
-                      child: Container(
-                          padding: const EdgeInsets.all(
-                              AppDimensions.paddingStandard),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.accentRed.withValues(alpha: 0.1),
-                            border: Border.all(
-                              color: AppColors.accentRed.withValues(alpha: 0.2),
-                            ),
-                          ),
-                          child: SvgPicture.asset(
-                            SvgAppIcons.deleteIcon,
-                            colorFilter: const ColorFilter.mode(
-                                AppColors.accentRed, BlendMode.srcIn),
-                          )),
-                    ),
-                    const SizedBox(width: AppDimensions.paddingStandard),
-                    Expanded(
+                    Tooltip(
+                      message: l10n.delete,
                       child: ZoomTapAnimation(
                         onTap: () {
                           Navigator.pop(context);
-                          BlurUtils.showBlurredBottomSheet(
-                            context: context,
-                            child: AddTransactionDialog(
-                              isIncome: widget.transaction.isIncome,
-                              existingTransaction: widget.transaction,
-                            ),
-                          );
+                          _deleteWithUndo(context);
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(
-                                AppDimensions.borderRadiusFull),
-                            border: Border.all(
-                              color: theme.colorScheme.primary
-                                  .withValues(alpha: 0.5),
+                            padding: const EdgeInsets.all(
+                                AppDimensions.paddingStandard),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: AppColors.accentRed.withValues(alpha: 0.1),
+                              border: Border.all(
+                                color:
+                                    AppColors.accentRed.withValues(alpha: 0.2),
+                              ),
                             ),
-                            gradient: LinearGradient(
-                              colors: [
-                                theme.colorScheme.primary
-                                    .withValues(alpha: 0.2),
-                                theme.colorScheme.primary
-                                    .withValues(alpha: 0.05),
+                            child: SvgPicture.asset(
+                              SvgAppIcons.deleteIcon,
+                              colorFilter: const ColorFilter.mode(
+                                  AppColors.accentRed, BlendMode.srcIn),
+                            )),
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.paddingStandard),
+                    Expanded(
+                      child: Tooltip(
+                        message: l10n.editTransaction,
+                        child: ZoomTapAnimation(
+                          onTap: () {
+                            Navigator.pop(context);
+                            BlurUtils.showBlurredBottomSheet(
+                              context: context,
+                              child: AddTransactionDialog(
+                                isIncome: widget.transaction.isIncome,
+                                existingTransaction: widget.transaction,
+                              ),
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(
+                                  AppDimensions.borderRadiusFull),
+                              border: Border.all(
+                                color: theme.colorScheme.primary
+                                    .withValues(alpha: 0.5),
+                              ),
+                              color: theme.colorScheme.primary
+                                  .withValues(alpha: 0.12),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SvgPicture.asset(
+                                  SvgAppIcons.editIcon,
+                                  colorFilter: ColorFilter.mode(
+                                      theme.colorScheme.primary,
+                                      BlendMode.srcIn),
+                                  width: 24,
+                                  height: 24,
+                                ),
+                                const SizedBox(
+                                    width: AppDimensions.paddingSmall),
+                                Text(
+                                  l10n.editTransaction,
+                                  style: GoogleFonts.dmSans(
+                                    fontWeight: AppTypography.fontWeightBold,
+                                    color: theme.colorScheme.primary,
+                                    fontSize: AppTypography.fontSizeMedium,
+                                  ),
+                                ),
                               ],
                             ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SvgPicture.asset(
-                                SvgAppIcons.editIcon,
-                                colorFilter: ColorFilter.mode(
-                                    theme.colorScheme.primary, BlendMode.srcIn),
-                                width: 24,
-                                height: 24,
-                              ),
-                              const SizedBox(width: AppDimensions.paddingSmall),
-                              Text(
-                                l10n.editTransaction,
-                                style: GoogleFonts.dmSans(
-                                  fontWeight: AppTypography.fontWeightBold,
-                                  color: theme.colorScheme.primary,
-                                  fontSize: AppTypography.fontSizeMedium,
-                                ),
-                              ),
-                            ],
                           ),
                         ),
                       ),
@@ -774,6 +814,7 @@ class _TransactionTileState extends State<TransactionTile> {
       case 'Notification':
         return l10n.sourceNotification;
       case 'SMS':
+      case AppConstants.smsImportSource:
         return l10n.sourceSms;
       case 'Recheck History':
         return l10n.sourceRecheckHistory;
@@ -827,29 +868,22 @@ class _TransactionTileState extends State<TransactionTile> {
     );
   }
 
-  void _showDeleteConfirmation(BuildContext context) {
+  // Deletes immediately (no blocking "are you sure?" modal — a mis-tap here
+  // used to be an unrecoverable dead end) and offers a few seconds to Undo
+  // via the snackbar instead, which restores the exact same transaction.
+  void _deleteWithUndo(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deleteTransaction),
-        content: Text(l10n.deleteTransactionDesc),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () {
-              context
-                  .read<TransactionViewModel>()
-                  .deleteTransaction(widget.transaction);
-              Navigator.pop(context);
-            },
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
+    final vm = context.read<TransactionViewModel>();
+    final tx = widget.transaction;
+
+    vm.deleteTransaction(tx);
+    AppHaptics.mediumImpact();
+
+    showUndoSnackBar(
+      context,
+      message: l10n.transactionDeleted,
+      undoLabel: l10n.undo,
+      onUndo: () => vm.restoreTransaction(tx),
     );
   }
 }

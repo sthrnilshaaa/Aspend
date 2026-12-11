@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 import '../core/const/app_typography.dart';
 import '../core/const/app_dimensions.dart';
+import 'package:aspends_tracker/core/utils/app_haptics.dart';
 
 /// A polished "nothing here yet" placeholder used whenever a list/grid has
 /// no data to show (home tab, people, charts, transaction history, …).
@@ -193,39 +193,37 @@ class EmptyStateActionButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.gradientColors,
+    this.color,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
 
-  /// Two-stop gradient for the button fill. Defaults to the theme's
-  /// primary/secondary pair; pass a screen-specific pair (see
-  /// [AppColors.accentIndigo]/[AppColors.accentIndigoDeep]) to match a
-  /// differently-tinted empty state.
-  final List<Color>? gradientColors;
+  /// Fill color for the button. Defaults to the theme's primary color;
+  /// pass a screen-specific accent (see [AppColors.accentIndigo]) to match
+  /// a differently-tinted empty state.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = gradientColors ??
-        [theme.colorScheme.primary, theme.colorScheme.secondary];
+    final fillColor = color ?? theme.colorScheme.primary;
 
     return ZoomTapAnimation(
       onTap: () {
-        HapticFeedback.mediumImpact();
+        AppHaptics.mediumImpact();
         onTap();
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: colors),
+          color: fillColor,
           borderRadius:
               BorderRadius.circular(AppDimensions.borderRadiusMinLarge),
           boxShadow: [
             BoxShadow(
-              color: colors.first.withValues(alpha: 0.3),
+              color: fillColor.withValues(alpha: 0.3),
               blurRadius: AppDimensions.blurRadiusStandard,
               offset: const Offset(0, 8),
             ),

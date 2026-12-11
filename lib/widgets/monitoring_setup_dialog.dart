@@ -191,21 +191,7 @@ class _MonitoringSetupDialogState extends State<MonitoringSetupDialog>
                 ),
                 const SizedBox(height: 16),
 
-                // Step 1: Notification Access Card
-                _buildPermissionStep(
-                  context: context,
-                  title: l10n.notificationAccess,
-                  description: l10n.notificationAccessDesc,
-                  icon: Icons.notifications_active_outlined,
-                  isGranted: _isNotificationPermissionGranted,
-                  isDark: isDark,
-                  onGrant: () async {
-                    await NativeBridge.requestNotificationPermission();
-                  },
-                ),
-                const SizedBox(height: 12),
-
-                // Step 2: SMS Permission Card
+                // Step 1: SMS permission
                 _buildPermissionStep(
                   context: context,
                   title: l10n.smsPermission,
@@ -219,6 +205,20 @@ class _MonitoringSetupDialogState extends State<MonitoringSetupDialog>
                     await _checkPermissions();
                     await Future.delayed(const Duration(milliseconds: 1000));
                     await _checkPermissions();
+                  },
+                ),
+                const SizedBox(height: 12),
+
+                // Step 2: Notification access (optional)
+                _buildPermissionStep(
+                  context: context,
+                  title: l10n.notificationAccess,
+                  description: l10n.notificationAccessDesc,
+                  icon: Icons.notifications_active_outlined,
+                  isGranted: _isNotificationPermissionGranted,
+                  isDark: isDark,
+                  onGrant: () async {
+                    await NativeBridge.requestNotificationPermission();
                   },
                 ),
                 const SizedBox(height: 28),
@@ -235,18 +235,9 @@ class _MonitoringSetupDialogState extends State<MonitoringSetupDialog>
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         decoration: BoxDecoration(
-                          gradient: (_isNotificationPermissionGranted ||
-                                  _isSmsPermissionGranted)
-                              ? LinearGradient(
-                                  colors: [
-                                    theme.colorScheme.primary,
-                                    theme.colorScheme.secondary,
-                                  ],
-                                )
-                              : null,
                           color: (_isNotificationPermissionGranted ||
                                   _isSmsPermissionGranted)
-                              ? null
+                              ? theme.colorScheme.primary
                               : (isDark
                                   ? Colors.white.withValues(alpha: 0.08)
                                   : Colors.black.withValues(alpha: 0.05)),
@@ -404,12 +395,7 @@ class _MonitoringSetupDialogState extends State<MonitoringSetupDialog>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      theme.colorScheme.primary,
-                      theme.colorScheme.secondary,
-                    ],
-                  ),
+                  color: theme.colorScheme.primary,
                   borderRadius: BorderRadius.circular(
                       AppDimensions.borderRadiusSmall - 2),
                   boxShadow: [

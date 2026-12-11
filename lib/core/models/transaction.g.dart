@@ -29,13 +29,16 @@ class TransactionAdapter extends TypeAdapter<Transaction> {
       balanceAfter: fields[9] as double?,
       originalText: fields[10] as String?,
       source: fields[11] as String?,
+      isTransfer: fields[12] == null ? false : fields[12] as bool,
+      toAccount: fields[14] as String?,
+      linkedPersonKey: fields[15] as int?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Transaction obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(15)
       ..writeByte(0)
       ..write(obj.amount)
       ..writeByte(1)
@@ -59,7 +62,13 @@ class TransactionAdapter extends TypeAdapter<Transaction> {
       ..writeByte(10)
       ..write(obj.originalText)
       ..writeByte(11)
-      ..write(obj.source);
+      ..write(obj.source)
+      ..writeByte(12)
+      ..write(obj.isTransfer)
+      ..writeByte(14)
+      ..write(obj.toAccount)
+      ..writeByte(15)
+      ..write(obj.linkedPersonKey);
   }
 
   @override

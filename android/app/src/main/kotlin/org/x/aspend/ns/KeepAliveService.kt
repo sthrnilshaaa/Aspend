@@ -19,6 +19,10 @@ class KeepAliveService : Service() {
         private const val CHANNEL_ID = "aspend_keep_alive"
 
         fun startService(context: Context) {
+            // Detection is opt-in: boot, app-resume and update all funnel through
+            // here, so this one check keeps the service off while it is disabled.
+            if (!DetectionPrefs.isEnabled(context)) return
+
             val intent = Intent(context, KeepAliveService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)

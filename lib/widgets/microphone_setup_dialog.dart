@@ -98,12 +98,7 @@ class MicrophoneSetupDialog extends StatelessWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              theme.colorScheme.primary,
-                              theme.colorScheme.secondary,
-                            ],
-                          ),
+                          color: theme.colorScheme.primary,
                           borderRadius: BorderRadius.circular(AppDimensions.borderRadiusSmall),
                           boxShadow: [
                             BoxShadow(

@@ -1,10 +1,10 @@
+import 'package:aspends_tracker/core/services/attachment_store.dart';
 import 'dart:ui';
 import 'package:aspends_tracker/core/utils/blur_utils.dart';
 import 'package:aspends_tracker/core/const/app_colors.dart';
 import 'package:aspends_tracker/core/const/app_dimensions.dart';
 import 'package:aspends_tracker/widgets/floating_action_button.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,6 +14,7 @@ import '../core/const/app_assets.dart';
 import '../core/models/person.dart';
 import '../core/models/person_transaction.dart';
 import '../core/view_models/person_view_model.dart';
+import '../core/view_models/transaction_view_model.dart';
 import '../core/view_models/theme_view_model.dart';
 import '../../widgets/header_delegate.dart';
 import '../../widgets/add_transaction_dialog.dart';
@@ -22,12 +23,14 @@ import '../../widgets/empty_state_view.dart';
 import '../../widgets/empty_state_illustrations.dart';
 import '../../widgets/person_transaction_item.dart';
 import '../../widgets/person_detail_header.dart';
+import '../../widgets/tour_target.dart';
 import '../core/const/app_typography.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:aspends_tracker/l10n/generated/app_localizations.dart';
-import 'package:showcaseview/showcaseview.dart';
 import '../core/services/tour_service.dart';
-import '../core/const/tour_style.dart';
+import 'package:aspends_tracker/core/utils/app_haptics.dart';
+import '../core/utils/stale_reference_guard.dart';
+import '../core/utils/undo_snackbar.dart';
 
 class PersonDetailPage extends StatefulWidget {
   final Person person;
@@ -52,15 +55,19 @@ class _PersonDetailPageState extends State<PersonDetailPage>
   // Pointer-hint tour — see the matching fields/comment in _HomePageState.
   // This page is pushed fresh via Navigator each time (no shared PageView
   // to worry about), so it can simply start once from initState.
+  // One key per stop; the order they play in is _tourStops below.
   final GlobalKey _tourHeaderKey = GlobalKey();
   final GlobalKey _tourEditKey = GlobalKey();
   final GlobalKey _tourPayNowKey = GlobalKey();
+  final GlobalKey _tourSummaryKey = GlobalKey();
+  final GlobalKey _tourRequestKey = GlobalKey();
+  final GlobalKey _tourSortKey = GlobalKey();
   final GlobalKey _tourFirstTxKey = GlobalKey();
+  final GlobalKey _tourActionsKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-    _maybeStartTour();
 
     _fadeController = AnimationController(
       duration: const Duration(milliseconds: 800),
@@ -82,8 +89,16 @@ class _PersonDetailPageState extends State<PersonDetailPage>
     ).animate(
         CurvedAnimation(parent: _slideController, curve: Curves.easeOutCubic));
 
-    _fadeController.forward();
-    _slideController.forward();
+    // The header fades and slides in; the tour must wait for it to land or
+    // it measures the header mid-slide.
+    // (orCancel + a swallowed cancel: resolves either way, even if the page
+    // is disposed mid-animation.)
+    final entrance = Future.wait([
+      _fadeController.forward().orCancel.then((_) {}, onError: (Object _) {}),
+      _slideController.forward().orCancel.then((_) {}, onError: (Object _) {}),
+    ]);
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _maybeStartTour(entrance));
     _scrollController = ScrollController();
     _scrollController.addListener(() {
       if (!_scrollController.hasClients || !mounted) return;
@@ -100,34 +115,32 @@ class _PersonDetailPageState extends State<PersonDetailPage>
     });
   }
 
-  /// Starts the Person Details pointer-hint tour once, the first time any
-  /// person's page is opened (not once per person) — waited past the
-  /// entrance fade/slide so the header and first row are actually settled
-  /// before anything gets pointed at.
-  void _maybeStartTour() {
-    TourService.hasSeenPersonDetails().then((seen) async {
-      if (seen || !mounted) return;
-      await Future.delayed(const Duration(milliseconds: 850));
-      if (!mounted) return;
-
-      final personViewModel = context.read<PersonViewModel>();
-      final hasTransactions =
-          personViewModel.transactionsFor(widget.person.name).isNotEmpty;
-      final isNegative =
-          personViewModel.getTotalForPerson(widget.person.name) < 0;
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        ShowcaseView.get().startShowCase([
-          _tourHeaderKey,
-          if (isNegative) _tourPayNowKey,
-          _tourEditKey,
-          if (hasTransactions) _tourFirstTxKey,
-        ]);
-        TourService.markPersonDetailsSeen();
-      });
-    });
+  /// Plays the Person Details tour once, the first time any person's page is
+  /// opened (not once per person), after the page transition and the header's
+  /// entrance animation have finished.
+  void _maybeStartTour(Future<void> entrance) {
+    TourService.play(
+      Tour.personDetails,
+      context: context,
+      isActive: () => mounted,
+      alsoWaitFor: entrance,
+      stops: _tourStops,
+    );
   }
+
+  /// Top to bottom, the destructive long-press warning last. Stops whose
+  /// target isn't on screen (Pay Now when nothing's owed, Request Money when
+  /// nothing's owed to you, the first row of an empty history) are dropped.
+  List<TourStop> _tourStops() => [
+        TourStop(_tourPayNowKey),
+        TourStop(_tourEditKey),
+        TourStop(_tourSummaryKey),
+        TourStop(_tourRequestKey),
+        TourStop(_tourSortKey),
+        TourStop(_tourFirstTxKey),
+        TourStop(_tourActionsKey),
+        TourStop(_tourHeaderKey),
+      ];
 
   @override
   void dispose() {
@@ -154,7 +167,7 @@ class _PersonDetailPageState extends State<PersonDetailPage>
         'upi://pay?pa=${person.upiId}&pn=${Uri.encodeComponent(person.name)}&am=${amount.toStringAsFixed(2)}&cu=INR');
 
     if (await canLaunchUrl(uri)) {
-      HapticFeedback.mediumImpact();
+      AppHaptics.mediumImpact();
       await launchUrl(uri);
     } else {
       if (mounted) {
@@ -171,15 +184,21 @@ class _PersonDetailPageState extends State<PersonDetailPage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final viewModel = context.read<PersonViewModel>();
-    // Optimized rebuilds with select
+    // watch, not read: the transaction list below is built from
+    // getGroupedTransactionsFor, which isn't covered by the selects further
+    // down (those only cover the person's identity and running total) — an
+    // edit that doesn't change the total (e.g. just category/account)
+    // notified this ViewModel but never triggered a rebuild, so the list
+    // stayed stale until the page was popped and reopened.
+    final viewModel = context.watch<PersonViewModel>();
     final person =
         context.select<PersonViewModel, Person>((vm) => vm.people.firstWhere(
               (p) => p.key == widget.person.key,
               orElse: () => widget.person,
             ));
-    final groupedTxs =
-        viewModel.getGroupedTransactionsFor(person.name, _sortOption);
+    final groupedTxs = viewModel.getGroupedTransactionsFor(
+        person.name, _sortOption,
+        todayLabel: l10n.todayLabel, yesterdayLabel: l10n.yesterdayLabel);
     final total = context.select<PersonViewModel, double>(
         (vm) => vm.getTotalForPerson(person.name));
     final txsCount =
@@ -187,6 +206,12 @@ class _PersonDetailPageState extends State<PersonDetailPage>
 
     final isPositive = total >= 0;
     final theme = Theme.of(context);
+    // UPI (Pay Now / Request Money QR) is India-only — the deep link this
+    // page builds is hardcoded to INR, so hide both actions for any other
+    // app currency instead of surfacing a button that can't actually work.
+    final isInrCurrency =
+        context.select<ThemeViewModel, String>((vm) => vm.currencyCode) ==
+            'INR';
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -199,6 +224,7 @@ class _PersonDetailPageState extends State<PersonDetailPage>
           opacity: _showFab ? 1.0 : 0.0,
           duration: const Duration(milliseconds: 300),
           child: FloatingActionBar(
+            tourKey: _tourActionsKey,
             onSettle: () {
               _settleBalance(context, total, person);
             },
@@ -213,7 +239,7 @@ class _PersonDetailPageState extends State<PersonDetailPage>
                   isRouteBarrier: true,
                   child: AddTransactionDialog(
                     isIncome: false,
-                    initialNote: widget.person.name,
+                    lockedPersonName: widget.person.name,
                   ),
                 ),
               );
@@ -229,7 +255,7 @@ class _PersonDetailPageState extends State<PersonDetailPage>
                   isRouteBarrier: true,
                   child: AddTransactionDialog(
                     isIncome: true,
-                    initialNote: widget.person.name,
+                    lockedPersonName: widget.person.name,
                   ),
                 ),
               );
@@ -246,7 +272,7 @@ class _PersonDetailPageState extends State<PersonDetailPage>
             centerTitle: true,
             leading: GestureDetector(
               onTap: () {
-                HapticFeedback.lightImpact();
+                AppHaptics.lightImpact();
                 Navigator.pop(context);
               },
               child: Padding(
@@ -273,16 +299,14 @@ class _PersonDetailPageState extends State<PersonDetailPage>
               ),
             ),
             actions: [
-              if (!isPositive)
+              if (!isPositive && isInrCurrency)
                 Padding(
                   padding: const EdgeInsets.only(right: 8.0),
-                  child: Showcase(
-                    key: _tourPayNowKey,
+                  child: TourTarget(
+                    stopKey: _tourPayNowKey,
                     title: l10n.tourPayNowTitle,
                     description: l10n.tourPayNowDesc,
-                    titleTextStyle: TourStyle.title(),
-                    descTextStyle: TourStyle.description(),
-                    targetShapeBorder: const CircleBorder(),
+                    circle: true,
                     child: GestureDetector(
                       onTap: () => _payNow(total, person),
                       child: Container(
@@ -309,16 +333,14 @@ class _PersonDetailPageState extends State<PersonDetailPage>
                 ),
               Padding(
                 padding: const EdgeInsets.only(right: 16.0),
-                child: Showcase(
-                  key: _tourEditKey,
+                child: TourTarget(
+                  stopKey: _tourEditKey,
                   title: l10n.tourEditPersonTitle,
                   description: l10n.tourEditPersonDesc,
-                  titleTextStyle: TourStyle.title(),
-                  descTextStyle: TourStyle.description(),
-                  targetShapeBorder: const CircleBorder(),
+                  circle: true,
                   child: GestureDetector(
                     onTap: () {
-                      HapticFeedback.lightImpact();
+                      AppHaptics.lightImpact();
                       _showEditPersonDialog(context, person);
                     },
                     child: Container(
@@ -354,23 +376,23 @@ class _PersonDetailPageState extends State<PersonDetailPage>
             delegate: HomeHeaderDelegate(
               height: 210,
               child: RepaintBoundary(
-                child: Showcase(
-                  key: _tourHeaderKey,
+                child: TourTarget(
+                  stopKey: _tourHeaderKey,
                   title: l10n.tourDeletePersonTitle,
                   description: l10n.tourDeletePersonDesc,
-                  // Tinted red and not the tour's default styling — this is
-                  // the one destructive, easy-to-trigger-by-accident gesture
-                  // in the whole tour, so it should visibly read as
-                  // "careful" rather than blend in with the rest.
-                  tooltipBackgroundColor: AppColors.accentRed,
-                  titleTextStyle: TourStyle.title(color: Colors.white),
-                  descTextStyle: TourStyle.description(color: Colors.white),
+                  // The one destructive, easy-to-trigger-by-accident gesture
+                  // in the whole tour, so its tooltip reads as "careful"
+                  // (red) instead of blending in with the rest.
+                  warning: true,
                   child: GestureDetector(
                     onLongPress: () {
-                      HapticFeedback.lightImpact();
+                      AppHaptics.lightImpact();
                       _showDeleteConfirmation(context, person);
                     },
                     child: PersonDetailHeader(
+                      summaryKey: _tourSummaryKey,
+                      requestKey: _tourRequestKey,
+                      sortKey: _tourSortKey,
                       person: person,
                       total: total,
                       txsCount: txsCount,
@@ -378,7 +400,7 @@ class _PersonDetailPageState extends State<PersonDetailPage>
                       slideAnimation: _slideAnimation,
                       currentSortOption: _sortOption,
                       onShowSortOptions: () {
-                        HapticFeedback.selectionClick();
+                        AppHaptics.selectionClick();
                         _showSortOptions(context);
                       },
                     ),
@@ -446,21 +468,18 @@ class _PersonDetailPageState extends State<PersonDetailPage>
               tx: tx,
               animation: _fadeAnimation,
               onLongPress: () {
-                HapticFeedback.lightImpact();
-                _showDeleteTransactionDialog(context, tx);
+                AppHaptics.lightImpact();
+                _confirmDeleteTransaction(context, tx);
               },
             );
 
             if (firstTxShowcased) return tile;
             firstTxShowcased = true;
-            return Showcase(
-              key: _tourFirstTxKey,
+            return TourTarget(
+              stopKey: _tourFirstTxKey,
               title: l10n.tourDeleteTxTitle,
               description: l10n.tourDeleteTxDesc,
-              titleTextStyle: TourStyle.title(),
-              descTextStyle: TourStyle.description(),
-              targetBorderRadius:
-                  BorderRadius.circular(AppDimensions.borderRadiusXLarge),
+              radius: BorderRadius.circular(AppDimensions.borderRadiusXLarge),
               child: tile,
             );
           }).toList(),
@@ -508,10 +527,11 @@ class _PersonDetailPageState extends State<PersonDetailPage>
                       isIncome: currentTotal < 0,
                       initialAmount: currentTotal.abs(),
                       initialNote: '${currentPerson.name} - Settled balance',
+                      lockedPersonName: currentPerson.name,
                     ),
                   ),
                 );
-                HapticFeedback.mediumImpact();
+                AppHaptics.mediumImpact();
               },
               child: Text(l10n.settle, style: GoogleFonts.dmSans()),
             ),
@@ -553,9 +573,20 @@ class _PersonDetailPageState extends State<PersonDetailPage>
               ),
             ),
             ElevatedButton(
-              onPressed: () {
-                context.read<PersonViewModel>().deletePerson(currentPerson);
-                HapticFeedback.lightImpact();
+              onPressed: () async {
+                final pvm = context.read<PersonViewModel>();
+                final vm = context.read<TransactionViewModel>();
+                final orphaned = await pvm.deletePerson(currentPerson);
+                // Also drop any main-ledger twins those transactions had —
+                // otherwise they'd survive as entries with no way back to
+                // the person they belonged to.
+                for (final tx in orphaned) {
+                  if (tx.linkedTransactionKey == null) continue;
+                  final linked = vm.findByKey(tx.linkedTransactionKey);
+                  if (linked != null) await vm.deleteTransaction(linked);
+                }
+                AppHaptics.lightImpact();
+                if (!context.mounted) return;
                 Navigator.pop(context);
                 Navigator.pop(context);
               },
@@ -577,12 +608,14 @@ class _PersonDetailPageState extends State<PersonDetailPage>
     );
   }
 
-  void _showDeleteTransactionDialog(
-      BuildContext context, PersonTransaction tx) {
+  /// A long-press is easy to trigger by accident, so it still confirms
+  /// before deleting — Undo alone (see _deleteTransactionWithUndo) wasn't
+  /// enough of a guard for a gesture with no visual feedback beforehand.
+  void _confirmDeleteTransaction(BuildContext context, PersonTransaction tx) {
     final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
-      builder: (_) => ConditionalBackdropFilter(
+      builder: (dialogContext) => ConditionalBackdropFilter(
         filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         isRouteBarrier: true,
         child: AlertDialog(
@@ -602,7 +635,7 @@ class _PersonDetailPageState extends State<PersonDetailPage>
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: Text(
                 l10n.cancel,
                 style: GoogleFonts.dmSans(
@@ -611,9 +644,8 @@ class _PersonDetailPageState extends State<PersonDetailPage>
             ),
             ElevatedButton(
               onPressed: () {
-                context.read<PersonViewModel>().deleteTransaction(tx);
-                HapticFeedback.lightImpact();
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
+                _deleteTransactionWithUndo(context, tx);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
@@ -630,6 +662,36 @@ class _PersonDetailPageState extends State<PersonDetailPage>
           ],
         ),
       ),
+    );
+  }
+
+  /// Instant delete + undo snackbar, matching the Home tab's transaction
+  /// tile — Undo is the escape hatch for this one; the confirm step lives
+  /// in _confirmDeleteTransaction, the long-press entry point above it.
+  void _deleteTransactionWithUndo(BuildContext context, PersonTransaction tx) {
+    // `tx` may be stale if the row hasn't refreshed since an earlier edit —
+    // see isStaleKey. Deleting with a null key would otherwise silently do
+    // nothing.
+    if (isStaleKey(tx.key)) {
+      warnStaleReference(context, '_deleteTransactionWithUndo');
+      return;
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final pvm = context.read<PersonViewModel>();
+    final vm = context.read<TransactionViewModel>();
+
+    if (tx.linkedTransactionKey != null) {
+      final linked = vm.findByKey(tx.linkedTransactionKey);
+      if (linked != null) vm.deleteTransaction(linked);
+    }
+    pvm.deleteTransaction(tx);
+    AppHaptics.mediumImpact();
+
+    showUndoSnackBar(
+      context,
+      message: l10n.transactionDeleted,
+      undoLabel: l10n.undo,
+      onUndo: () => pvm.restorePersonTransaction(tx),
     );
   }
 
@@ -657,121 +719,132 @@ class _PersonDetailPageState extends State<PersonDetailPage>
                 color: theme.colorScheme.primary,
               ),
             ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Photo Selection
-                GestureDetector(
-                  onTap: () async {
-                    final ImagePicker picker = ImagePicker();
-                    final XFile? image = await picker.pickImage(
-                      source: ImageSource.gallery,
-                    );
+            // Scrollable: without this, the keyboard shrinking the
+            // available height overflowed the Column instead of scrolling.
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Photo Selection
+                  GestureDetector(
+                    onTap: () async {
+                      final ImagePicker picker = ImagePicker();
+                      final XFile? image = await picker.pickImage(
+                        source: ImageSource.gallery,
+                      );
 
-                    if (image != null) {
-                      setStateDialog(() {
-                        selectedPhotoPath = image.path;
-                      });
-                    }
-                  },
-                  child: Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: selectedPhotoPath != null
-                          ? theme.colorScheme.primary.withValues(alpha: 0.1)
-                          : theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(50),
-                      border: Border.all(
+                      if (image != null) {
+                        final saved =
+                            await AttachmentStore.persist(image.path);
+                        setStateDialog(() {
+                          selectedPhotoPath = saved;
+                        });
+                      }
+                    },
+                    child: Container(
+                      width: 100,
+                      height: 100,
+                      decoration: BoxDecoration(
                         color: selectedPhotoPath != null
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.outline.withValues(alpha: 0.3),
-                        width: 2,
+                            ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                            : theme.colorScheme.surface,
+                        borderRadius: BorderRadius.circular(50),
+                        border: Border.all(
+                          color: selectedPhotoPath != null
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.outline
+                                  .withValues(alpha: 0.3),
+                          width: 2,
+                        ),
+                      ),
+                      child: selectedPhotoPath != null
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(48),
+                              child:
+                                  (selectedPhotoPath!.startsWith('assets/') ||
+                                          selectedPhotoPath!.startsWith('http'))
+                                      ? Image.asset(selectedPhotoPath!,
+                                          width: 96,
+                                          height: 96,
+                                          fit: BoxFit.cover)
+                                      : Image.file(
+                                          File(selectedPhotoPath!),
+                                          width: 96,
+                                          height: 96,
+                                          fit: BoxFit.cover,
+                                        ),
+                            )
+                          : Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.add_a_photo,
+                                  size: 30,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  l10n.addPhoto,
+                                  style: GoogleFonts.dmSans(
+                                    fontSize: 12,
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    l10n.updateDetailsHint,
+                    style: GoogleFonts.dmSans(
+                      fontSize: 14,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: controller,
+                    decoration: InputDecoration(
+                      labelText: l10n.personName,
+                      labelStyle: GoogleFonts.dmSans(fontSize: 16),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      filled: true,
+                      fillColor: theme.colorScheme.surface,
+                      prefixIcon: Icon(Icons.person_outline,
+                          color: theme.colorScheme.primary),
+                    ),
+                    style: GoogleFonts.dmSans(fontSize: 16),
+                    autofocus: true,
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: upiController,
+                    decoration: InputDecoration(
+                      labelText: l10n.upiId,
+                      labelStyle: GoogleFonts.dmSans(fontSize: 16),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      filled: true,
+                      fillColor: theme.colorScheme.surface,
+                      prefixIcon: Icon(Icons.payment_rounded,
+                          color: theme.colorScheme.primary),
+                      hintText: 'user@upi',
+                      hintStyle: GoogleFonts.dmSans(
+                        fontSize: 14,
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.3),
                       ),
                     ),
-                    child: selectedPhotoPath != null
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(48),
-                            child: (selectedPhotoPath!.startsWith('assets/') ||
-                                    selectedPhotoPath!.startsWith('http'))
-                                ? Image.asset(selectedPhotoPath!,
-                                    width: 96, height: 96, fit: BoxFit.cover)
-                                : Image.file(
-                                    File(selectedPhotoPath!),
-                                    width: 96,
-                                    height: 96,
-                                    fit: BoxFit.cover,
-                                  ),
-                          )
-                        : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.add_a_photo,
-                                size: 30,
-                                color: theme.colorScheme.primary,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.addPhoto,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: 12,
-                                  color: theme.colorScheme.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
+                    style: GoogleFonts.dmSans(fontSize: 16),
                   ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  l10n.updateDetailsHint,
-                  style: GoogleFonts.dmSans(
-                    fontSize: 14,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  controller: controller,
-                  decoration: InputDecoration(
-                    labelText: l10n.personName,
-                    labelStyle: GoogleFonts.dmSans(fontSize: 16),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    filled: true,
-                    fillColor: theme.colorScheme.surface,
-                    prefixIcon: Icon(Icons.person_outline,
-                        color: theme.colorScheme.primary),
-                  ),
-                  style: GoogleFonts.dmSans(fontSize: 16),
-                  autofocus: true,
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: upiController,
-                  decoration: InputDecoration(
-                    labelText: l10n.upiId,
-                    labelStyle: GoogleFonts.dmSans(fontSize: 16),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    filled: true,
-                    fillColor: theme.colorScheme.surface,
-                    prefixIcon: Icon(Icons.payment_rounded,
-                        color: theme.colorScheme.primary),
-                    hintText: 'user@upi',
-                    hintStyle: GoogleFonts.dmSans(
-                      fontSize: 14,
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
-                    ),
-                  ),
-                  style: GoogleFonts.dmSans(fontSize: 16),
-                ),
-              ],
+                ],
+              ),
             ),
             actions: [
               TextButton(
@@ -785,18 +858,32 @@ class _PersonDetailPageState extends State<PersonDetailPage>
               ElevatedButton(
                 onPressed: () {
                   final name = controller.text.trim();
-                  if (name.isNotEmpty) {
-                    HapticFeedback.lightImpact();
-                    final updatedPerson = Person(
-                      name: name,
-                      photoPath: selectedPhotoPath,
-                      upiId: upiController.text.trim(),
-                    );
-                    context
-                        .read<PersonViewModel>()
-                        .updatePerson(person, updatedPerson);
-                    Navigator.pop(context);
+                  if (name.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(l10n.emptyNameError),
+                      behavior: SnackBarBehavior.floating,
+                    ));
+                    return;
                   }
+                  final pvm = context.read<PersonViewModel>();
+                  final duplicate = pvm.people.any((p) =>
+                      p.name.toLowerCase() == name.toLowerCase() &&
+                      p.key != person.key);
+                  if (duplicate) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(l10n.personNameExists),
+                      behavior: SnackBarBehavior.floating,
+                    ));
+                    return;
+                  }
+                  AppHaptics.lightImpact();
+                  final updatedPerson = Person(
+                    name: name,
+                    photoPath: selectedPhotoPath,
+                    upiId: upiController.text.trim(),
+                  );
+                  pvm.updatePerson(person, updatedPerson);
+                  Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: theme.colorScheme.primary,

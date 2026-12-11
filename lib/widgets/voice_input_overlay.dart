@@ -170,12 +170,7 @@ class _VoiceInputOverlayState extends State<VoiceInputOverlay> with SingleTicker
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            theme.colorScheme.primary,
-                            theme.colorScheme.secondary,
-                          ],
-                        ),
+                        color: theme.colorScheme.primary,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Center(

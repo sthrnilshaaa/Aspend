@@ -15,6 +15,7 @@ import '../core/view_models/person_view_model.dart';
 import '../core/view_models/theme_view_model.dart';
 import '../core/utils/blur_utils.dart';
 import 'request_money_dialog.dart';
+import 'tour_target.dart';
 
 class PersonDetailHeader extends StatelessWidget {
   final Person person;
@@ -25,6 +26,12 @@ class PersonDetailHeader extends StatelessWidget {
   final PersonTransactionSortOption currentSortOption;
   final VoidCallback onShowSortOptions;
 
+  /// Tour stops inside the header: the who-owes-whom card, the Request Money
+  /// button (only present when they owe you) and the sort toggle.
+  final GlobalKey summaryKey;
+  final GlobalKey requestKey;
+  final GlobalKey sortKey;
+
   const PersonDetailHeader({
     super.key,
     required this.person,
@@ -34,6 +41,9 @@ class PersonDetailHeader extends StatelessWidget {
     required this.slideAnimation,
     required this.currentSortOption,
     required this.onShowSortOptions,
+    required this.summaryKey,
+    required this.requestKey,
+    required this.sortKey,
   });
 
   @override
@@ -42,6 +52,11 @@ class PersonDetailHeader extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final currencySymbol =
         context.select<ThemeViewModel, String>((vm) => vm.currencySymbol);
+    // UPI (behind the Request Money QR button) is India-only, so it only
+    // ever shows while the app's own currency is set to INR.
+    final isInrCurrency =
+        context.select<ThemeViewModel, String>((vm) => vm.currencyCode) ==
+            'INR';
     final isPositive = total >= 0;
     final formatted = NumberFormat.currency(
       symbol: '',
@@ -65,62 +80,70 @@ class PersonDetailHeader extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 7),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 14),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: (isPositive
-                                    ? AppColors.accentGreen
-                                    : AppColors.accentRed)
-                                .withValues(alpha: 0.2),
-                            width: 1.4,
-                          ),
-                          borderRadius: BorderRadius.circular(
-                              AppDimensions.borderRadiusLarge),
-                          color: isPositive
-                              ? AppColors.accentGreen.withValues(alpha: 0.1)
-                              : AppColors.accentRed.withValues(alpha: 0.1),
-                        ),
-                        child: Padding(
+                      child: TourTarget(
+                        stopKey: summaryKey,
+                        title: l10n.tourPersonSummaryTitle,
+                        description: l10n.tourPersonSummaryDesc,
+                        radius: BorderRadius.circular(
+                            AppDimensions.borderRadiusLarge),
+                        child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 4, vertical: 4),
-                          child: Row(
-                            children: [
-                              _PersonaAvatar(
-                                  person: person, isPositive: isPositive),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      isPositive
-                                          ? l10n.youGet
-                                          : l10n.youGive,
-                                      style: GoogleFonts.dmSans(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                        color: theme.colorScheme.onSurface,
+                              horizontal: 14, vertical: 14),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: (isPositive
+                                      ? AppColors.accentGreen
+                                      : AppColors.accentRed)
+                                  .withValues(alpha: 0.2),
+                              width: 1.4,
+                            ),
+                            borderRadius: BorderRadius.circular(
+                                AppDimensions.borderRadiusLarge),
+                            color: isPositive
+                                ? AppColors.accentGreen.withValues(alpha: 0.1)
+                                : AppColors.accentRed.withValues(alpha: 0.1),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 4, vertical: 4),
+                            child: Row(
+                              children: [
+                                _PersonaAvatar(
+                                    person: person, isPositive: isPositive),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceAround,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        isPositive
+                                            ? l10n.youGet
+                                            : l10n.youGive,
+                                        style: GoogleFonts.dmSans(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                          color: theme.colorScheme.onSurface,
+                                        ),
                                       ),
-                                    ),
-                                    _BalanceAmount(
-                                      isPositive: isPositive,
-                                      integerPart: integerPart,
-                                      decimalPart: decimalPart,
-                                      currencySymbol: currencySymbol,
-                                    ),
-                                  ],
+                                      _BalanceAmount(
+                                        isPositive: isPositive,
+                                        integerPart: integerPart,
+                                        decimalPart: decimalPart,
+                                        currencySymbol: currencySymbol,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              if (isPositive && total > 0)
-                                _RequestMoneyButton(
-                                  personName: person.name,
-                                  amount: total,
-                                ),
-                            ],
+                                if (isPositive && total > 0 && isInrCurrency)
+                                  _RequestMoneyButton(
+                                    tourKey: requestKey,
+                                    personName: person.name,
+                                    amount: total,
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -129,6 +152,7 @@ class PersonDetailHeader extends StatelessWidget {
                   ],
                 ),
                 _TransactionsSectionHeader(
+                  sortKey: sortKey,
                   txsCount: txsCount,
                   currentSortOption: currentSortOption,
                   onShowSortOptions: onShowSortOptions,
@@ -286,11 +310,13 @@ class _DecorativeBottomLine extends StatelessWidget {
 }
 
 class _TransactionsSectionHeader extends StatelessWidget {
+  final GlobalKey sortKey;
   final int txsCount;
   final PersonTransactionSortOption currentSortOption;
   final VoidCallback onShowSortOptions;
 
   const _TransactionsSectionHeader({
+    required this.sortKey,
     required this.txsCount,
     required this.currentSortOption,
     required this.onShowSortOptions,
@@ -319,8 +345,14 @@ class _TransactionsSectionHeader extends StatelessWidget {
               _TxsCountBadge(count: txsCount),
             ],
           ),
-          _SortToggleButton(
-              currentSortOption: currentSortOption, onTap: onShowSortOptions),
+          TourTarget(
+            stopKey: sortKey,
+            title: l10n.tourPersonSortTitle,
+            description: l10n.tourPersonSortDesc,
+            radius: BorderRadius.circular(AppDimensions.borderRadiusRegular),
+            child: _SortToggleButton(
+                currentSortOption: currentSortOption, onTap: onShowSortOptions),
+          ),
         ],
       ),
     );
@@ -436,30 +468,40 @@ class _SortToggleButton extends StatelessWidget {
 }
 
 class _RequestMoneyButton extends StatelessWidget {
+  final GlobalKey tourKey;
   final String personName;
   final double amount;
 
-  const _RequestMoneyButton({required this.personName, required this.amount});
+  const _RequestMoneyButton(
+      {required this.tourKey, required this.personName, required this.amount});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.only(left: 8),
       child: IconButton(
-        icon: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.accentGreen.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: AppColors.accentGreen.withValues(alpha: 0.2),
-              width: 1,
+        // The target is the visible circle, not the (larger) tap area.
+        icon: TourTarget(
+          stopKey: tourKey,
+          title: l10n.tourRequestMoneyTitle,
+          description: l10n.tourRequestMoneyDesc,
+          circle: true,
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.accentGreen.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: AppColors.accentGreen.withValues(alpha: 0.2),
+                width: 1,
+              ),
             ),
-          ),
-          child: const Icon(
-            Icons.qr_code_2_rounded,
-            color: AppColors.accentGreen,
-            size: 24,
+            child: const Icon(
+              Icons.qr_code_2_rounded,
+              color: AppColors.accentGreen,
+              size: 24,
+            ),
           ),
         ),
         onPressed: () {

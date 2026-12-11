@@ -1,12 +1,12 @@
 import 'package:aspends_tracker/core/const/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 import '../core/const/app_dimensions.dart';
 import '../core/const/app_typography.dart';
 import '../core/view_models/theme_view_model.dart';
+import 'package:aspends_tracker/core/utils/app_haptics.dart';
 
 class RangeSelector extends StatelessWidget {
   final List<String> ranges;
@@ -44,7 +44,7 @@ class RangeSelector extends StatelessWidget {
             child: ZoomTapAnimation(
               onTap: () {
                 onRangeSelected(range);
-                HapticFeedback.lightImpact();
+                AppHaptics.lightImpact();
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(

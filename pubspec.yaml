@@ -1,6 +1,6 @@
 name: aspends_tracker
 description: A simple yet powerful spend and income tracker app.
-version: 5.12.2+17
+version: 5.13.6+25
 environment:
   sdk: ">=3.2.0 <4.0.0"
 
@@ -26,6 +26,10 @@ dependencies:
   excel: ^4.0.6
   stylish_bottom_bar: ^1.1.1
   path_provider: ^2.1.2
+  path: ^1.9.0
+  archive: ^3.6.1
+  flutter_local_notifications: ^22.0.1
+  timezone: ^0.11.0
   google_fonts: ^8.0.2
   flutter_launcher_icons: ^0.14.4
   csv: ^8.0.0
@@ -45,6 +49,8 @@ dependencies:
   speech_to_text: ^7.0.0
   qr_flutter: ^4.1.0
   showcaseview: ^5.1.0
+  package_info_plus: ^10.2.1
+  liquid_glass_widgets: ^1.16.1
 
 dev_dependencies:
   flutter_test:

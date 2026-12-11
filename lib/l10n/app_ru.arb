@@ -56,6 +56,7 @@
   "upiIdDesc": "Установите свой идентификатор UPI для запросов денег",
   "upiName": "Отображаемое имя",
   "upiNameDesc": "Необязательно: имя, отображаемое в запросе UPI.",
+  "personUpiIdHelp": "UPI — индийская сеть мгновенных платежей (формат: name@bank). Это поле отображается, только если валюта приложения — индийская рупия (₹).",
   "analytics": "Аналитика",
   "people": "Люди",
   "charts": "Графики",
@@ -83,6 +84,14 @@
   },
   "patternsIgnored": "Постоянно игнорируемые шаблоны: {count}",
   "@patternsIgnored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transactionsCount": "{count} транзакций",
+  "@transactionsCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -125,10 +134,10 @@
   "howItWorksTitle4": "4. Полная блокировка конфиденциальности",
   "howItWorksDesc4": "Никаких серверов, никаких веб-запросов. Ваши финансовые данные защищены локально в зашифрованном хранилище Hive.",
   "autoDetectionSetup": "Настройка автоматического обнаружения",
-  "autoDetectionSetupDesc": "Для автоматического обнаружения транзакций нам нужны определенные разрешения. Все банковские и транзакционные приложения будут надежно контролироваться.",
-  "notificationAccess": "1. Доступ к уведомлениям",
+  "autoDetectionSetupDesc": "Чтобы автоматически распознавать операции, Aspends нужно разрешение на SMS. Доступ к уведомлениям необязателен и дополнительно улавливает оповещения платёжных приложений. Всё читается на вашем устройстве, полностью офлайн — сообщения никогда не загружаются и не передаются.",
+  "notificationAccess": "2. Доступ к уведомлениям (необязательно)",
   "notificationAccessDesc": "Позволяет нам читать оповещения о транзакциях из банковских и платежных приложений.",
-  "smsPermission": "2. Разрешение по СМС",
+  "smsPermission": "1. Разрешение по СМС",
   "smsPermissionDesc": "Позволяет читать транзакционные SMS от вашего банка.",
   "finishSetup": "Завершить настройку",
   "grant": "Грант",
@@ -194,6 +203,15 @@
   "readyTitle": "Готовы начать?",
   "readySubtitle": "Давайте начнем ваше путешествие",
   "readyDesc": "Все готово! Начните отслеживать свои финансы и возьмите под контроль свои деньги уже сегодня.",
+  "introFeaturesLabel": "Что вы можете делать",
+  "introCurrencyTitle": "Выберите валюту",
+  "introCurrencySubtitle": "Каждая сумма в вашей валюте",
+  "introCurrencyDesc": "Выберите валюту, которой пользуетесь ежедневно. Мы отформатируем все суммы соответственно — вы всегда сможете изменить это в Настройках.",
+  "introCurrencyDetectedLabel": "Определено по вашему устройству",
+  "introTrustOffline": "100% на устройстве",
+  "introTrustPrivate": "Ничего не отправляется в облако",
+  "introTrustControl": "Отключается в любой момент",
+  "introAutoDetectOffLabel": "Автоопределение выключено",
   "settingUpApp": "Настройка приложения...",
   "skip": "Пропускать",
   "next": "Следующий",
@@ -282,10 +300,10 @@
   "listeningHint": "Слушаю...",
   "keepSpeaking": "Продолжайте говорить...",
   "done": "Сделанный",
-  "fullBackupTitle": "Полное резервное копирование (JSON)",
-  "fullBackupDesc": "Резервное копирование всех данных в JSON",
-  "restoreBackupTitle": "Восстановить резервную копию (JSON)",
-  "restoreBackupDesc": "Восстановить все данные из резервной копии JSON",
+  "fullBackupTitle": "Полная резервная копия",
+  "fullBackupDesc": "Сохранить все данные и фото чеков в один файл",
+  "restoreBackupTitle": "Восстановить из копии",
+  "restoreBackupDesc": "Восстановить данные из файла резервной копии",
   "backupCompleted": "Резервное копирование завершено!",
   "backupFailed": "Не удалось выполнить резервное копирование: {error}",
   "@backupFailed": {
@@ -379,6 +397,17 @@
   "showDetectionHistorySubtitle": "Просмотр подробных журналов обнаруженных транзакций",
   "autoDeleteUndetectedTitle": "Автоудаление необнаруженной истории",
   "autoDeleteUndetectedSubtitle": "Удалять необнаруженные записи через 12 часов",
+  "detectionKeywordsTitle": "Ключевые слова обнаружения",
+  "detectionKeywordsSubtitle": "Слова, запускающие автоопределение",
+  "detectionKeywordsSheetDesc": "Эти слова или короткие фразы сравниваются с входящими банковскими сообщениями для автоматического определения доходов (зелёный) и расходов (красный). Нажмите на любое ключевое слово, чтобы изменить или удалить его.",
+  "keywordsInYourLanguage": "На вашем языке",
+  "keywordsEnglishSection": "Английский",
+  "keywordsOtherSection": "Другое",
+  "noKeywordsYet": "Пока нет ключевых слов",
+  "addKeywordTitle": "Добавить ключевое слово",
+  "keywordHint": "напр., зачислено, или короткая фраза вроде «деньги получены»",
+  "editKeywordTitle": "Изменить ключевое слово",
+  "removeKeyword": "Удалить ключевое слово",
   "testParserDiagnosticTitle": "Диагностика тестового парсера",
   "testParserDiagnosticDesc": "Введите пример текста уведомления, чтобы увидеть, как его обрабатывает наш парсер.",
   "pasteNotificationHint": "Вставьте текст уведомления сюда...",
@@ -481,6 +510,7 @@
       }
     }
   },
+  "chooseIconLabel": "Выберите значок",
   "monthlyLimitSubtitle": "Месячный лимит: {budget}",
   "@monthlyLimitSubtitle": {
     "placeholders": {
@@ -648,27 +678,463 @@
   "lowestLabel": "Наименьшая",
   "glassBlurEffectsTitle": "Эффекты размытия стекла",
   "glassBlurEffectsSubtitle": "Мягкое размытие на стеклянных панелях и в диалоговых окнах — требует больше вычислительной мощности. Отключите на старых устройствах для более плавной работы.",
-  "tourBalanceCardTitle": "Your Balance",
-  "tourBalanceCardDesc": "Tap for income & expense details. Long-press to edit your starting balance.",
-  "tourAddIncomeTitle": "Add Income",
-  "tourAddIncomeDesc": "Log money you've received.",
-  "tourMicTitle": "Record by Voice",
-  "tourMicDesc": "Press and hold, say the amount and what it was for, then release — it's saved automatically.",
-  "tourAddExpenseTitle": "Add Expense",
-  "tourAddExpenseDesc": "Log money you've spent.",
-  "tourAddPersonTitle": "Add a Person",
-  "tourAddPersonDesc": "Track what you owe each other over time.",
-  "tourPersonCardTitle": "Open Their Ledger",
-  "tourPersonCardDesc": "Tap a card to see the full history with this person and settle up.",
-  "tourPayNowTitle": "Settle Up",
-  "tourPayNowDesc": "Pay what you owe them directly via UPI.",
-  "tourEditPersonTitle": "Edit Person",
-  "tourEditPersonDesc": "Change their name or photo.",
-  "tourDeletePersonTitle": "Careful — Long-Press Deletes",
-  "tourDeletePersonDesc": "Long-pressing this header permanently deletes this person and their history. You'll be asked to confirm first.",
-  "tourDeleteTxTitle": "Long-Press to Delete",
-  "tourDeleteTxDesc": "Tap a transaction to edit it, or long-press to delete it.",
-  "replayTipsTitle": "Show Tips Again",
-  "replayTipsSubtitle": "Replay the pointer-hint tours on Home, People, and Person Details.",
-  "replayTipsDone": "Tips will show again next time you open those screens."
+  "tourBalanceCardTitle": "Ваш баланс",
+  "tourBalanceCardDesc": "Нажмите, чтобы увидеть доходы и расходы. Удерживайте, чтобы изменить начальный баланс.",
+  "tourAddIncomeTitle": "Добавить доход",
+  "tourAddIncomeDesc": "Запишите полученные деньги.",
+  "tourMicTitle": "Голосовой ввод",
+  "tourMicDesc": "Нажмите и удерживайте, назовите сумму и цель, затем отпустите — запись сохранится автоматически.",
+  "tourAddExpenseTitle": "Добавить расход",
+  "tourAddExpenseDesc": "Запишите потраченные деньги.",
+  "tourAddPersonTitle": "Добавить человека",
+  "tourAddPersonDesc": "Следите за тем, кто кому должен.",
+  "tourPersonCardTitle": "Открыть книгу долгов",
+  "tourPersonCardDesc": "Нажмите на карточку, чтобы увидеть всю историю с этим человеком и рассчитаться.",
+  "tourPayNowTitle": "Рассчитаться",
+  "tourPayNowDesc": "Оплатите свой долг напрямую через UPI.",
+  "tourEditPersonTitle": "Изменить человека",
+  "tourEditPersonDesc": "Измените имя или фото.",
+  "tourDeletePersonTitle": "Осторожно: долгое нажатие удаляет",
+  "tourDeletePersonDesc": "Долгое нажатие на этот заголовок навсегда удалит человека и всю историю. Сначала будет запрошено подтверждение.",
+  "tourDeleteTxTitle": "Удерживайте для удаления",
+  "tourDeleteTxDesc": "Нажмите на транзакцию, чтобы изменить её, или удерживайте, чтобы удалить.",
+  "replayTipsTitle": "Показать подсказки снова",
+  "replayTipsSubtitle": "Повторить обучающие подсказки на каждом экране.",
+  "replayTipsDone": "Подсказки снова появятся при следующем открытии этих экранов.",
+  "undo": "Undo",
+  "transactionDeleted": "Transaction deleted",
+  "rangeCustom": "Custom",
+  "selectDateRangeTitle": "Select Date Range",
+  "filterSectionTitle": "Filter",
+  "allCategories": "All Categories",
+  "allAccounts": "All Accounts",
+  "clearFilters": "Clear Filters",
+  "searchSettingsHint": "Search settings",
+  "noSettingsFound": "No matching settings",
+  "micBlockedTitle": "Microphone Blocked",
+  "micBlockedDesc": "You've denied microphone access. Enable it in system settings to use voice input.",
+  "noResultsInRangeHint": "No matches in the selected range.",
+  "searchAllTime": "Search all time",
+  "exportRangeTitle": "Export Range",
+  "exportRangeAll": "All Time",
+  "exportRangeCustom": "Custom Range",
+  "hapticFeedbackTitle": "Haptic Feedback",
+  "hapticFeedbackDesc": "Vibrate on taps and actions",
+  "transferLabel": "Transfer",
+  "transferBetweenAccounts": "This is a transfer between my own accounts",
+  "toAccountLabel": "To Account",
+  "transferDesc": "Moves money between your own accounts — not counted as income or expense",
+  "accountsMustDiffer": "Choose two different accounts",
+  "multiplePeopleMentioned": "Mentioned more than one person, so this wasn't auto-linked. Add the split manually.",
+  "syncingTooltip": "Checking for new bank messages…",
+  "deleteItemTitle": "Delete this item?",
+  "deleteItemInUseDesc": "It's used by existing transactions — they'll keep their current label. This only removes it from the picker.",
+  "hideAmounts": "Hide amounts",
+  "showAmounts": "Show amounts",
+  "currencyChangeWarningTitle": "Change currency?",
+  "currencyChangeWarningDesc": "This only changes how amounts are displayed. Existing transaction amounts are not converted.",
+  "transactionTypeLabel": "Type",
+  "reviewBeforeSaving": "Review before saving",
+  "invalidAmount": "Enter a valid amount greater than zero",
+  "staleTransactionError": "Couldn't save that change — please reopen this transaction and try again.",
+  "alsoAddToMainTransactions": "Also add to main transactions",
+  "forPersonLabel": "For {name}",
+  "@forPersonLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyNameError": "Please enter a name",
+  "personNameExists": "A person with this name already exists",
+  "todayLabel": "Today",
+  "yesterdayLabel": "Yesterday",
+  "importSmsTitle": "Импорт из SMS",
+  "importSmsSubtitle": "Найдите прошлые транзакции во входящих SMS",
+  "importRangeAllTitle": "Все сообщения",
+  "importRangeAllDesc": "Сканировать все входящие SMS",
+  "importRangeDateTitle": "С определённой даты",
+  "importRangeDateDesc": "Сканировать с выбранной даты по сегодня",
+  "importPickDateHelp": "Импортировать сообщения с",
+  "importScanning": "Сканирование сообщений…",
+  "importNothingFound": "Новых транзакций не найдено",
+  "importNothingFoundDesc": "Ни одно сообщение за этот период не распознано автоопределением, либо оно уже есть в истории.",
+  "importPermissionTitle": "Нужен доступ к SMS",
+  "importPermissionDesc": "Разрешите доступ к SMS, чтобы Aspends мог находить сообщения банка и платежей.",
+  "importFoundCount": "Найдено: {count}",
+  "@importFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSelectAll": "Выбрать все",
+  "importDeselectAll": "Снять выделение",
+  "importConfirmButton": "Импортировать выбранные ({count})",
+  "@importConfirmButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "Импорт завершён: добавлено {count}",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tourWalletsTitle": "Ваши счета",
+  "tourWalletsDesc": "Листайте, чтобы увидеть баланс каждого счёта; список ниже фильтруется. Удерживайте карточку, чтобы переименовать или удалить. Последняя карточка добавляет счёт.",
+  "tourDetectionTitle": "Автоопределение",
+  "tourDetectionDesc": "SMS от банка и уведомления об оплате записываются автоматически. Нажмите, чтобы посмотреть найденное.",
+  "tourSearchTitle": "Поиск и фильтр",
+  "tourSearchDesc": "Ищите по транзакциям или нажмите кнопку фильтра, чтобы сортировать и фильтровать по категории или счёту.",
+  "tourHomeTxTitle": "Сведения о транзакции",
+  "tourHomeTxDesc": "Нажмите на транзакцию, чтобы увидеть подробности, изменить или удалить её.",
+  "tourPeopleSearchTitle": "Поиск и сортировка",
+  "tourPeopleSearchDesc": "Найдите человека по имени или нажмите кнопку фильтра, чтобы сортировать по имени или по балансу.",
+  "tourPersonSummaryTitle": "Кто кому должен",
+  "tourPersonSummaryDesc": "Показывает, должен ли вам человек или вы ему, и общую сумму.",
+  "tourRequestMoneyTitle": "Запросить деньги",
+  "tourRequestMoneyDesc": "Покажите QR-код UPI, чтобы вам сразу заплатили.",
+  "tourPersonSortTitle": "Сортировка истории",
+  "tourPersonSortDesc": "Сортируйте транзакции по новизне, давности, наибольшей или наименьшей сумме.",
+  "tourPersonActionsTitle": "Добавить и рассчитаться",
+  "tourPersonActionsDesc": "Нажмите +, когда вам должны больше, или −, когда вы должны больше. «Погасить баланс» обнуляет итог.",
+  "tourChartsRangeTitle": "Выберите период",
+  "tourChartsRangeDesc": "Переключайтесь между «Все», «День», «Неделя», «Месяц» и «Год» — всё ниже подстроится.",
+  "tourChartsStatsTitle": "Доходы и расходы",
+  "tourChartsStatsDesc": "Нажмите на любую карточку, чтобы увидеть транзакции, из которых сложилась сумма.",
+  "tourChartsTabsTitle": "Изучайте графики",
+  "tourChartsTabsDesc": "Коснитесь столбца, чтобы увидеть цифры, а ниже нажмите категорию, чтобы отфильтровать историю.",
+  "tourSettingsSearchTitle": "Поиск по настройкам",
+  "tourSettingsSearchDesc": "Начните вводить, чтобы сразу перейти к нужной настройке.",
+  "tourSettingsDetectionTitle": "Автоопределение",
+  "tourSettingsDetectionDesc": "Включите автоматическое определение по SMS банка и уведомлениям. Всё остаётся на вашем телефоне.",
+  "tourSettingsBackupTitle": "Резервная копия данных",
+  "tourSettingsBackupDesc": "Здесь нет аккаунта и сервера, поэтому сделайте полную резервную копию, чтобы сохранить данные.",
+  "tourSettingsReplayTitle": "Повторить подсказки",
+  "tourSettingsReplayDesc": "Нажмите здесь в любое время, чтобы снова увидеть все подсказки.",
+  "budgets": "Бюджеты",
+  "categoryBudgets": "Бюджеты по категориям",
+  "categoryBudgetsDesc": "Задайте лимит расходов для каждой категории",
+  "categoryBudgetsCount": "Активных бюджетов: {count}",
+  "@categoryBudgetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addBudget": "Добавить бюджет",
+  "editBudget": "Изменить бюджет",
+  "periodWeekly": "Еженедельно",
+  "periodMonthly": "Ежемесячно",
+  "periodYearly": "Ежегодно",
+  "budgetSpentOf": "{spent} из {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLeft": "Осталось {amount}",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetDaysLeft": "Осталось дней в периоде: {count}",
+  "@budgetDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetDailyAllowance": "Можно тратить {amount} в день",
+  "@budgetDailyAllowance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNoBudgetsTitle": "Бюджетов по категориям пока нет",
+  "budgetNoBudgetsDesc": "Добавьте лимит для категории и следите за остатком по мере трат.",
+  "budgetDuplicate": "Для этой категории уже есть бюджет на этот период",
+  "budgetSaved": "Бюджет сохранён",
+  "deleteBudgetTitle": "Удалить этот бюджет?",
+  "deleteBudgetDesc": "Ваши операции не будут затронуты.",
+  "selectCategoryPrompt": "Выберите категорию",
+  "budgetBiggestExpenses": "Крупнейшие расходы",
+  "budgetNoSpendingYet": "В этом периоде пока нет расходов",
+  "backupProtectTitle": "Защитить эту копию?",
+  "backupProtectDesc": "Добавьте пароль, чтобы зашифровать файл, или оставьте поле пустым, чтобы сохранить без пароля. Забытый пароль восстановить нельзя.",
+  "backupPasswordOptionalLabel": "Пароль (необязательно)",
+  "backupPasswordRepeatLabel": "Повторите пароль",
+  "backupPasswordMismatch": "Пароли не совпадают",
+  "backupPasswordTooShort": "Используйте не менее 8 символов",
+  "backupCreateAction": "Создать копию",
+  "backupPasswordNeededTitle": "Пароль резервной копии",
+  "backupPasswordNeededDesc": "Эта копия защищена паролем.",
+  "backupPasswordWrong": "Этот пароль не подошёл к копии",
+  "passwordLabel": "Пароль",
+  "restoreAction": "Восстановить",
+  "goals": "Цели",
+  "goalsDesc": "Копите на цель и отмечайте покупки",
+  "goalsCount": "Целей: {count}",
+  "@goalsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addGoal": "Добавить цель",
+  "editGoal": "Изменить цель",
+  "goalTitleLabel": "На что копим?",
+  "goalTargetLabel": "Целевая сумма (необязательно)",
+  "goalTargetHelp": "Оставьте пустым, чтобы взять сумму списка",
+  "goalDeadlineLabel": "Целевая дата",
+  "goalNoDeadline": "Без целевой даты",
+  "goalNoGoalsTitle": "Целей пока нет",
+  "goalNoGoalsDesc": "Создайте цель для поездки, гаджета или свадьбы, составьте список нужного и следите за прогрессом.",
+  "goalSaved": "Цель сохранена",
+  "deleteGoalTitle": "Удалить эту цель?",
+  "deleteGoalDesc": "Её список тоже будет удалён.",
+  "goalFundedOf": "{funded} из {target}",
+  "@goalFundedOf": {
+    "placeholders": {
+      "funded": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSavedLabel": "Отложено",
+  "goalBoughtLabel": "Куплено",
+  "goalRemainingLabel": "Осталось",
+  "goalPerMonth": "Откладывайте {amount} в месяц, чтобы успеть",
+  "@goalPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDaysLeft": "Осталось дней: {count}",
+  "@goalDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalOverdue": "Целевая дата прошла",
+  "goalReached": "Цель достигнута",
+  "goalUpdateSavings": "Обновить накопления",
+  "goalSavingsLabel": "Отложенная сумма",
+  "goalChecklist": "Список",
+  "goalChecklistProgress": "Готово {done} из {total}",
+  "@goalChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addItem": "Добавить пункт",
+  "editItem": "Изменить пункт",
+  "goalItemTitleLabel": "Пункт",
+  "goalItemPriceLabel": "Цена (необязательно)",
+  "goalItemLinkLabel": "Магазин или ссылка (необязательно)",
+  "goalNoItems": "В списке пока пусто",
+  "goalItemRequired": "Введите название",
+  "sortAdded": "По порядку добавления",
+  "sortPendingFirst": "Сначала некупленные",
+  "sortCheapest": "Сначала дешёвые",
+  "sortMostExpensive": "Сначала дорогие",
+  "goalLogExpense": "Добавить как расход",
+  "goalItemBought": "«{title}» отмечено как купленное",
+  "@goalItemBought": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pinGoal": "Закрепить на главной",
+  "unpinGoal": "Открепить с главной",
+  "openLink": "Открыть ссылку",
+  "paste": "Вставить",
+  "netFlowTitle": "Чистый поток",
+  "netFlowDesc": "Накопленный итог доходов минус расходы",
+  "netFlowNeedsMoreDays": "Добавьте операции более чем за один день, чтобы увидеть тренд",
+  "savingsRate": "Норма сбережений",
+  "spendingVsPrevious": "Расходы к прошлому периоду",
+  "recurringTitle": "Регулярные операции",
+  "recurringDesc": "Аренда, зарплата, подписки — записываются по расписанию",
+  "recurringCount": "Активных: {count}",
+  "@recurringCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addRecurring": "Добавить регулярную",
+  "editRecurring": "Изменить регулярную",
+  "recurringNameLabel": "Название (например, Аренда)",
+  "recurringNextDateLabel": "Следующая дата",
+  "recurringEndDateLabel": "Окончание",
+  "recurringNoEnd": "Никогда",
+  "recurringAutoPostTitle": "Добавлять автоматически",
+  "recurringAutoPostOnDesc": "Записывается в операции, когда наступает дата",
+  "recurringAutoPostOffDesc": "Вы получите напоминание и сможете записать или пропустить",
+  "recurringSaved": "Регулярная операция сохранена",
+  "deleteRecurringTitle": "Удалить эту регулярную операцию?",
+  "deleteRecurringDesc": "Уже добавленные операции сохранятся.",
+  "recurringEmptyTitle": "Регулярных операций пока нет",
+  "recurringEmptyDesc": "Добавьте аренду, зарплату или подписку один раз — и они будут записываться по расписанию.",
+  "recurringDueNow": "Пора записать",
+  "recurringAllRules": "Все регулярные",
+  "recurringWaitingCount": "Ожидает записей: {count}",
+  "@recurringWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recurringRecordNow": "Записать",
+  "recurringRecorded": "Операция записана",
+  "recurringNextOn": "Следующая: {date}",
+  "@recurringNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPaused": "На паузе",
+  "recurringDueTitle": "Сегодня: {name}",
+  "@recurringDueTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPostedCount": "Записано регулярных операций: {count}",
+  "@recurringPostedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDaily": "Ежедневно",
+  "selectAccountPrompt": "Выберите счёт",
+  "remindersSection": "Напоминания и регулярные",
+  "dailyReminderSettingTitle": "Ежедневное напоминание",
+  "dailyReminderSettingDesc": "Каждый день в {time}",
+  "@dailyReminderSettingDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReminderOffDesc": "Напомним записать расходы",
+  "dailyReminderTitle": "Запишите сегодняшние расходы",
+  "dailyReminderBody": "Уделите минуту, чтобы добавить сегодняшние операции.",
+  "remindersChannelName": "Напоминания",
+  "notificationsDenied": "Уведомления для Aspends отключены. Разрешите их в настройках системы, чтобы получать напоминания.",
+  "subcategoryOfLabel": "Подкатегория для",
+  "subcategoryNone": "Нет (верхний уровень)",
+  "budgetIncludes": "Включает: {names}",
+  "@budgetIncludes": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyTitle": "Валюта для {wallet}",
+  "@walletCurrencyTitle": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyDesc": "Суммы в этом кошельке вводятся и показываются в этой валюте.",
+  "exchangeRateLabel": "1 {code} в {base}",
+  "@exchangeRateLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeRateHelp": "Нужен, чтобы учитывать этот кошелёк в итогах, бюджетах и графиках. Ничего не загружается из сети — обновляйте, когда захотите.",
+  "exchangeRateInvalid": "Введите курс больше нуля",
+  "walletCurrencySaved": "Валюта кошелька обновлена",
+  "appColorDefault": "По умолчанию",
+  "adaptiveColorDesc": "Использует цвета системы. На Android 12 и новее они подбираются под обои.",
+  "netLabel": "Итог",
+  "incomeVsSpendingTitle": "Доходы и расходы",
+  "spendingByCategoryTitle": "Расходы по категориям",
+  "spendingByCategoryDesc": "Нажмите категорию, чтобы отфильтровать историю",
+  "weekdayTitle": "Когда вы тратите",
+  "weekdayDesc": "Суммарные расходы по дням недели",
+  "showAll": "Показать все ({count})",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showLess": "Свернуть",
+  "vsPreviousPeriod": "к прошлому",
+  "previousPeriod": "Предыдущий период",
+  "nextPeriod": "Следующий период",
+  "jumpToCurrent": "К текущему периоду",
+  "aboutRate": "Оценить",
+  "aboutShare": "Поделиться",
+  "aboutSource": "Код",
+  "aboutSupport": "Помощь",
+  "aboutShareText": "Я веду расходы в Aspends — приватно, офлайн и бесплатно: {url}",
+  "@aboutShareText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutVersion": "Версия",
+  "aboutVersionCopied": "Версия скопирована",
+  "navTabSemantic": "Вкладка {label}",
+  "pressBackAgainToExit": "Нажмите «Назад» ещё раз для выхода"
 }

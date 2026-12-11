@@ -183,6 +183,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get upiNameDesc => 'Facultatif : Nom affiché dans la demande UPI';
 
   @override
+  String get personUpiIdHelp =>
+      'UPI est le réseau de paiement instantané de l\'Inde (format : name@bank). Ce champ n\'apparaît que lorsque la devise de l\'application est la roupie indienne (₹).';
+
+  @override
   String get analytics => 'Analytique';
 
   @override
@@ -214,6 +218,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String patternsIgnored(int count) {
     return 'Modèles $count ignorés de manière permanente';
+  }
+
+  @override
+  String transactionsCount(int count) {
+    return '$count transactions';
   }
 
   @override
@@ -314,17 +323,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get autoDetectionSetupDesc =>
-      'Pour détecter automatiquement les transactions, nous avons besoin d\'autorisations spécifiques. Toutes les applications bancaires et de transactions seront surveillées en toute sécurité.';
+      'Pour détecter automatiquement les transactions, Aspends a besoin de l\'autorisation SMS. L\'accès aux notifications est facultatif et capte aussi les alertes des applis de paiement. Tout est lu sur votre appareil, entièrement hors ligne : vos messages ne sont jamais envoyés ni partagés.';
 
   @override
-  String get notificationAccess => '1. Accès aux notifications';
+  String get notificationAccess => '2. Accès aux notifications (facultatif)';
 
   @override
   String get notificationAccessDesc =>
       'Nous permet de lire les alertes de transaction des applications bancaires et de paiement.';
 
   @override
-  String get smsPermission => '2. Autorisation SMS';
+  String get smsPermission => '1. Autorisation SMS';
 
   @override
   String get smsPermissionDesc =>
@@ -514,6 +523,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get readyDesc =>
       'Vous êtes prêt ! Commencez à suivre vos finances et prenez le contrôle de votre argent dès aujourd\'hui.';
+
+  @override
+  String get introFeaturesLabel => 'Ce que vous pouvez faire';
+
+  @override
+  String get introCurrencyTitle => 'Choisissez votre devise';
+
+  @override
+  String get introCurrencySubtitle => 'Chaque montant, dans votre devise';
+
+  @override
+  String get introCurrencyDesc =>
+      'Choisissez la devise que vous utilisez au quotidien. Nous formaterons chaque montant en conséquence — vous pourrez la changer à tout moment dans les Paramètres.';
+
+  @override
+  String get introCurrencyDetectedLabel => 'Détectée depuis votre appareil';
+
+  @override
+  String get introTrustOffline => '100 % sur l\'appareil';
+
+  @override
+  String get introTrustPrivate => 'Rien n\'est jamais envoyé en ligne';
+
+  @override
+  String get introTrustControl => 'Désactivable à tout moment';
+
+  @override
+  String get introAutoDetectOffLabel => 'Détection automatique désactivée';
 
   @override
   String get settingUpApp => 'Configuration de votre application...';
@@ -711,17 +748,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get done => 'Fait';
 
   @override
-  String get fullBackupTitle => 'Sauvegarde complète (JSON)';
+  String get fullBackupTitle => 'Sauvegarde complète';
 
   @override
-  String get fullBackupDesc => 'Sauvegarder toutes les données sur JSON';
+  String get fullBackupDesc =>
+      'Enregistrez toutes les données et photos de reçus dans un fichier';
 
   @override
-  String get restoreBackupTitle => 'Restaurer la sauvegarde (JSON)';
+  String get restoreBackupTitle => 'Restaurer une sauvegarde';
 
   @override
   String get restoreBackupDesc =>
-      'Restaurer toutes les données de la sauvegarde JSON';
+      'Restaurez vos données depuis un fichier de sauvegarde';
 
   @override
   String get backupCompleted => 'Sauvegarde terminée !';
@@ -933,6 +971,42 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimer les éléments non détectés après 12 heures';
 
   @override
+  String get detectionKeywordsTitle => 'Mots-clés de détection';
+
+  @override
+  String get detectionKeywordsSubtitle =>
+      'Mots qui déclenchent la détection automatique';
+
+  @override
+  String get detectionKeywordsSheetDesc =>
+      'Ces mots ou courtes phrases sont comparés aux messages bancaires reçus pour détecter automatiquement les revenus (vert) et les dépenses (rouge). Touchez un mot-clé pour le modifier ou le supprimer.';
+
+  @override
+  String get keywordsInYourLanguage => 'Dans votre langue';
+
+  @override
+  String get keywordsEnglishSection => 'Anglais';
+
+  @override
+  String get keywordsOtherSection => 'Autre';
+
+  @override
+  String get noKeywordsYet => 'Aucun mot-clé pour l\'instant';
+
+  @override
+  String get addKeywordTitle => 'Ajouter un mot-clé';
+
+  @override
+  String get keywordHint =>
+      'ex. crédité, ou une courte phrase comme « argent reçu »';
+
+  @override
+  String get editKeywordTitle => 'Modifier le mot-clé';
+
+  @override
+  String get removeKeyword => 'Supprimer le mot-clé';
+
+  @override
   String get testParserDiagnosticTitle => 'Diagnostic de test de l\'analyseur';
 
   @override
@@ -1094,6 +1168,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String itemNameLabel(String type) {
     return 'Nom du $type';
   }
+
+  @override
+  String get chooseIconLabel => 'Choisir une icône';
 
   @override
   String monthlyLimitSubtitle(String budget) {
@@ -1379,78 +1456,909 @@ class AppLocalizationsFr extends AppLocalizations {
       'Flou doux sur les panneaux vitrés et les boîtes de dialogue — utilise plus de puissance de traitement ; désactivez-le sur les anciens appareils pour plus de fluidité.';
 
   @override
-  String get tourBalanceCardTitle => 'Your Balance';
+  String get tourBalanceCardTitle => 'Votre solde';
 
   @override
   String get tourBalanceCardDesc =>
-      'Tap for income & expense details. Long-press to edit your starting balance.';
+      'Touchez pour le détail des revenus et dépenses. Appuyez longuement pour modifier votre solde initial.';
 
   @override
-  String get tourAddIncomeTitle => 'Add Income';
+  String get tourAddIncomeTitle => 'Ajouter un revenu';
 
   @override
-  String get tourAddIncomeDesc => 'Log money you\'ve received.';
+  String get tourAddIncomeDesc => 'Enregistrez l\'argent que vous avez reçu.';
 
   @override
-  String get tourMicTitle => 'Record by Voice';
+  String get tourMicTitle => 'Saisie vocale';
 
   @override
   String get tourMicDesc =>
-      'Press and hold, say the amount and what it was for, then release — it\'s saved automatically.';
+      'Maintenez appuyé, dites le montant et le motif, puis relâchez : c\'est enregistré automatiquement.';
 
   @override
-  String get tourAddExpenseTitle => 'Add Expense';
+  String get tourAddExpenseTitle => 'Ajouter une dépense';
 
   @override
-  String get tourAddExpenseDesc => 'Log money you\'ve spent.';
+  String get tourAddExpenseDesc =>
+      'Enregistrez l\'argent que vous avez dépensé.';
 
   @override
-  String get tourAddPersonTitle => 'Add a Person';
+  String get tourAddPersonTitle => 'Ajouter une personne';
 
   @override
-  String get tourAddPersonDesc => 'Track what you owe each other over time.';
+  String get tourAddPersonDesc => 'Suivez ce que vous vous devez mutuellement.';
 
   @override
-  String get tourPersonCardTitle => 'Open Their Ledger';
+  String get tourPersonCardTitle => 'Ouvrir son registre';
 
   @override
   String get tourPersonCardDesc =>
-      'Tap a card to see the full history with this person and settle up.';
+      'Touchez une carte pour voir tout l\'historique avec cette personne et régler vos comptes.';
 
   @override
-  String get tourPayNowTitle => 'Settle Up';
+  String get tourPayNowTitle => 'Régler';
 
   @override
-  String get tourPayNowDesc => 'Pay what you owe them directly via UPI.';
+  String get tourPayNowDesc =>
+      'Payez ce que vous lui devez directement via UPI.';
 
   @override
-  String get tourEditPersonTitle => 'Edit Person';
+  String get tourEditPersonTitle => 'Modifier la personne';
 
   @override
-  String get tourEditPersonDesc => 'Change their name or photo.';
+  String get tourEditPersonDesc => 'Changez son nom ou sa photo.';
 
   @override
-  String get tourDeletePersonTitle => 'Careful — Long-Press Deletes';
+  String get tourDeletePersonTitle => 'Attention : un appui long supprime';
 
   @override
   String get tourDeletePersonDesc =>
-      'Long-pressing this header permanently deletes this person and their history. You\'ll be asked to confirm first.';
+      'Un appui long sur cet en-tête supprime définitivement la personne et son historique. Une confirmation vous sera demandée.';
 
   @override
-  String get tourDeleteTxTitle => 'Long-Press to Delete';
+  String get tourDeleteTxTitle => 'Appui long pour supprimer';
 
   @override
   String get tourDeleteTxDesc =>
-      'Tap a transaction to edit it, or long-press to delete it.';
+      'Touchez une transaction pour la modifier, ou appuyez longuement pour la supprimer.';
 
   @override
-  String get replayTipsTitle => 'Show Tips Again';
+  String get replayTipsTitle => 'Afficher à nouveau les conseils';
 
   @override
   String get replayTipsSubtitle =>
-      'Replay the pointer-hint tours on Home, People, and Person Details.';
+      'Rejoue les visites guidées de chaque écran.';
 
   @override
   String get replayTipsDone =>
-      'Tips will show again next time you open those screens.';
+      'Les conseils réapparaîtront à la prochaine ouverture de ces écrans.';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted';
+
+  @override
+  String get rangeCustom => 'Custom';
+
+  @override
+  String get selectDateRangeTitle => 'Select Date Range';
+
+  @override
+  String get filterSectionTitle => 'Filter';
+
+  @override
+  String get allCategories => 'All Categories';
+
+  @override
+  String get allAccounts => 'All Accounts';
+
+  @override
+  String get clearFilters => 'Clear Filters';
+
+  @override
+  String get searchSettingsHint => 'Search settings';
+
+  @override
+  String get noSettingsFound => 'No matching settings';
+
+  @override
+  String get micBlockedTitle => 'Microphone Blocked';
+
+  @override
+  String get micBlockedDesc =>
+      'You\'ve denied microphone access. Enable it in system settings to use voice input.';
+
+  @override
+  String get noResultsInRangeHint => 'No matches in the selected range.';
+
+  @override
+  String get searchAllTime => 'Search all time';
+
+  @override
+  String get exportRangeTitle => 'Export Range';
+
+  @override
+  String get exportRangeAll => 'All Time';
+
+  @override
+  String get exportRangeCustom => 'Custom Range';
+
+  @override
+  String get hapticFeedbackTitle => 'Haptic Feedback';
+
+  @override
+  String get hapticFeedbackDesc => 'Vibrate on taps and actions';
+
+  @override
+  String get transferLabel => 'Transfer';
+
+  @override
+  String get transferBetweenAccounts =>
+      'This is a transfer between my own accounts';
+
+  @override
+  String get toAccountLabel => 'To Account';
+
+  @override
+  String get transferDesc =>
+      'Moves money between your own accounts — not counted as income or expense';
+
+  @override
+  String get accountsMustDiffer => 'Choose two different accounts';
+
+  @override
+  String get multiplePeopleMentioned =>
+      'Mentioned more than one person, so this wasn\'t auto-linked. Add the split manually.';
+
+  @override
+  String get syncingTooltip => 'Checking for new bank messages…';
+
+  @override
+  String get deleteItemTitle => 'Delete this item?';
+
+  @override
+  String get deleteItemInUseDesc =>
+      'It\'s used by existing transactions — they\'ll keep their current label. This only removes it from the picker.';
+
+  @override
+  String get hideAmounts => 'Hide amounts';
+
+  @override
+  String get showAmounts => 'Show amounts';
+
+  @override
+  String get currencyChangeWarningTitle => 'Change currency?';
+
+  @override
+  String get currencyChangeWarningDesc =>
+      'This only changes how amounts are displayed. Existing transaction amounts are not converted.';
+
+  @override
+  String get transactionTypeLabel => 'Type';
+
+  @override
+  String get reviewBeforeSaving => 'Review before saving';
+
+  @override
+  String get invalidAmount => 'Enter a valid amount greater than zero';
+
+  @override
+  String get staleTransactionError =>
+      'Couldn\'t save that change — please reopen this transaction and try again.';
+
+  @override
+  String get alsoAddToMainTransactions => 'Also add to main transactions';
+
+  @override
+  String forPersonLabel(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get emptyNameError => 'Please enter a name';
+
+  @override
+  String get personNameExists => 'A person with this name already exists';
+
+  @override
+  String get todayLabel => 'Today';
+
+  @override
+  String get yesterdayLabel => 'Yesterday';
+
+  @override
+  String get importSmsTitle => 'Importer depuis les SMS';
+
+  @override
+  String get importSmsSubtitle =>
+      'Retrouvez d\'anciennes transactions dans votre boîte SMS';
+
+  @override
+  String get importRangeAllTitle => 'Tous les messages';
+
+  @override
+  String get importRangeAllDesc => 'Analyser toute la boîte SMS';
+
+  @override
+  String get importRangeDateTitle => 'À partir d\'une date';
+
+  @override
+  String get importRangeDateDesc =>
+      'Analyser d\'une date jusqu\'à aujourd\'hui';
+
+  @override
+  String get importPickDateHelp => 'Importer les messages à partir du';
+
+  @override
+  String get importScanning => 'Analyse de vos messages…';
+
+  @override
+  String get importNothingFound => 'Aucune nouvelle transaction trouvée';
+
+  @override
+  String get importNothingFoundDesc =>
+      'Aucun message de cette période ne correspond à la détection automatique, ou il figure déjà dans votre historique.';
+
+  @override
+  String get importPermissionTitle => 'Accès aux SMS requis';
+
+  @override
+  String get importPermissionDesc =>
+      'Autorisez l\'accès aux SMS pour qu\'Aspends puisse trouver les messages de votre banque et de paiement.';
+
+  @override
+  String importFoundCount(int count) {
+    return '$count trouvées';
+  }
+
+  @override
+  String get importSelectAll => 'Tout sélectionner';
+
+  @override
+  String get importDeselectAll => 'Tout désélectionner';
+
+  @override
+  String importConfirmButton(int count) {
+    return 'Importer $count sélectionnées';
+  }
+
+  @override
+  String importDone(int count) {
+    return 'Importation terminée : $count ajoutées';
+  }
+
+  @override
+  String get tourWalletsTitle => 'Vos comptes';
+
+  @override
+  String get tourWalletsDesc =>
+      'Balayez pour voir le solde de chaque compte ; la liste ci-dessous se filtre. Appui long pour renommer ou supprimer. La dernière carte ajoute un compte.';
+
+  @override
+  String get tourDetectionTitle => 'Détection automatique';
+
+  @override
+  String get tourDetectionDesc =>
+      'Les SMS de votre banque et les notifications de paiement sont enregistrés automatiquement. Touchez pour les consulter.';
+
+  @override
+  String get tourSearchTitle => 'Rechercher et filtrer';
+
+  @override
+  String get tourSearchDesc =>
+      'Recherchez dans vos transactions, ou touchez le bouton de filtre pour trier et filtrer par catégorie ou compte.';
+
+  @override
+  String get tourHomeTxTitle => 'Détails de la transaction';
+
+  @override
+  String get tourHomeTxDesc =>
+      'Touchez une transaction pour voir ses détails, puis la modifier ou la supprimer.';
+
+  @override
+  String get tourPeopleSearchTitle => 'Rechercher et trier';
+
+  @override
+  String get tourPeopleSearchDesc =>
+      'Trouvez quelqu\'un par son nom, ou touchez le bouton de filtre pour trier par nom ou par solde.';
+
+  @override
+  String get tourPersonSummaryTitle => 'Qui doit à qui';
+
+  @override
+  String get tourPersonSummaryDesc =>
+      'Indique si cette personne vous doit de l\'argent ou si vous lui en devez, avec le total cumulé.';
+
+  @override
+  String get tourRequestMoneyTitle => 'Demander de l\'argent';
+
+  @override
+  String get tourRequestMoneyDesc =>
+      'Affichez un code QR UPI pour qu\'elle puisse vous payer tout de suite.';
+
+  @override
+  String get tourPersonSortTitle => 'Trier l\'historique';
+
+  @override
+  String get tourPersonSortDesc =>
+      'Classez les transactions par plus récentes, plus anciennes, montant le plus élevé ou le plus bas.';
+
+  @override
+  String get tourPersonActionsTitle => 'Ajouter et régler';
+
+  @override
+  String get tourPersonActionsDesc =>
+      'Touchez + quand elle vous doit davantage, ou − quand vous lui devez davantage. « Régler le solde » remet le total à zéro.';
+
+  @override
+  String get tourChartsRangeTitle => 'Choisissez une période';
+
+  @override
+  String get tourChartsRangeDesc =>
+      'Passez de Tout à Jour, Semaine, Mois ou Année : tout ce qui suit s\'adapte.';
+
+  @override
+  String get tourChartsStatsTitle => 'Revenus et dépenses';
+
+  @override
+  String get tourChartsStatsDesc =>
+      'Touchez l\'une des cartes pour voir les transactions derrière le total.';
+
+  @override
+  String get tourChartsTabsTitle => 'Explorez les graphiques';
+
+  @override
+  String get tourChartsTabsDesc =>
+      'Touchez une barre pour voir ses chiffres, puis une catégorie plus bas pour filtrer l\'historique.';
+
+  @override
+  String get tourSettingsSearchTitle => 'Rechercher un réglage';
+
+  @override
+  String get tourSettingsSearchDesc =>
+      'Tapez pour accéder directement à n\'importe quel réglage.';
+
+  @override
+  String get tourSettingsDetectionTitle => 'Détection automatique';
+
+  @override
+  String get tourSettingsDetectionDesc =>
+      'Activez la détection automatique à partir des SMS bancaires et des notifications. Tout reste sur votre téléphone.';
+
+  @override
+  String get tourSettingsBackupTitle => 'Sauvegardez vos données';
+
+  @override
+  String get tourSettingsBackupDesc =>
+      'Il n\'y a ni compte ni serveur : faites ici une sauvegarde complète pour protéger vos données.';
+
+  @override
+  String get tourSettingsReplayTitle => 'Revoir ces conseils';
+
+  @override
+  String get tourSettingsReplayDesc =>
+      'Touchez ici à tout moment pour revoir toutes les visites guidées.';
+
+  @override
+  String get budgets => 'Budgets';
+
+  @override
+  String get categoryBudgets => 'Budgets par catégorie';
+
+  @override
+  String get categoryBudgetsDesc =>
+      'Définissez une limite de dépenses par catégorie';
+
+  @override
+  String categoryBudgetsCount(int count) {
+    return 'Budgets actifs : $count';
+  }
+
+  @override
+  String get addBudget => 'Ajouter un budget';
+
+  @override
+  String get editBudget => 'Modifier le budget';
+
+  @override
+  String get periodWeekly => 'Hebdomadaire';
+
+  @override
+  String get periodMonthly => 'Mensuel';
+
+  @override
+  String get periodYearly => 'Annuel';
+
+  @override
+  String budgetSpentOf(String spent, String limit) {
+    return '$spent sur $limit';
+  }
+
+  @override
+  String budgetLeft(String amount) {
+    return 'Reste $amount';
+  }
+
+  @override
+  String budgetDaysLeft(int count) {
+    return 'Jours restants sur cette période : $count';
+  }
+
+  @override
+  String budgetDailyAllowance(String amount) {
+    return 'Vous pouvez dépenser $amount par jour';
+  }
+
+  @override
+  String get budgetNoBudgetsTitle => 'Aucun budget par catégorie';
+
+  @override
+  String get budgetNoBudgetsDesc =>
+      'Ajoutez une limite à une catégorie et suivez ce qu\'il reste au fil de vos dépenses.';
+
+  @override
+  String get budgetDuplicate =>
+      'Cette catégorie a déjà un budget pour cette période';
+
+  @override
+  String get budgetSaved => 'Budget enregistré';
+
+  @override
+  String get deleteBudgetTitle => 'Supprimer ce budget ?';
+
+  @override
+  String get deleteBudgetDesc => 'Vos transactions ne sont pas affectées.';
+
+  @override
+  String get selectCategoryPrompt => 'Sélectionnez une catégorie';
+
+  @override
+  String get budgetBiggestExpenses => 'Plus grosses dépenses';
+
+  @override
+  String get budgetNoSpendingYet => 'Aucune dépense sur cette période';
+
+  @override
+  String get backupProtectTitle => 'Protéger cette sauvegarde ?';
+
+  @override
+  String get backupProtectDesc =>
+      'Ajoutez un mot de passe pour chiffrer le fichier, ou laissez vide pour enregistrer sans. Un mot de passe oublié ne peut pas être récupéré.';
+
+  @override
+  String get backupPasswordOptionalLabel => 'Mot de passe (facultatif)';
+
+  @override
+  String get backupPasswordRepeatLabel => 'Répétez le mot de passe';
+
+  @override
+  String get backupPasswordMismatch => 'Les mots de passe ne correspondent pas';
+
+  @override
+  String get backupPasswordTooShort => 'Utilisez au moins 8 caractères';
+
+  @override
+  String get backupCreateAction => 'Créer la sauvegarde';
+
+  @override
+  String get backupPasswordNeededTitle => 'Mot de passe de la sauvegarde';
+
+  @override
+  String get backupPasswordNeededDesc =>
+      'Cette sauvegarde est protégée par un mot de passe.';
+
+  @override
+  String get backupPasswordWrong =>
+      'Ce mot de passe n\'a pas ouvert la sauvegarde';
+
+  @override
+  String get passwordLabel => 'Mot de passe';
+
+  @override
+  String get restoreAction => 'Restaurer';
+
+  @override
+  String get goals => 'Objectifs';
+
+  @override
+  String get goalsDesc => 'Épargnez pour un projet et cochez vos achats';
+
+  @override
+  String goalsCount(int count) {
+    return 'Objectifs : $count';
+  }
+
+  @override
+  String get addGoal => 'Ajouter un objectif';
+
+  @override
+  String get editGoal => 'Modifier l\'objectif';
+
+  @override
+  String get goalTitleLabel => 'C\'est pour quoi ?';
+
+  @override
+  String get goalTargetLabel => 'Montant cible (facultatif)';
+
+  @override
+  String get goalTargetHelp =>
+      'Laissez vide pour utiliser le total de la liste';
+
+  @override
+  String get goalDeadlineLabel => 'Date cible';
+
+  @override
+  String get goalNoDeadline => 'Pas de date cible';
+
+  @override
+  String get goalNoGoalsTitle => 'Aucun objectif pour l\'instant';
+
+  @override
+  String get goalNoGoalsDesc =>
+      'Créez un objectif pour un voyage, un gadget ou un mariage, listez ce qu\'il vous faut et regardez-le se remplir.';
+
+  @override
+  String get goalSaved => 'Objectif enregistré';
+
+  @override
+  String get deleteGoalTitle => 'Supprimer cet objectif ?';
+
+  @override
+  String get deleteGoalDesc => 'Sa liste sera également supprimée.';
+
+  @override
+  String goalFundedOf(String funded, String target) {
+    return '$funded sur $target';
+  }
+
+  @override
+  String get goalSavedLabel => 'Mis de côté';
+
+  @override
+  String get goalBoughtLabel => 'Acheté';
+
+  @override
+  String get goalRemainingLabel => 'Reste à réunir';
+
+  @override
+  String goalPerMonth(String amount) {
+    return 'Mettez $amount de côté par mois pour y arriver à temps';
+  }
+
+  @override
+  String goalDaysLeft(int count) {
+    return 'Jours restants : $count';
+  }
+
+  @override
+  String get goalOverdue => 'Date cible dépassée';
+
+  @override
+  String get goalReached => 'Objectif atteint';
+
+  @override
+  String get goalUpdateSavings => 'Mettre à jour l\'épargne';
+
+  @override
+  String get goalSavingsLabel => 'Montant mis de côté';
+
+  @override
+  String get goalChecklist => 'Liste';
+
+  @override
+  String goalChecklistProgress(int done, int total) {
+    return '$done sur $total faits';
+  }
+
+  @override
+  String get addItem => 'Ajouter un élément';
+
+  @override
+  String get editItem => 'Modifier l\'élément';
+
+  @override
+  String get goalItemTitleLabel => 'Élément';
+
+  @override
+  String get goalItemPriceLabel => 'Prix (facultatif)';
+
+  @override
+  String get goalItemLinkLabel => 'Magasin ou lien (facultatif)';
+
+  @override
+  String get goalNoItems => 'La liste est encore vide';
+
+  @override
+  String get goalItemRequired => 'Saisissez un nom';
+
+  @override
+  String get sortAdded => 'Ordre d\'ajout';
+
+  @override
+  String get sortPendingFirst => 'Non achetés d\'abord';
+
+  @override
+  String get sortCheapest => 'Moins chers';
+
+  @override
+  String get sortMostExpensive => 'Plus chers';
+
+  @override
+  String get goalLogExpense => 'Ajouter comme dépense';
+
+  @override
+  String goalItemBought(String title) {
+    return '« $title » marqué comme acheté';
+  }
+
+  @override
+  String get pinGoal => 'Épingler à l\'accueil';
+
+  @override
+  String get unpinGoal => 'Retirer de l\'accueil';
+
+  @override
+  String get openLink => 'Ouvrir le lien';
+
+  @override
+  String get paste => 'Coller';
+
+  @override
+  String get netFlowTitle => 'Flux net';
+
+  @override
+  String get netFlowDesc => 'Cumul des revenus moins les dépenses';
+
+  @override
+  String get netFlowNeedsMoreDays =>
+      'Ajoutez des transactions sur plus d\'un jour pour voir la tendance';
+
+  @override
+  String get savingsRate => 'Taux d\'épargne';
+
+  @override
+  String get spendingVsPrevious => 'Dépenses vs période précédente';
+
+  @override
+  String get recurringTitle => 'Transactions récurrentes';
+
+  @override
+  String get recurringDesc =>
+      'Loyer, salaire, abonnements — enregistrés pour vous à la date prévue';
+
+  @override
+  String recurringCount(int count) {
+    return 'Actives : $count';
+  }
+
+  @override
+  String get addRecurring => 'Ajouter une récurrence';
+
+  @override
+  String get editRecurring => 'Modifier la récurrence';
+
+  @override
+  String get recurringNameLabel => 'Nom (ex. Loyer)';
+
+  @override
+  String get recurringNextDateLabel => 'Prochaine date';
+
+  @override
+  String get recurringEndDateLabel => 'Fin';
+
+  @override
+  String get recurringNoEnd => 'Jamais';
+
+  @override
+  String get recurringAutoPostTitle => 'Ajouter automatiquement';
+
+  @override
+  String get recurringAutoPostOnDesc =>
+      'Enregistrée dans vos transactions à la date prévue';
+
+  @override
+  String get recurringAutoPostOffDesc =>
+      'Vous recevrez un rappel et pourrez l\'enregistrer ou l\'ignorer';
+
+  @override
+  String get recurringSaved => 'Transaction récurrente enregistrée';
+
+  @override
+  String get deleteRecurringTitle => 'Supprimer cette transaction récurrente ?';
+
+  @override
+  String get deleteRecurringDesc =>
+      'Les transactions déjà ajoutées sont conservées.';
+
+  @override
+  String get recurringEmptyTitle => 'Rien de récurrent pour l\'instant';
+
+  @override
+  String get recurringEmptyDesc =>
+      'Ajoutez une fois le loyer, le salaire ou un abonnement et il sera enregistré à chaque échéance.';
+
+  @override
+  String get recurringDueNow => 'À traiter';
+
+  @override
+  String get recurringAllRules => 'Toutes les récurrences';
+
+  @override
+  String recurringWaitingCount(int count) {
+    return 'Échéances en attente : $count';
+  }
+
+  @override
+  String get recurringRecordNow => 'Enregistrer';
+
+  @override
+  String get recurringRecorded => 'Transaction enregistrée';
+
+  @override
+  String recurringNextOn(String date) {
+    return 'Prochaine : $date';
+  }
+
+  @override
+  String get recurringPaused => 'En pause';
+
+  @override
+  String recurringDueTitle(String name) {
+    return 'À payer aujourd\'hui : $name';
+  }
+
+  @override
+  String recurringPostedCount(int count) {
+    return 'Transactions récurrentes enregistrées : $count';
+  }
+
+  @override
+  String get periodDaily => 'Quotidien';
+
+  @override
+  String get selectAccountPrompt => 'Sélectionnez un compte';
+
+  @override
+  String get remindersSection => 'Rappels et récurrences';
+
+  @override
+  String get dailyReminderSettingTitle => 'Rappel quotidien';
+
+  @override
+  String dailyReminderSettingDesc(String time) {
+    return 'Tous les jours à $time';
+  }
+
+  @override
+  String get dailyReminderOffDesc =>
+      'Recevez un rappel pour noter vos dépenses';
+
+  @override
+  String get dailyReminderTitle => 'Notez vos dépenses du jour';
+
+  @override
+  String get dailyReminderBody =>
+      'Prenez un instant pour ajouter les transactions du jour.';
+
+  @override
+  String get remindersChannelName => 'Rappels';
+
+  @override
+  String get notificationsDenied =>
+      'Les notifications d\'Aspends sont désactivées. Autorisez-les dans les réglages système pour recevoir des rappels.';
+
+  @override
+  String get subcategoryOfLabel => 'Sous-catégorie de';
+
+  @override
+  String get subcategoryNone => 'Aucune (niveau principal)';
+
+  @override
+  String budgetIncludes(String names) {
+    return 'Inclut : $names';
+  }
+
+  @override
+  String walletCurrencyTitle(String wallet) {
+    return 'Devise de $wallet';
+  }
+
+  @override
+  String get walletCurrencyDesc =>
+      'Les montants de ce portefeuille sont saisis et affichés dans cette devise.';
+
+  @override
+  String exchangeRateLabel(String code, String base) {
+    return '1 $code en $base';
+  }
+
+  @override
+  String get exchangeRateHelp =>
+      'Sert à inclure ce portefeuille dans les totaux, budgets et graphiques. Rien n\'est récupéré en ligne — mettez-le à jour quand vous voulez.';
+
+  @override
+  String get exchangeRateInvalid => 'Saisissez un taux supérieur à zéro';
+
+  @override
+  String get walletCurrencySaved => 'Devise du portefeuille mise à jour';
+
+  @override
+  String get appColorDefault => 'Par défaut';
+
+  @override
+  String get adaptiveColorDesc =>
+      'Utilise les couleurs du système. Sur Android 12 et versions ultérieures, elles suivent votre fond d\'écran.';
+
+  @override
+  String get netLabel => 'Net';
+
+  @override
+  String get incomeVsSpendingTitle => 'Revenus et dépenses';
+
+  @override
+  String get spendingByCategoryTitle => 'Dépenses par catégorie';
+
+  @override
+  String get spendingByCategoryDesc =>
+      'Touchez une catégorie pour filtrer l\'historique';
+
+  @override
+  String get weekdayTitle => 'Quand vous dépensez';
+
+  @override
+  String get weekdayDesc => 'Dépenses totales par jour de la semaine';
+
+  @override
+  String showAll(int count) {
+    return 'Tout afficher ($count)';
+  }
+
+  @override
+  String get showLess => 'Afficher moins';
+
+  @override
+  String get vsPreviousPeriod => 'vs précédent';
+
+  @override
+  String get previousPeriod => 'Période précédente';
+
+  @override
+  String get nextPeriod => 'Période suivante';
+
+  @override
+  String get jumpToCurrent => 'Aller à la période actuelle';
+
+  @override
+  String get aboutRate => 'Noter';
+
+  @override
+  String get aboutShare => 'Partager';
+
+  @override
+  String get aboutSource => 'Code';
+
+  @override
+  String get aboutSupport => 'Aide';
+
+  @override
+  String aboutShareText(String url) {
+    return 'Je suis mes dépenses avec Aspends — privé, hors ligne et gratuit : $url';
+  }
+
+  @override
+  String get aboutVersion => 'Version';
+
+  @override
+  String get aboutVersionCopied => 'Version copiée';
+
+  @override
+  String navTabSemantic(String label) {
+    return 'Onglet $label';
+  }
+
+  @override
+  String get pressBackAgainToExit =>
+      'Appuyez à nouveau sur retour pour quitter';
 }

@@ -54,11 +54,14 @@ class HomeWidgetProvider : AppWidgetProvider() {
             val balance = widgetData.getString("balance", "₹0.00")
             val income = widgetData.getString("total_income", "0.0")
             val expense = widgetData.getString("total_expenses", "0.0")
+            // The app writes the user's chosen symbol alongside the totals;
+            // the rupee sign is only the fallback for data saved before that.
+            val symbol = widgetData.getString("currency_symbol", "₹") ?: "₹"
 
             // Update basic views
             views.setTextViewText(R.id.widget_balance, balance)
-            views.setTextViewText(R.id.widget_income, "₹${formatAmount(income)}")
-            views.setTextViewText(R.id.widget_expense, "₹${formatAmount(expense)}")
+            views.setTextViewText(R.id.widget_income, "$symbol${formatAmount(income)}")
+            views.setTextViewText(R.id.widget_expense, "$symbol${formatAmount(expense)}")
 
             // Optional: Hide stats if widget is too small
             if (options != null) {

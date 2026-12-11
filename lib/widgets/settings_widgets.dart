@@ -4,6 +4,7 @@ import '../core/utils/responsive_utils.dart';
 import '../core/const/app_dimensions.dart';
 import '../core/const/app_typography.dart';
 import '../core/const/app_colors.dart';
+import '../core/theme/app_accent.dart';
 
 class TitledSection extends StatelessWidget {
   final String title;
@@ -21,14 +22,13 @@ class TitledSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final primaryColor = color ?? theme.colorScheme.primary;
+    final primaryColor = color ?? AppAccent.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           child: Row(
             children: [
               Icon(
@@ -82,7 +82,7 @@ class SettingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primaryColor =
-        isDestructive ? AppColors.accentRed : theme.colorScheme.primary;
+        isDestructive ? AppColors.accentRed : AppAccent.of(context);
 
     return Card(
       elevation: 0,
@@ -94,7 +94,7 @@ class SettingTile extends StatelessWidget {
           width: 1,
         ),
       ),
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 6),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         leading: Container(

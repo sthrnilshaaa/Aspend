@@ -2,10 +2,11 @@ import 'dart:ui';
 import 'package:aspends_tracker/core/utils/blur_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import '../shared/widgets/glass_bottom_navigation.dart';
 import '../core/view_models/theme_view_model.dart';
 import '../core/view_models/transaction_view_model.dart';
 import '../core/const/app_colors.dart';
@@ -13,6 +14,7 @@ import '../core/const/app_dimensions.dart';
 import '../core/const/app_typography.dart';
 import '../core/const/app_assets.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'package:aspends_tracker/core/utils/app_haptics.dart';
 
 class BalanceCard extends StatefulWidget {
   final double balance;
@@ -86,11 +88,11 @@ class _BalanceCardState extends State<BalanceCard>
 
     return GestureDetector(
       onLongPress: () {
-        HapticFeedback.lightImpact();
+        AppHaptics.lightImpact();
         _showEditBalanceDialog(context, isDark);
       },
       onTap: () {
-        HapticFeedback.selectionClick();
+        AppHaptics.selectionClick();
         _showBalanceDetails(context, isDark);
       },
       child: ScaleTransition(
@@ -126,21 +128,17 @@ class _BalanceCardState extends State<BalanceCard>
                 child: ClipRRect(
                   borderRadius:
                       BorderRadius.circular(AppDimensions.borderRadiusTiny),
-                  child: ConditionalBackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                  // Same liquid-glass surface and rim as the nav bar.
+                  child: AdaptiveGlass(
+                    shape: const LiquidRoundedRectangle(
+                        borderRadius: AppDimensions.borderRadiusLarge),
+                    settings: navGlassSettings(context,
+                        tint: backgroundColor.withValues(
+                            alpha: isDark ? 0.05 : 0.15)),
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(
                             AppDimensions.borderRadiusLarge),
-                        // Liquid Glass base color
-                        color: backgroundColor.withValues(
-                            alpha: isDark ? 0.05 : 0.15),
-                        // 3D Glass border highlight
-                        border: Border.all(
-                          color: Colors.white
-                              .withValues(alpha: isDark ? 0.1 : 0.6),
-                          width: 1.5,
-                        ),
                         // 3D liquid lighting gradient
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
@@ -280,7 +278,7 @@ class _BalanceCardState extends State<BalanceCard>
                                           right: 0,
                                           child: GestureDetector(
                                             onTap: () {
-                                              HapticFeedback.lightImpact();
+                                              AppHaptics.lightImpact();
                                               _showEditBalanceDialog(
                                                   context, isDark);
                                             },
@@ -585,6 +583,13 @@ class CurrencyText extends StatelessWidget {
   final TextStyle fontName;
   final Color extraColor;
   final bool useSmallDecimal;
+  // Overrides the symbol's default red/green (by isNegative) color — used by
+  // per-wallet cards, which have their own accent color instead.
+  final Color? symbolColor;
+
+  /// Overrides the app's base currency symbol — a wallet card shows the
+  /// symbol of the currency that wallet holds.
+  final String? symbol;
 
   const CurrencyText({
     super.key,
@@ -596,20 +601,25 @@ class CurrencyText extends StatelessWidget {
     required this.fontName,
     this.extraColor = Colors.transparent,
     this.useSmallDecimal = false,
+    this.symbolColor,
+    this.symbol,
   });
 
   @override
   Widget build(BuildContext context) {
-    final currencySymbol =
+    final baseSymbol =
         context.select<ThemeViewModel, String>((vm) => vm.currencySymbol);
+    final currencySymbol = symbol ?? baseSymbol;
+    final hideBalance =
+        context.select<ThemeViewModel, bool>((vm) => vm.hideBalance);
     final formatted = NumberFormat.currency(
       symbol: '',
       decimalDigits: 2,
     ).format(amount);
 
     final parts = formatted.split('.');
-    final integerPart = parts[0];
-    final decimalPart = parts.length > 1 ? parts[1] : '00';
+    final integerPart = hideBalance ? '••••' : parts[0];
+    final decimalPart = hideBalance ? '' : (parts.length > 1 ? parts[1] : '00');
 
     double scaleFactor = 1.0;
     final digits = integerPart.replaceAll(RegExp(r'[^0-9]'), '').length;
@@ -632,14 +642,14 @@ class CurrencyText extends StatelessWidget {
             style: GoogleFonts.dmSans(
                 fontSize: computedSymbolSize,
                 fontWeight: AppTypography.fontWeightSemiBold,
-                // color: ,
-                color: useSmallDecimal
-                    ? isDark
-                        ? Colors.white.withValues(alpha: 0.9)
-                        : Colors.black.withValues(alpha: 0.9)
-                    : isNegative
-                        ? AppColors.accentRed
-                        : AppColors.accentGreen),
+                color: symbolColor ??
+                    (useSmallDecimal
+                        ? isDark
+                            ? Colors.white.withValues(alpha: 0.9)
+                            : Colors.black.withValues(alpha: 0.9)
+                        : isNegative
+                            ? AppColors.accentRed
+                            : AppColors.accentGreen)),
           ),
           const TextSpan(text: ' '),
           TextSpan(
@@ -654,7 +664,7 @@ class CurrencyText extends StatelessWidget {
             ),
           ),
           TextSpan(
-            text: '.$decimalPart',
+            text: decimalPart.isEmpty ? '' : '.$decimalPart',
             style: GoogleFonts.dmSans(
               fontSize: useSmallDecimal
                   ? computedIntegerSize * 0.63

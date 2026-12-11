@@ -1,5 +1,30 @@
 import 'package:flutter/material.dart';
 
+/// A pinned, empty strip the height of the status bar. Placed first in the
+/// home scroll view so that once the app bar has scrolled away, the pinned
+/// search header stops below the status bar instead of underneath it.
+class StatusBarSpacerDelegate extends SliverPersistentHeaderDelegate {
+  final double height;
+  final Color color;
+
+  StatusBarSpacerDelegate({required this.height, required this.color});
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+          BuildContext context, double shrinkOffset, bool overlapsContent) =>
+      ColoredBox(color: color, child: const SizedBox.expand());
+
+  @override
+  bool shouldRebuild(StatusBarSpacerDelegate oldDelegate) =>
+      height != oldDelegate.height || color != oldDelegate.color;
+}
+
 class HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
   final double height;
   final Widget child;

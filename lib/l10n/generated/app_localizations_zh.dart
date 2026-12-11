@@ -181,6 +181,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get upiNameDesc => '可选：UPI 请求中显示的名称';
 
   @override
+  String get personUpiIdHelp =>
+      'UPI 是印度的即时支付网络(格式:name@bank)。仅当应用货币设置为印度卢比(₹)时才会显示此字段。';
+
+  @override
   String get analytics => '分析';
 
   @override
@@ -211,6 +215,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String patternsIgnored(int count) {
     return '永久忽略 $count 模式';
+  }
+
+  @override
+  String transactionsCount(int count) {
+    return '$count 笔交易';
   }
 
   @override
@@ -304,16 +313,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autoDetectionSetupDesc =>
-      '为了自动检测交易，我们需要特定的权限。所有银行和交易应用程序都将受到安全监控。';
+      '要自动检测交易，Aspends 需要短信权限。通知访问为可选项，开启后还能识别支付应用的提醒。所有内容都在您的设备上完全离线读取——您的消息绝不会被上传或共享。';
 
   @override
-  String get notificationAccess => '1. 通知访问';
+  String get notificationAccess => '2. 通知访问（可选）';
 
   @override
   String get notificationAccessDesc => '允许我们读取来自银行和支付应用程序的交易警报。';
 
   @override
-  String get smsPermission => '2.短信权限';
+  String get smsPermission => '1. 短信权限';
 
   @override
   String get smsPermissionDesc => '启用从银行读取交易短信。';
@@ -490,6 +499,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get readyDesc => '你都准备好了！从今天开始跟踪您的财务状况并掌控您的资金。';
+
+  @override
+  String get introFeaturesLabel => '您可以做什么';
+
+  @override
+  String get introCurrencyTitle => '选择您的货币';
+
+  @override
+  String get introCurrencySubtitle => '每一笔金额都用您的货币显示';
+
+  @override
+  String get introCurrencyDesc => '选择您日常使用的货币，我们会据此格式化每一笔金额，您可以随时在设置中更改。';
+
+  @override
+  String get introCurrencyDetectedLabel => '已根据您的设备检测';
+
+  @override
+  String get introTrustOffline => '100% 本地处理';
+
+  @override
+  String get introTrustPrivate => '数据绝不上传';
+
+  @override
+  String get introTrustControl => '随时可关闭';
+
+  @override
+  String get introAutoDetectOffLabel => '自动检测已关闭';
 
   @override
   String get settingUpApp => '正在设置您的应用程序...';
@@ -680,16 +716,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get done => '完毕';
 
   @override
-  String get fullBackupTitle => '完整备份 (JSON)';
+  String get fullBackupTitle => '完整备份';
 
   @override
-  String get fullBackupDesc => '备份所有数据到JSON';
+  String get fullBackupDesc => '将所有数据和票据照片保存到一个文件';
 
   @override
-  String get restoreBackupTitle => '恢复备份 (JSON)';
+  String get restoreBackupTitle => '恢复备份';
 
   @override
-  String get restoreBackupDesc => '从 JSON 备份恢复所有数据';
+  String get restoreBackupDesc => '从备份文件恢复您的数据';
 
   @override
   String get backupCompleted => '备份完成！';
@@ -877,6 +913,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoDeleteUndetectedSubtitle => '12小时后删除未检测到的项目';
 
   @override
+  String get detectionKeywordsTitle => '检测关键词';
+
+  @override
+  String get detectionKeywordsSubtitle => '触发自动检测的词语';
+
+  @override
+  String get detectionKeywordsSheetDesc =>
+      '这些词语或短语会与收到的银行消息进行匹配，以自动检测收入(绿色)和支出(红色)交易。点击任意关键词即可编辑或删除。';
+
+  @override
+  String get keywordsInYourLanguage => '您的语言';
+
+  @override
+  String get keywordsEnglishSection => '英语';
+
+  @override
+  String get keywordsOtherSection => '其他';
+
+  @override
+  String get noKeywordsYet => '暂无关键词';
+
+  @override
+  String get addKeywordTitle => '添加关键词';
+
+  @override
+  String get keywordHint => '例如：已入账，或类似\"收到款项\"的短语';
+
+  @override
+  String get editKeywordTitle => '编辑关键词';
+
+  @override
+  String get removeKeyword => '删除关键词';
+
+  @override
   String get testParserDiagnosticTitle => '解析器诊断测试';
 
   @override
@@ -1029,6 +1099,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String itemNameLabel(String type) {
     return '$type名称';
   }
+
+  @override
+  String get chooseIconLabel => '选择图标';
 
   @override
   String monthlyLimitSubtitle(String budget) {
@@ -1305,78 +1378,859 @@ class AppLocalizationsZh extends AppLocalizations {
       '为玻璃面板和对话框添加柔和的模糊效果——会占用更多处理性能，在旧设备上关闭可获得更流畅的体验。';
 
   @override
-  String get tourBalanceCardTitle => 'Your Balance';
+  String get tourBalanceCardTitle => '您的余额';
 
   @override
-  String get tourBalanceCardDesc =>
-      'Tap for income & expense details. Long-press to edit your starting balance.';
+  String get tourBalanceCardDesc => '点按查看收入和支出明细。长按可编辑初始余额。';
 
   @override
-  String get tourAddIncomeTitle => 'Add Income';
+  String get tourAddIncomeTitle => '添加收入';
 
   @override
-  String get tourAddIncomeDesc => 'Log money you\'ve received.';
+  String get tourAddIncomeDesc => '记录您收到的钱。';
 
   @override
-  String get tourMicTitle => 'Record by Voice';
+  String get tourMicTitle => '语音记账';
 
   @override
-  String get tourMicDesc =>
-      'Press and hold, say the amount and what it was for, then release — it\'s saved automatically.';
+  String get tourMicDesc => '按住并说出金额和用途，然后松开——会自动保存。';
 
   @override
-  String get tourAddExpenseTitle => 'Add Expense';
+  String get tourAddExpenseTitle => '添加支出';
 
   @override
-  String get tourAddExpenseDesc => 'Log money you\'ve spent.';
+  String get tourAddExpenseDesc => '记录您花掉的钱。';
 
   @override
-  String get tourAddPersonTitle => 'Add a Person';
+  String get tourAddPersonTitle => '添加联系人';
 
   @override
-  String get tourAddPersonDesc => 'Track what you owe each other over time.';
+  String get tourAddPersonDesc => '长期记录你们之间的欠款。';
 
   @override
-  String get tourPersonCardTitle => 'Open Their Ledger';
+  String get tourPersonCardTitle => '打开往来账本';
 
   @override
-  String get tourPersonCardDesc =>
-      'Tap a card to see the full history with this person and settle up.';
+  String get tourPersonCardDesc => '点按卡片可查看与此人的完整记录并结清欠款。';
 
   @override
-  String get tourPayNowTitle => 'Settle Up';
+  String get tourPayNowTitle => '结清欠款';
 
   @override
-  String get tourPayNowDesc => 'Pay what you owe them directly via UPI.';
+  String get tourPayNowDesc => '通过 UPI 直接支付您欠对方的钱。';
 
   @override
-  String get tourEditPersonTitle => 'Edit Person';
+  String get tourEditPersonTitle => '编辑联系人';
 
   @override
-  String get tourEditPersonDesc => 'Change their name or photo.';
+  String get tourEditPersonDesc => '修改对方的姓名或照片。';
 
   @override
-  String get tourDeletePersonTitle => 'Careful — Long-Press Deletes';
+  String get tourDeletePersonTitle => '小心——长按会删除';
 
   @override
-  String get tourDeletePersonDesc =>
-      'Long-pressing this header permanently deletes this person and their history. You\'ll be asked to confirm first.';
+  String get tourDeletePersonDesc => '长按此标题会永久删除该联系人及其全部记录。删除前会先请您确认。';
 
   @override
-  String get tourDeleteTxTitle => 'Long-Press to Delete';
+  String get tourDeleteTxTitle => '长按删除';
 
   @override
-  String get tourDeleteTxDesc =>
-      'Tap a transaction to edit it, or long-press to delete it.';
+  String get tourDeleteTxDesc => '点按交易可编辑，长按可删除。';
 
   @override
-  String get replayTipsTitle => 'Show Tips Again';
+  String get replayTipsTitle => '再次显示提示';
 
   @override
-  String get replayTipsSubtitle =>
-      'Replay the pointer-hint tours on Home, People, and Person Details.';
+  String get replayTipsSubtitle => '重新播放每个页面的引导提示。';
 
   @override
-  String get replayTipsDone =>
-      'Tips will show again next time you open those screens.';
+  String get replayTipsDone => '下次打开这些页面时，提示将再次显示。';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted';
+
+  @override
+  String get rangeCustom => 'Custom';
+
+  @override
+  String get selectDateRangeTitle => 'Select Date Range';
+
+  @override
+  String get filterSectionTitle => 'Filter';
+
+  @override
+  String get allCategories => 'All Categories';
+
+  @override
+  String get allAccounts => 'All Accounts';
+
+  @override
+  String get clearFilters => 'Clear Filters';
+
+  @override
+  String get searchSettingsHint => 'Search settings';
+
+  @override
+  String get noSettingsFound => 'No matching settings';
+
+  @override
+  String get micBlockedTitle => 'Microphone Blocked';
+
+  @override
+  String get micBlockedDesc =>
+      'You\'ve denied microphone access. Enable it in system settings to use voice input.';
+
+  @override
+  String get noResultsInRangeHint => 'No matches in the selected range.';
+
+  @override
+  String get searchAllTime => 'Search all time';
+
+  @override
+  String get exportRangeTitle => 'Export Range';
+
+  @override
+  String get exportRangeAll => 'All Time';
+
+  @override
+  String get exportRangeCustom => 'Custom Range';
+
+  @override
+  String get hapticFeedbackTitle => 'Haptic Feedback';
+
+  @override
+  String get hapticFeedbackDesc => 'Vibrate on taps and actions';
+
+  @override
+  String get transferLabel => 'Transfer';
+
+  @override
+  String get transferBetweenAccounts =>
+      'This is a transfer between my own accounts';
+
+  @override
+  String get toAccountLabel => 'To Account';
+
+  @override
+  String get transferDesc =>
+      'Moves money between your own accounts — not counted as income or expense';
+
+  @override
+  String get accountsMustDiffer => 'Choose two different accounts';
+
+  @override
+  String get multiplePeopleMentioned =>
+      'Mentioned more than one person, so this wasn\'t auto-linked. Add the split manually.';
+
+  @override
+  String get syncingTooltip => 'Checking for new bank messages…';
+
+  @override
+  String get deleteItemTitle => 'Delete this item?';
+
+  @override
+  String get deleteItemInUseDesc =>
+      'It\'s used by existing transactions — they\'ll keep their current label. This only removes it from the picker.';
+
+  @override
+  String get hideAmounts => 'Hide amounts';
+
+  @override
+  String get showAmounts => 'Show amounts';
+
+  @override
+  String get currencyChangeWarningTitle => 'Change currency?';
+
+  @override
+  String get currencyChangeWarningDesc =>
+      'This only changes how amounts are displayed. Existing transaction amounts are not converted.';
+
+  @override
+  String get transactionTypeLabel => 'Type';
+
+  @override
+  String get reviewBeforeSaving => 'Review before saving';
+
+  @override
+  String get invalidAmount => 'Enter a valid amount greater than zero';
+
+  @override
+  String get staleTransactionError =>
+      'Couldn\'t save that change — please reopen this transaction and try again.';
+
+  @override
+  String get alsoAddToMainTransactions => 'Also add to main transactions';
+
+  @override
+  String forPersonLabel(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get emptyNameError => 'Please enter a name';
+
+  @override
+  String get personNameExists => 'A person with this name already exists';
+
+  @override
+  String get todayLabel => 'Today';
+
+  @override
+  String get yesterdayLabel => 'Yesterday';
+
+  @override
+  String get importSmsTitle => '从短信导入';
+
+  @override
+  String get importSmsSubtitle => '在短信收件箱中查找过往交易';
+
+  @override
+  String get importRangeAllTitle => '全部短信';
+
+  @override
+  String get importRangeAllDesc => '扫描整个短信收件箱';
+
+  @override
+  String get importRangeDateTitle => '从指定日期';
+
+  @override
+  String get importRangeDateDesc => '从指定日期扫描至今天';
+
+  @override
+  String get importPickDateHelp => '导入此日期之后的短信';
+
+  @override
+  String get importScanning => '正在扫描您的短信…';
+
+  @override
+  String get importNothingFound => '未找到新的交易';
+
+  @override
+  String get importNothingFoundDesc => '此时间段内没有短信符合自动检测，或已存在于您的历史记录中。';
+
+  @override
+  String get importPermissionTitle => '需要短信权限';
+
+  @override
+  String get importPermissionDesc => '请允许访问短信，以便 Aspends 查找您的银行和支付短信。';
+
+  @override
+  String importFoundCount(int count) {
+    return '找到 $count 条';
+  }
+
+  @override
+  String get importSelectAll => '全选';
+
+  @override
+  String get importDeselectAll => '取消全选';
+
+  @override
+  String importConfirmButton(int count) {
+    return '导入所选 ($count)';
+  }
+
+  @override
+  String importDone(int count) {
+    return '导入完成：已添加 $count 条';
+  }
+
+  @override
+  String get tourWalletsTitle => '您的账户';
+
+  @override
+  String get tourWalletsDesc =>
+      '滑动可查看每个账户的余额，下方列表会随之筛选。长按卡片可重命名或删除，最后一张卡片用于添加账户。';
+
+  @override
+  String get tourDetectionTitle => '自动检测';
+
+  @override
+  String get tourDetectionDesc => '银行短信和支付通知会自动记录。点按可查看检测到的内容。';
+
+  @override
+  String get tourSearchTitle => '搜索与筛选';
+
+  @override
+  String get tourSearchDesc => '搜索您的交易，或点按筛选按钮按类别或账户排序和筛选。';
+
+  @override
+  String get tourHomeTxTitle => '交易详情';
+
+  @override
+  String get tourHomeTxDesc => '点按交易可查看详情，并进行编辑或删除。';
+
+  @override
+  String get tourPeopleSearchTitle => '搜索与排序';
+
+  @override
+  String get tourPeopleSearchDesc => '按姓名查找联系人，或点按筛选按钮按姓名或余额排序。';
+
+  @override
+  String get tourPersonSummaryTitle => '谁欠谁';
+
+  @override
+  String get tourPersonSummaryDesc => '显示是对方欠您还是您欠对方，以及当前合计。';
+
+  @override
+  String get tourRequestMoneyTitle => '请求付款';
+
+  @override
+  String get tourRequestMoneyDesc => '出示 UPI 二维码，对方即可当场付款。';
+
+  @override
+  String get tourPersonSortTitle => '排序记录';
+
+  @override
+  String get tourPersonSortDesc => '按最新、最早、金额最高或最低排列交易。';
+
+  @override
+  String get tourPersonActionsTitle => '添加与结算';
+
+  @override
+  String get tourPersonActionsDesc => '对方欠您更多时点按 +，您欠对方更多时点按 −。“结算余额”可将合计清零。';
+
+  @override
+  String get tourChartsRangeTitle => '选择时间段';
+
+  @override
+  String get tourChartsRangeDesc => '在全部、日、周、月、年之间切换——下方内容都会随之更新。';
+
+  @override
+  String get tourChartsStatsTitle => '收入与支出';
+
+  @override
+  String get tourChartsStatsDesc => '点按任一卡片，可查看构成该合计的交易。';
+
+  @override
+  String get tourChartsTabsTitle => '探索图表';
+
+  @override
+  String get tourChartsTabsDesc => '触摸柱形查看数值，点按下方的分类可筛选历史记录。';
+
+  @override
+  String get tourSettingsSearchTitle => '搜索设置';
+
+  @override
+  String get tourSettingsSearchDesc => '输入文字即可直接跳到任意设置。';
+
+  @override
+  String get tourSettingsDetectionTitle => '自动检测';
+
+  @override
+  String get tourSettingsDetectionDesc => '开启基于银行短信和通知的自动检测。所有数据都保留在您的手机上。';
+
+  @override
+  String get tourSettingsBackupTitle => '备份您的数据';
+
+  @override
+  String get tourSettingsBackupDesc => '这里没有账号和服务器，请在此创建完整备份以保护您的数据。';
+
+  @override
+  String get tourSettingsReplayTitle => '重看这些提示';
+
+  @override
+  String get tourSettingsReplayDesc => '随时点按这里，即可再次查看所有引导。';
+
+  @override
+  String get budgets => '预算';
+
+  @override
+  String get categoryBudgets => '分类预算';
+
+  @override
+  String get categoryBudgetsDesc => '为每个分类设置支出上限';
+
+  @override
+  String categoryBudgetsCount(int count) {
+    return '生效的预算：$count';
+  }
+
+  @override
+  String get addBudget => '添加预算';
+
+  @override
+  String get editBudget => '编辑预算';
+
+  @override
+  String get periodWeekly => '每周';
+
+  @override
+  String get periodMonthly => '每月';
+
+  @override
+  String get periodYearly => '每年';
+
+  @override
+  String budgetSpentOf(String spent, String limit) {
+    return '$spent / $limit';
+  }
+
+  @override
+  String budgetLeft(String amount) {
+    return '剩余 $amount';
+  }
+
+  @override
+  String budgetDaysLeft(int count) {
+    return '本期剩余天数：$count';
+  }
+
+  @override
+  String budgetDailyAllowance(String amount) {
+    return '每天可支出 $amount';
+  }
+
+  @override
+  String get budgetNoBudgetsTitle => '还没有分类预算';
+
+  @override
+  String get budgetNoBudgetsDesc => '为某个分类添加上限，随时查看还剩多少。';
+
+  @override
+  String get budgetDuplicate => '该分类在此周期已有预算';
+
+  @override
+  String get budgetSaved => '预算已保存';
+
+  @override
+  String get deleteBudgetTitle => '删除此预算？';
+
+  @override
+  String get deleteBudgetDesc => '您的交易记录不受影响。';
+
+  @override
+  String get selectCategoryPrompt => '请选择分类';
+
+  @override
+  String get budgetBiggestExpenses => '最大支出';
+
+  @override
+  String get budgetNoSpendingYet => '本期暂无支出';
+
+  @override
+  String get backupProtectTitle => '保护此备份？';
+
+  @override
+  String get backupProtectDesc => '添加密码可加密备份文件，留空则不加密保存。忘记的密码无法找回。';
+
+  @override
+  String get backupPasswordOptionalLabel => '密码（可选）';
+
+  @override
+  String get backupPasswordRepeatLabel => '再次输入密码';
+
+  @override
+  String get backupPasswordMismatch => '两次输入的密码不一致';
+
+  @override
+  String get backupPasswordTooShort => '请至少使用 8 个字符';
+
+  @override
+  String get backupCreateAction => '创建备份';
+
+  @override
+  String get backupPasswordNeededTitle => '备份密码';
+
+  @override
+  String get backupPasswordNeededDesc => '此备份受密码保护。';
+
+  @override
+  String get backupPasswordWrong => '该密码无法打开备份';
+
+  @override
+  String get passwordLabel => '密码';
+
+  @override
+  String get restoreAction => '恢复';
+
+  @override
+  String get goals => '目标';
+
+  @override
+  String get goalsDesc => '为心愿攒钱，买到就打勾';
+
+  @override
+  String goalsCount(int count) {
+    return '目标：$count';
+  }
+
+  @override
+  String get addGoal => '添加目标';
+
+  @override
+  String get editGoal => '编辑目标';
+
+  @override
+  String get goalTitleLabel => '这是为了什么？';
+
+  @override
+  String get goalTargetLabel => '目标金额（可选）';
+
+  @override
+  String get goalTargetHelp => '留空则使用清单合计';
+
+  @override
+  String get goalDeadlineLabel => '目标日期';
+
+  @override
+  String get goalNoDeadline => '无目标日期';
+
+  @override
+  String get goalNoGoalsTitle => '还没有目标';
+
+  @override
+  String get goalNoGoalsDesc => '为旅行、数码产品或婚礼创建目标，列出所需物品，看着它一点点完成。';
+
+  @override
+  String get goalSaved => '目标已保存';
+
+  @override
+  String get deleteGoalTitle => '删除此目标？';
+
+  @override
+  String get deleteGoalDesc => '其清单也会一并删除。';
+
+  @override
+  String goalFundedOf(String funded, String target) {
+    return '$funded / $target';
+  }
+
+  @override
+  String get goalSavedLabel => '已存';
+
+  @override
+  String get goalBoughtLabel => '已购';
+
+  @override
+  String get goalRemainingLabel => '还需';
+
+  @override
+  String goalPerMonth(String amount) {
+    return '每月存 $amount 即可按时达成';
+  }
+
+  @override
+  String goalDaysLeft(int count) {
+    return '剩余天数：$count';
+  }
+
+  @override
+  String get goalOverdue => '已超过目标日期';
+
+  @override
+  String get goalReached => '目标已达成';
+
+  @override
+  String get goalUpdateSavings => '更新存款';
+
+  @override
+  String get goalSavingsLabel => '已存金额';
+
+  @override
+  String get goalChecklist => '清单';
+
+  @override
+  String goalChecklistProgress(int done, int total) {
+    return '已完成 $done / $total';
+  }
+
+  @override
+  String get addItem => '添加项目';
+
+  @override
+  String get editItem => '编辑项目';
+
+  @override
+  String get goalItemTitleLabel => '项目';
+
+  @override
+  String get goalItemPriceLabel => '价格（可选）';
+
+  @override
+  String get goalItemLinkLabel => '店铺或链接（可选）';
+
+  @override
+  String get goalNoItems => '清单还是空的';
+
+  @override
+  String get goalItemRequired => '请输入名称';
+
+  @override
+  String get sortAdded => '添加顺序';
+
+  @override
+  String get sortPendingFirst => '未购买优先';
+
+  @override
+  String get sortCheapest => '价格最低';
+
+  @override
+  String get sortMostExpensive => '价格最高';
+
+  @override
+  String get goalLogExpense => '记为支出';
+
+  @override
+  String goalItemBought(String title) {
+    return '已将“$title”标记为已购';
+  }
+
+  @override
+  String get pinGoal => '固定到首页';
+
+  @override
+  String get unpinGoal => '从首页取消固定';
+
+  @override
+  String get openLink => '打开链接';
+
+  @override
+  String get paste => '粘贴';
+
+  @override
+  String get netFlowTitle => '净流量';
+
+  @override
+  String get netFlowDesc => '收入减支出的累计值';
+
+  @override
+  String get netFlowNeedsMoreDays => '添加多于一天的交易即可查看趋势';
+
+  @override
+  String get savingsRate => '储蓄率';
+
+  @override
+  String get spendingVsPrevious => '支出较上一周期';
+
+  @override
+  String get recurringTitle => '周期性交易';
+
+  @override
+  String get recurringDesc => '房租、工资、订阅——到期自动记账';
+
+  @override
+  String recurringCount(int count) {
+    return '生效中：$count';
+  }
+
+  @override
+  String get addRecurring => '添加周期交易';
+
+  @override
+  String get editRecurring => '编辑周期交易';
+
+  @override
+  String get recurringNameLabel => '名称（如：房租）';
+
+  @override
+  String get recurringNextDateLabel => '下次日期';
+
+  @override
+  String get recurringEndDateLabel => '结束';
+
+  @override
+  String get recurringNoEnd => '永不';
+
+  @override
+  String get recurringAutoPostTitle => '自动添加';
+
+  @override
+  String get recurringAutoPostOnDesc => '到期时自动记入交易';
+
+  @override
+  String get recurringAutoPostOffDesc => '届时提醒您，可选择记录或跳过';
+
+  @override
+  String get recurringSaved => '周期交易已保存';
+
+  @override
+  String get deleteRecurringTitle => '删除此周期交易？';
+
+  @override
+  String get deleteRecurringDesc => '已添加的交易会保留。';
+
+  @override
+  String get recurringEmptyTitle => '还没有周期交易';
+
+  @override
+  String get recurringEmptyDesc => '添加一次房租、工资或订阅，之后会按期自动记录。';
+
+  @override
+  String get recurringDueNow => '现已到期';
+
+  @override
+  String get recurringAllRules => '全部周期交易';
+
+  @override
+  String recurringWaitingCount(int count) {
+    return '待处理次数：$count';
+  }
+
+  @override
+  String get recurringRecordNow => '记录';
+
+  @override
+  String get recurringRecorded => '交易已记录';
+
+  @override
+  String recurringNextOn(String date) {
+    return '下次：$date';
+  }
+
+  @override
+  String get recurringPaused => '已暂停';
+
+  @override
+  String recurringDueTitle(String name) {
+    return '今日到期：$name';
+  }
+
+  @override
+  String recurringPostedCount(int count) {
+    return '已记录的周期交易：$count';
+  }
+
+  @override
+  String get periodDaily => '每天';
+
+  @override
+  String get selectAccountPrompt => '请选择账户';
+
+  @override
+  String get remindersSection => '提醒与周期交易';
+
+  @override
+  String get dailyReminderSettingTitle => '每日提醒';
+
+  @override
+  String dailyReminderSettingDesc(String time) {
+    return '每天 $time';
+  }
+
+  @override
+  String get dailyReminderOffDesc => '提醒您记录支出';
+
+  @override
+  String get dailyReminderTitle => '记录今天的支出';
+
+  @override
+  String get dailyReminderBody => '花一点时间添加今天的交易。';
+
+  @override
+  String get remindersChannelName => '提醒';
+
+  @override
+  String get notificationsDenied => 'Aspends 的通知已关闭。请在系统设置中允许通知以接收提醒。';
+
+  @override
+  String get subcategoryOfLabel => '所属上级分类';
+
+  @override
+  String get subcategoryNone => '无（顶级分类）';
+
+  @override
+  String budgetIncludes(String names) {
+    return '包含：$names';
+  }
+
+  @override
+  String walletCurrencyTitle(String wallet) {
+    return '$wallet 的货币';
+  }
+
+  @override
+  String get walletCurrencyDesc => '此钱包中的金额以该货币输入和显示。';
+
+  @override
+  String exchangeRateLabel(String code, String base) {
+    return '1 $code 折合 $base';
+  }
+
+  @override
+  String get exchangeRateHelp => '用于把此钱包计入总额、预算和图表。不会联网获取，可随时更新。';
+
+  @override
+  String get exchangeRateInvalid => '请输入大于零的汇率';
+
+  @override
+  String get walletCurrencySaved => '钱包货币已更新';
+
+  @override
+  String get appColorDefault => '默认';
+
+  @override
+  String get adaptiveColorDesc => '使用系统颜色。在 Android 12 及更高版本上会跟随壁纸。';
+
+  @override
+  String get netLabel => '净额';
+
+  @override
+  String get incomeVsSpendingTitle => '收入与支出';
+
+  @override
+  String get spendingByCategoryTitle => '按分类的支出';
+
+  @override
+  String get spendingByCategoryDesc => '点按分类可筛选下方的历史记录';
+
+  @override
+  String get weekdayTitle => '消费时间分布';
+
+  @override
+  String get weekdayDesc => '按星期统计的总支出';
+
+  @override
+  String showAll(int count) {
+    return '显示全部 $count 项';
+  }
+
+  @override
+  String get showLess => '收起';
+
+  @override
+  String get vsPreviousPeriod => '较上期';
+
+  @override
+  String get previousPeriod => '上一周期';
+
+  @override
+  String get nextPeriod => '下一周期';
+
+  @override
+  String get jumpToCurrent => '回到当前周期';
+
+  @override
+  String get aboutRate => '评分';
+
+  @override
+  String get aboutShare => '分享';
+
+  @override
+  String get aboutSource => '源码';
+
+  @override
+  String get aboutSupport => '支持';
+
+  @override
+  String aboutShareText(String url) {
+    return '我用 Aspends 记录开支——私密、离线且免费：$url';
+  }
+
+  @override
+  String get aboutVersion => '版本';
+
+  @override
+  String get aboutVersionCopied => '已复制版本号';
+
+  @override
+  String navTabSemantic(String label) {
+    return '$label 标签页';
+  }
+
+  @override
+  String get pressBackAgainToExit => '再按一次返回键退出';
 }

@@ -1,22 +1,21 @@
+import 'package:aspends_tracker/core/services/attachment_store.dart';
+import '../shared/widgets/bottom_inset.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:showcaseview/showcaseview.dart';
 import 'dart:ui';
 import 'dart:io';
 import '../core/const/app_assets.dart';
 import '../core/models/person.dart';
 import '../core/view_models/person_view_model.dart';
 import '../core/view_models/theme_view_model.dart';
-import '../core/view_models/liquid_navbar_view_model.dart';
 import '../core/services/tour_service.dart';
-import '../core/const/tour_style.dart';
+import '../core/utils/tab_tour_mixin.dart';
 import '../person/person_details_page.dart';
 import '../core/utils/responsive_utils.dart';
 import '../../widgets/header_delegate.dart';
@@ -24,11 +23,13 @@ import '../../widgets/modern_card.dart';
 import '../../widgets/glass_app_bar.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/empty_state_illustrations.dart';
+import '../../widgets/tour_target.dart';
 import '../core/const/app_colors.dart';
 import '../core/const/app_dimensions.dart';
 import '../core/const/app_typography.dart';
 import '../core/utils/blur_utils.dart';
 import 'package:aspends_tracker/l10n/generated/app_localizations.dart';
+import 'package:aspends_tracker/core/utils/app_haptics.dart';
 
 class PeopleTab extends StatefulWidget {
   const PeopleTab({super.key});
@@ -37,16 +38,31 @@ class PeopleTab extends StatefulWidget {
   State<PeopleTab> createState() => _PeopleTabState();
 }
 
-class _PeopleTabState extends State<PeopleTab> {
+class _PeopleTabState extends State<PeopleTab> with TabTourMixin {
   late ScrollController _scrollController;
   bool _showFab = true;
   String? _searchQuery;
   late TextEditingController _searchController;
 
   // Pointer-hint tour — see the matching fields/comment in _HomePageState.
+  final GlobalKey _tourSearchKey = GlobalKey();
   final GlobalKey _tourAddPersonKey = GlobalKey();
   final GlobalKey _tourFirstCardKey = GlobalKey();
-  bool _tourAttempted = false;
+
+  @override
+  Tour get tour => Tour.people;
+
+  @override
+  int get tabIndex => 1;
+
+  // The first card only exists once someone has been added; TourService drops
+  // a stop whose target isn't built.
+  @override
+  List<TourStop> buildTourStops() => [
+        TourStop(_tourSearchKey),
+        TourStop(_tourAddPersonKey),
+        TourStop(_tourFirstCardKey),
+      ];
 
   @override
   void initState() {
@@ -88,32 +104,15 @@ class _PeopleTabState extends State<PeopleTab> {
     super.dispose();
   }
 
-  /// Starts the People pointer-hint tour the first time this tab is
-  /// actually the visible one and only if it hasn't already been seen. The
-  /// first-card step is skipped entirely when there's no one added yet —
-  /// `hasPeople` reflects that at the moment the tab became active.
-  void _maybeStartTour(bool isActiveTab, bool hasPeople) {
-    if (_tourAttempted || !isActiveTab) return;
-    _tourAttempted = true;
-    TourService.hasSeenPeople().then((seen) {
-      if (seen || !mounted) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        ShowcaseView.get().startShowCase([
-          _tourAddPersonKey,
-          if (hasPeople) _tourFirstCardKey,
-        ]);
-        TourService.markPeopleSeen();
-      });
-    });
-  }
-
   void _showPersonDialog(BuildContext context, {Person? existingPerson}) {
     final controller = TextEditingController(text: existingPerson?.name);
     final upiController = TextEditingController(text: existingPerson?.upiId);
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     String? selectedPhotoPath = existingPerson?.photoPath;
+    // UPI is India's payment network — the field (and everything else that
+    // reads it) only makes sense while the app's own currency is INR.
+    final isInrCurrency = context.read<ThemeViewModel>().currencyCode == 'INR';
 
     BlurUtils.showBlurredDialog(
       context: context,
@@ -130,131 +129,149 @@ class _PeopleTabState extends State<PeopleTab> {
               color: theme.colorScheme.primary,
             ),
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Photo Selection
-              GestureDetector(
-                onTap: () async {
-                  final ImagePicker picker = ImagePicker();
-                  final XFile? image = await picker.pickImage(
-                    source: ImageSource.gallery,
-                  );
+          // Scrollable: without this, the keyboard shrinking the available
+          // height overflowed the Column instead of scrolling past it.
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Photo Selection
+                GestureDetector(
+                  onTap: () async {
+                    final ImagePicker picker = ImagePicker();
+                    final XFile? image = await picker.pickImage(
+                      source: ImageSource.gallery,
+                    );
 
-                  if (image != null) {
-                    setStateDialog(() {
-                      selectedPhotoPath = image.path;
-                    });
-                  }
-                },
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: selectedPhotoPath != null
-                        ? theme.colorScheme.primary.withValues(alpha: 0.1)
-                        : theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(
-                        AppDimensions.borderRadiusMinLarge),
-                    border: Border.all(
+                    if (image != null) {
+                      final saved = await AttachmentStore.persist(image.path);
+                      setStateDialog(() {
+                        selectedPhotoPath = saved;
+                      });
+                    }
+                  },
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
                       color: selectedPhotoPath != null
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.outline.withValues(alpha: 0.3),
-                      width: 1,
+                          ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                          : theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(
+                          AppDimensions.borderRadiusMinLarge),
+                      border: Border.all(
+                        color: selectedPhotoPath != null
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.outline.withValues(alpha: 0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(2.0),
+                      child: selectedPhotoPath != null
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                  AppDimensions.borderRadiusFull),
+                              child: selectedPhotoPath!.startsWith('assets/')
+                                  ? Image.asset(selectedPhotoPath!,
+                                      width: 96, height: 96, fit: BoxFit.cover)
+                                  : Image.file(
+                                      File(selectedPhotoPath!),
+                                      width: 96,
+                                      height: 96,
+                                      fit: BoxFit.cover,
+                                    ),
+                            )
+                          : Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.add_a_photo,
+                                  size: AppDimensions.iconSizeXLarge + 2,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  l10n.addPhoto,
+                                  style: GoogleFonts.dmSans(
+                                    fontSize: AppTypography.fontSizeXSmall,
+                                    color: theme.colorScheme.primary,
+                                    fontWeight:
+                                        AppTypography.fontWeightSemiBold,
+                                  ),
+                                ),
+                              ],
+                            ),
                     ),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(2.0),
-                    child: selectedPhotoPath != null
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                                AppDimensions.borderRadiusFull),
-                            child: selectedPhotoPath!.startsWith('assets/')
-                                ? Image.asset(selectedPhotoPath!,
-                                    width: 96, height: 96, fit: BoxFit.cover)
-                                : Image.file(
-                                    File(selectedPhotoPath!),
-                                    width: 96,
-                                    height: 96,
-                                    fit: BoxFit.cover,
-                                  ),
-                          )
-                        : Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.add_a_photo,
-                                size: AppDimensions.iconSizeXLarge + 2,
-                                color: theme.colorScheme.primary,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                l10n.addPhoto,
-                                style: GoogleFonts.dmSans(
-                                  fontSize: AppTypography.fontSizeXSmall,
-                                  color: theme.colorScheme.primary,
-                                  fontWeight: AppTypography.fontWeightSemiBold,
-                                ),
-                              ),
-                            ],
-                          ),
-                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                existingPerson == null
-                    ? l10n.enterNameHint
-                    : l10n.updateDetailsHint,
-                style: GoogleFonts.dmSans(
-                  fontSize: AppTypography.fontSizeSmall,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                controller: controller,
-                decoration: InputDecoration(
-                  labelText: l10n.personName,
-                  labelStyle:
-                      GoogleFonts.dmSans(fontSize: AppTypography.fontSizeSmall),
-                  border: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppDimensions.borderRadiusSmall),
-                  ),
-                  filled: true,
-                  fillColor: theme.colorScheme.surface,
-                  prefixIcon: Icon(Icons.person_outline,
-                      color: theme.colorScheme.primary),
-                ),
-                style: GoogleFonts.dmSans(fontSize: 16),
-                autofocus: true,
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: upiController,
-                decoration: InputDecoration(
-                  labelText: l10n.upiId,
-                  labelStyle:
-                      GoogleFonts.dmSans(fontSize: AppTypography.fontSizeSmall),
-                  border: OutlineInputBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppDimensions.borderRadiusSmall),
-                  ),
-                  filled: true,
-                  fillColor: theme.colorScheme.surface,
-                  prefixIcon: Icon(Icons.payment_rounded,
-                      color: theme.colorScheme.primary),
-                  hintText: 'user@upi',
-                  hintStyle: GoogleFonts.dmSans(
+                const SizedBox(height: 20),
+                Text(
+                  existingPerson == null
+                      ? l10n.enterNameHint
+                      : l10n.updateDetailsHint,
+                  style: GoogleFonts.dmSans(
                     fontSize: AppTypography.fontSizeSmall,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.3),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
+                  textAlign: TextAlign.center,
                 ),
-                style: GoogleFonts.dmSans(fontSize: 16),
-              ),
-            ],
+                const SizedBox(height: 20),
+                TextField(
+                  controller: controller,
+                  decoration: InputDecoration(
+                    labelText: l10n.personName,
+                    labelStyle: GoogleFonts.dmSans(
+                        fontSize: AppTypography.fontSizeSmall),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(
+                          AppDimensions.borderRadiusSmall),
+                    ),
+                    filled: true,
+                    fillColor: theme.colorScheme.surface,
+                    prefixIcon: Icon(Icons.person_outline,
+                        color: theme.colorScheme.primary),
+                  ),
+                  style: GoogleFonts.dmSans(fontSize: 16),
+                  autofocus: true,
+                ),
+                if (isInrCurrency) ...[
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: upiController,
+                    decoration: InputDecoration(
+                      labelText: l10n.upiId,
+                      labelStyle: GoogleFonts.dmSans(
+                          fontSize: AppTypography.fontSizeSmall),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                            AppDimensions.borderRadiusSmall),
+                      ),
+                      filled: true,
+                      fillColor: theme.colorScheme.surface,
+                      prefixIcon: Icon(Icons.payment_rounded,
+                          color: theme.colorScheme.primary),
+                      hintText: 'user@upi',
+                      hintStyle: GoogleFonts.dmSans(
+                        fontSize: AppTypography.fontSizeSmall,
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    style: GoogleFonts.dmSans(fontSize: 16),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.personUpiIdHelp,
+                    style: GoogleFonts.dmSans(
+                      fontSize: AppTypography.fontSizeXSmall,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
           actions: [
             TextButton(
@@ -268,27 +285,41 @@ class _PeopleTabState extends State<PeopleTab> {
             ElevatedButton(
               onPressed: () {
                 final name = controller.text.trim();
-                if (name.isNotEmpty) {
-                  HapticFeedback.lightImpact();
-                  if (existingPerson == null) {
-                    final person = Person(
-                      name: name,
-                      photoPath: selectedPhotoPath,
-                      upiId: upiController.text.trim(),
-                    );
-                    context.read<PersonViewModel>().addPerson(person);
-                  } else {
-                    final updatedPerson = Person(
-                      name: name,
-                      photoPath: selectedPhotoPath,
-                      upiId: upiController.text.trim(),
-                    );
-                    context
-                        .read<PersonViewModel>()
-                        .updatePerson(existingPerson, updatedPerson);
-                  }
-                  Navigator.pop(context);
+                if (name.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(l10n.emptyNameError),
+                    behavior: SnackBarBehavior.floating,
+                  ));
+                  return;
                 }
+                final pvm = context.read<PersonViewModel>();
+                final duplicate = pvm.people.any((p) =>
+                    p.name.toLowerCase() == name.toLowerCase() &&
+                    p.key != existingPerson?.key);
+                if (duplicate) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(l10n.personNameExists),
+                    behavior: SnackBarBehavior.floating,
+                  ));
+                  return;
+                }
+                AppHaptics.lightImpact();
+                if (existingPerson == null) {
+                  final person = Person(
+                    name: name,
+                    photoPath: selectedPhotoPath,
+                    upiId: upiController.text.trim(),
+                  );
+                  pvm.addPerson(person);
+                } else {
+                  final updatedPerson = Person(
+                    name: name,
+                    photoPath: selectedPhotoPath,
+                    upiId: upiController.text.trim(),
+                  );
+                  pvm.updatePerson(existingPerson, updatedPerson);
+                }
+                Navigator.pop(context);
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.primary,
@@ -478,19 +509,22 @@ class _PeopleTabState extends State<PeopleTab> {
         .toList();
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
-    // Only rebuilds People when "is People the active tab" actually flips.
-    final isActiveTab = context
-        .select<LiquidNavbarViewModel, bool>((vm) => vm.currentIndex == 1);
-    _maybeStartTour(isActiveTab, allSortedPeople.isNotEmpty);
+    maybeStartTour();
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
+      // See the matching flag + comment on HomePage's Scaffold: keeps this
+      // FAB from floating above the keyboard and keeps its resize behavior
+      // consistent with RootNavigation's own (also-false) Scaffold, which is
+      // what was leaving the list unable to scroll once the keyboard closed.
+      resizeToAvoidBottomInset: false,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 850),
           child: CustomScrollView(
             controller: _scrollController,
             physics: const BouncingScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
               GlassAppBar(
                 title: l10n.people,
@@ -531,205 +565,215 @@ class _PeopleTabState extends State<PeopleTab> {
                 SliverPadding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  sliver: SliverGrid(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount:
-                          ResponsiveUtils.getResponsiveGridCrossAxisCount(
-                              context),
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 16,
-                      childAspectRatio: ResponsiveUtils.isMobile(context)
-                          ? 4.5
-                          : (ResponsiveUtils.isTablet(context) ? 2.8 : 3.2),
-                    ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final person = people[index];
-                        final total =
-                            personViewModel.getTotalForPerson(person.name);
-                        final isPositive = total >= 0;
+                  sliver: SliverList.builder(
+                    itemCount: people.length,
+                    itemBuilder: (context, index) {
+                      final person = people[index];
+                      final total =
+                          personViewModel.getTotalForPerson(person.name);
+                      final isPositive = total >= 0;
+                      final personAvatarSize =
+                          ResponsiveUtils.getResponsiveIconSize(context,
+                              mobile: AppDimensions.categoryIconSizeMobile,
+                              tablet: AppDimensions.categoryIconSizeTablet,
+                              desktop: AppDimensions.categoryIconSizeDesktop);
 
-                        final card = RepaintBoundary(
-                          child: ZoomTapAnimation(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      PersonDetailPage(person: person),
-                                ),
-                              );
-                            },
-                            child: ModernCard(
-                              padding: const EdgeInsets.all(16),
-                              borderRadius: AppDimensions.borderRadiusLarge,
-                              color: theme.colorScheme.surface,
-                              child: IntrinsicHeight(
-                                child: Row(
-                                  children: [
-                                    Stack(
-                                      children: [
-                                        Container(
-                                          width: ResponsiveUtils
-                                              .getResponsiveIconSize(context,
-                                                  mobile: 60,
-                                                  tablet: 56,
-                                                  desktop: 64),
-                                          height: ResponsiveUtils
-                                              .getResponsiveIconSize(context,
-                                                  mobile: 60,
-                                                  tablet: 56,
-                                                  desktop: 64),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                                AppDimensions
-                                                    .borderRadiusMinLarge),
+                      final card = RepaintBoundary(
+                        child: ZoomTapAnimation(
+                          onTap: () {
+                            AppHaptics.selectionClick();
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    PersonDetailPage(person: person),
+                              ),
+                            );
+                          },
+                          child: ModernCard(
+                            // Same padding/radius as the home and
+                            // person-details transaction tiles.
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
+                            borderRadius: AppDimensions.borderRadiusMinLarge,
+                            color: theme.colorScheme.surface,
+                            child: IntrinsicHeight(
+                              child: Row(
+                                children: [
+                                  Stack(
+                                    children: [
+                                      Container(
+                                        // One size for both dimensions —
+                                        // computed once so the avatar can
+                                        // never drift off-square.
+                                        width: personAvatarSize,
+                                        height: personAvatarSize,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                              AppDimensions.borderRadiusMedium),
+                                          color: theme.colorScheme.primary
+                                              .withValues(alpha: 0.1),
+                                          border: Border.all(
                                             color: theme.colorScheme.primary
                                                 .withValues(alpha: 0.1),
-                                            border: Border.all(
-                                              color: theme.colorScheme.primary
-                                                  .withValues(alpha: 0.1),
-                                              width: 1,
-                                            ),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(2.0),
-                                            child: person.photoPath != null
-                                                ? ClipRRect(
-                                                    borderRadius: BorderRadius
-                                                        .circular(AppDimensions
-                                                            .borderRadiusMinLarge),
-                                                    child: person.photoPath!
-                                                            .startsWith(
-                                                                'assets/')
-                                                        ? Image.asset(
-                                                            person.photoPath!,
-                                                            fit: BoxFit.cover)
-                                                        : Image.file(
-                                                            File(person
-                                                                .photoPath!),
-                                                            fit: BoxFit.cover,
-                                                          ),
-                                                  )
-                                                : Icon(Icons.person_rounded,
-                                                    color: theme
-                                                        .colorScheme.primary,
-                                                    size: 24),
+                                            width: 1,
                                           ),
                                         ),
-                                        Positioned(
-                                          right: 0,
-                                          bottom: 0,
-                                          child: Container(
-                                            width: 14,
-                                            height: 14,
-                                            decoration: BoxDecoration(
-                                              color: isPositive
-                                                  ? AppColors.accentGreen
-                                                  : AppColors.accentRed,
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(2.0),
+                                          child: person.photoPath != null
+                                              ? ClipRRect(
+                                                  borderRadius: BorderRadius
+                                                      .circular(AppDimensions
+                                                          .borderRadiusMedium),
+                                                  child: person.photoPath!
+                                                          .startsWith('assets/')
+                                                      ? Image.asset(
+                                                          person.photoPath!,
+                                                          fit: BoxFit.cover)
+                                                      : Image.file(
+                                                          File(person
+                                                              .photoPath!),
+                                                          fit: BoxFit.cover,
+                                                        ),
+                                                )
+                                              : Icon(Icons.person_rounded,
                                                   color:
-                                                      theme.colorScheme.surface,
-                                                  width: 2),
-                                            ),
-                                          ),
+                                                      theme.colorScheme.primary,
+                                                  size: 24),
                                         ),
-                                      ],
-                                    ),
-                                    const SizedBox(width: 16),
-                                    Expanded(
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceEvenly,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            person.name,
-                                            style: GoogleFonts.dmSans(
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: ResponsiveUtils
-                                                  .getResponsiveFontSize(
-                                                      context,
-                                                      mobile: AppTypography
-                                                          .fontSizeMedium,
-                                                      tablet: 17,
-                                                      desktop: 19),
-                                              color:
-                                                  theme.colorScheme.onSurface,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            isPositive
-                                                ? l10n.youGet
-                                                : l10n.youGive,
-                                            style: GoogleFonts.dmSans(
-                                              fontSize: 11,
-                                              color: theme.colorScheme.onSurface
-                                                  .withValues(alpha: 0.7),
-                                              fontWeight: AppTypography
-                                                  .fontWeightMedium,
-                                            ),
-                                          ),
-                                        ],
                                       ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.end,
-                                      children: [
-                                        Text(
-                                          '${context.select<ThemeViewModel, String>((vm) => vm.currencySymbol)} ${total.abs().toStringAsFixed(0)}',
-                                          style: GoogleFonts.dmSans(
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: ResponsiveUtils
-                                                .getResponsiveFontSize(context,
-                                                    mobile: 16,
-                                                    tablet: 18,
-                                                    desktop: 20),
+                                      Positioned(
+                                        right: 0,
+                                        bottom: 0,
+                                        child: Container(
+                                          width: 14,
+                                          height: 14,
+                                          decoration: BoxDecoration(
                                             color: isPositive
                                                 ? AppColors.accentGreen
                                                 : AppColors.accentRed,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(
+                                                color:
+                                                    theme.colorScheme.surface,
+                                                width: 2),
                                           ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Expanded(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          person.name,
+                                          style: GoogleFonts.dmSans(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: ResponsiveUtils
+                                                .getResponsiveFontSize(context,
+                                                    mobile: AppTypography
+                                                        .fontSizeMedium,
+                                                    tablet: 17,
+                                                    desktop: 19),
+                                            color: theme.colorScheme.onSurface,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          isPositive
+                                              ? l10n.youGet
+                                              : l10n.youGive,
+                                          style: GoogleFonts.dmSans(
+                                            fontSize: 11,
+                                            color: theme.colorScheme.onSurface
+                                                .withValues(alpha: 0.7),
+                                            fontWeight:
+                                                AppTypography.fontWeightMedium,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ],
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  // ConstrainedBox+FittedBox (not Flexible)
+                                  // — Flexible let the name column's
+                                  // Expanded claim half the flex space
+                                  // whether the amount needed it or not,
+                                  // leaving a gap between the amount and
+                                  // the card's true right edge. Capping the
+                                  // width and scaling down within it (same
+                                  // pattern as the transaction tiles) keeps
+                                  // the amount flush to the end instead.
+                                  ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxWidth:
+                                          MediaQuery.sizeOf(context).width *
+                                              0.3,
+                                    ),
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerRight,
+                                      child: Text(
+                                        NumberFormat.currency(
+                                          symbol:
+                                              '${context.watch<ThemeViewModel>().currencySymbol} ',
+                                          decimalDigits: 0,
+                                        ).format(total.abs()),
+                                        style: GoogleFonts.dmSans(
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: ResponsiveUtils
+                                              .getResponsiveFontSize(context,
+                                                  mobile: 16,
+                                                  tablet: 18,
+                                                  desktop: 20),
+                                          color: isPositive
+                                              ? AppColors.accentGreen
+                                              : AppColors.accentRed,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-                        );
-                        return index == 0
-                            ? Showcase(
-                                key: _tourFirstCardKey,
-                                title: l10n.tourPersonCardTitle,
-                                description: l10n.tourPersonCardDesc,
-                                titleTextStyle: TourStyle.title(),
-                                descTextStyle: TourStyle.description(),
-                                targetBorderRadius: BorderRadius.circular(
-                                    AppDimensions.borderRadiusLarge),
-                                child: card,
-                              )
-                            : card;
-                      },
-                      childCount: people.length,
-                    ),
+                        ),
+                      );
+                      final cardWithTour = index == 0
+                          ? TourTarget(
+                              stopKey: _tourFirstCardKey,
+                              title: l10n.tourPersonCardTitle,
+                              description: l10n.tourPersonCardDesc,
+                              radius: BorderRadius.circular(
+                                  AppDimensions.borderRadiusLarge),
+                              child: card,
+                            )
+                          : card;
+                      // Matches the ~8px gap used between cards on the
+                      // home transaction list and the person transaction
+                      // list — SliverList has no built-in item spacing.
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: cardWithTour,
+                      );
+                    },
                   ),
                 ),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: people.isEmpty ? 100 : 80,
+                  height: BottomInset.of(context) + 16,
                 ),
-              ), // Your existing SizedBox
+              ),
             ],
           ),
         ),
@@ -807,7 +851,14 @@ class _PeopleTabState extends State<PeopleTab> {
                 const SizedBox(
                   height: 12,
                 ),
-                _buildSearchSection(context, l10n),
+                TourTarget(
+                  stopKey: _tourSearchKey,
+                  title: l10n.tourPeopleSearchTitle,
+                  description: l10n.tourPeopleSearchDesc,
+                  radius:
+                      BorderRadius.circular(AppDimensions.borderRadiusMinLarge),
+                  child: _buildSearchSection(context, l10n),
+                ),
               ],
             ),
           ),
@@ -938,7 +989,7 @@ class _PeopleTabState extends State<PeopleTab> {
           const SizedBox(width: 6),
           ZoomTapAnimation(
             onTap: () {
-              HapticFeedback.mediumImpact();
+              AppHaptics.mediumImpact();
               _showSortDialog(context, l10n);
             },
             child: Container(
@@ -1074,20 +1125,20 @@ class _PeopleTabState extends State<PeopleTab> {
 
   Widget _buildAddPersonFab(BuildContext context, AppLocalizations l10n) {
     final theme = Theme.of(context);
-    return Showcase(
-      key: _tourAddPersonKey,
-      title: l10n.tourAddPersonTitle,
-      description: l10n.tourAddPersonDesc,
-      titleTextStyle: TourStyle.title(),
-      descTextStyle: TourStyle.description(),
-      targetBorderRadius: BorderRadius.circular(28),
-      child: ZoomTapAnimation(
-        onTap: () {
-          _showPersonDialog(context);
-          HapticFeedback.lightImpact();
-        },
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 80),
+    // The 80px lift over the nav bar sits outside both the tour target and the
+    // tap area, so neither the highlight nor a stray tap reaches into the gap.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 80),
+      child: TourTarget(
+        stopKey: _tourAddPersonKey,
+        title: l10n.tourAddPersonTitle,
+        description: l10n.tourAddPersonDesc,
+        radius: BorderRadius.circular(28),
+        child: ZoomTapAnimation(
+          onTap: () {
+            _showPersonDialog(context);
+            AppHaptics.lightImpact();
+          },
           child: ClipRRect(
             borderRadius: BorderRadius.circular(28),
             child: ConditionalBackdropFilter(

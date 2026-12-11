@@ -22,13 +22,16 @@ class PersonTransactionAdapter extends TypeAdapter<PersonTransaction> {
       note: fields[2] as String,
       date: fields[3] as DateTime,
       isIncome: fields[4] as bool,
+      category: fields[5] as String?,
+      account: fields[6] as String?,
+      linkedTransactionKey: fields[7] as int?,
     );
   }
 
   @override
   void write(BinaryWriter writer, PersonTransaction obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(8)
       ..writeByte(0)
       ..write(obj.personName)
       ..writeByte(1)
@@ -38,7 +41,13 @@ class PersonTransactionAdapter extends TypeAdapter<PersonTransaction> {
       ..writeByte(3)
       ..write(obj.date)
       ..writeByte(4)
-      ..write(obj.isIncome);
+      ..write(obj.isIncome)
+      ..writeByte(5)
+      ..write(obj.category)
+      ..writeByte(6)
+      ..write(obj.account)
+      ..writeByte(7)
+      ..write(obj.linkedTransactionKey);
   }
 
   @override

@@ -4,12 +4,14 @@ import 'package:aspends_tracker/core/models/transaction.dart';
 
 import '../../widgets/history_search_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import '../core/view_models/transaction_view_model.dart';
 import '../core/view_models/theme_view_model.dart';
 import '../../widgets/range_selector.dart';
+import '../../widgets/category_account_filter.dart';
+import '../core/utils/undo_snackbar.dart';
 import '../../widgets/transaction_tile.dart';
 import '../../widgets/glass_app_bar.dart';
 import '../../widgets/empty_state_view.dart';
@@ -18,6 +20,7 @@ import '../core/utils/transaction_utils.dart';
 import '../core/const/app_dimensions.dart';
 import '../core/const/app_typography.dart';
 import '../l10n/generated/app_localizations.dart';
+import 'package:aspends_tracker/core/utils/app_haptics.dart';
 
 class TransactionsHistoryPage extends StatefulWidget {
   const TransactionsHistoryPage({super.key});
@@ -40,7 +43,7 @@ class _TransactionsHistoryPageState extends State<TransactionsHistoryPage> {
         _selectedTransactions.add(tx);
       }
     });
-    HapticFeedback.lightImpact();
+    AppHaptics.lightImpact();
   }
 
   void _enterSelectionMode(Transaction tx) {
@@ -48,7 +51,7 @@ class _TransactionsHistoryPageState extends State<TransactionsHistoryPage> {
       _isSelectionMode = true;
       _selectedTransactions.add(tx);
     });
-    HapticFeedback.mediumImpact();
+    AppHaptics.mediumImpact();
   }
 
   void _exitSelectionMode() {
@@ -60,37 +63,17 @@ class _TransactionsHistoryPageState extends State<TransactionsHistoryPage> {
 
   Future<void> _deleteSelected() async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-            l10n.deleteTransactionsCountTitle(_selectedTransactions.length)),
-        content: Text(l10n.actionCannotBeUndone),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel)),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.delete, style: const TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
+    final vm = context.read<TransactionViewModel>();
+    final txsToDelete = _selectedTransactions.toList();
+    _exitSelectionMode();
+    await vm.deleteMultipleTransactions(txsToDelete);
+    if (!mounted) return;
+    showUndoSnackBar(
+      context,
+      message: l10n.deletedTransactionsCount(txsToDelete.length),
+      undoLabel: l10n.undo,
+      onUndo: () => vm.restoreTransactions(txsToDelete),
     );
-
-    if (confirmed == true) {
-      final txsToDelete = _selectedTransactions.toList();
-      _exitSelectionMode();
-      await context
-          .read<TransactionViewModel>()
-          .deleteMultipleTransactions(txsToDelete);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text(l10n.deletedTransactionsCount(txsToDelete.length))),
-        );
-      }
-    }
   }
 
   @override
@@ -104,6 +87,7 @@ class _TransactionsHistoryPageState extends State<TransactionsHistoryPage> {
 
     return Scaffold(
       body: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
           GlassAppBar(
             title: _isSelectionMode
@@ -112,7 +96,7 @@ class _TransactionsHistoryPageState extends State<TransactionsHistoryPage> {
             centerTitle: true,
             leading: GestureDetector(
               onTap: () {
-                HapticFeedback.lightImpact();
+                AppHaptics.lightImpact();
                 if (_isSelectionMode) {
                   _exitSelectionMode();
                 } else {
@@ -165,7 +149,7 @@ class _TransactionsHistoryPageState extends State<TransactionsHistoryPage> {
               onClear: () =>
                   context.read<TransactionViewModel>().setSearchQuery(null),
               onFilterTap: () {
-                HapticFeedback.mediumImpact();
+                AppHaptics.mediumImpact();
                 _showSortDialog(context);
               },
             ),
@@ -176,11 +160,28 @@ class _TransactionsHistoryPageState extends State<TransactionsHistoryPage> {
           if (!hasTransactions)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: EmptyStateView(
-                illustration:
-                    ReceiptEmptyIllustration(color: theme.colorScheme.primary),
-                title: l10n.noTransactions,
-              ),
+              // When the search box has a hit somewhere outside the active
+              // Day/Week/Month/Year chip, say so — otherwise this reads as
+              // "it's gone" when it's really just the date range hiding it.
+              child: viewModel.searchHasMatchesOutsideRange
+                  ? EmptyStateView(
+                      illustration: ReceiptEmptyIllustration(
+                          color: theme.colorScheme.primary),
+                      title: l10n.noTransactions,
+                      description: l10n.noResultsInRangeHint,
+                      action: EmptyStateActionButton(
+                        icon: Icons.travel_explore_rounded,
+                        label: l10n.searchAllTime,
+                        onTap: () => context
+                            .read<TransactionViewModel>()
+                            .setSelectedRange('All'),
+                      ),
+                    )
+                  : EmptyStateView(
+                      illustration: ReceiptEmptyIllustration(
+                          color: theme.colorScheme.primary),
+                      title: l10n.noTransactions,
+                    ),
             )
           else
             SliverPadding(
@@ -195,8 +196,10 @@ class _TransactionsHistoryPageState extends State<TransactionsHistoryPage> {
 
                   final dateKeyStr =
                       "${dateKey.year}-${dateKey.month.toString().padLeft(2, '0')}-${dateKey.day.toString().padLeft(2, '0')}";
-                  final relativeDate =
-                      TransactionUtils.formatRelativeDate(dateKeyStr);
+                  final relativeDate = TransactionUtils.formatRelativeDate(
+                      dateKeyStr,
+                      todayLabel: l10n.todayLabel,
+                      yesterdayLabel: l10n.yesterdayLabel);
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,22 +245,46 @@ class _TransactionsHistoryPageState extends State<TransactionsHistoryPage> {
 
   Widget _buildRangeSelector(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final selectedRange =
-        context.select<TransactionViewModel, String>((vm) => vm.selectedRange);
+    final vm = context.watch<TransactionViewModel>();
+    final customLabel = vm.selectedRange == 'Custom' && vm.customRangeStart != null
+        ? '${DateFormat('d MMM').format(vm.customRangeStart!)} - ${DateFormat('d MMM').format(vm.customRangeEnd!)}'
+        : l10n.rangeCustom;
     return RangeSelector(
-      ranges: const ['All', 'Day', 'Week', 'Month', 'Year'],
-      selectedRange: selectedRange,
+      ranges: const ['All', 'Day', 'Week', 'Month', 'Year', 'Custom'],
+      selectedRange: vm.selectedRange,
       labels: {
         'All': l10n.rangeAll,
         'Day': l10n.rangeDay,
         'Week': l10n.rangeWeek,
         'Month': l10n.rangeMonth,
         'Year': l10n.rangeYear,
+        'Custom': customLabel,
       },
-      onRangeSelected: (range) {
-        context.read<TransactionViewModel>().setSelectedRange(range);
-      },
+      onRangeSelected: (range) => _onRangeSelected(context, range),
     );
+  }
+
+  // A plain "Custom" range option is meaningless on its own — this asks for
+  // the actual two dates before applying it, and never applies it at all if
+  // the user backs out of the picker.
+  Future<void> _onRangeSelected(BuildContext context, String range) async {
+    final vm = context.read<TransactionViewModel>();
+    if (range != 'Custom') {
+      vm.setSelectedRange(range);
+      return;
+    }
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2000),
+      lastDate: now,
+      initialDateRange: vm.customRangeStart != null && vm.customRangeEnd != null
+          ? DateTimeRange(start: vm.customRangeStart!, end: vm.customRangeEnd!)
+          : DateTimeRange(start: now.subtract(const Duration(days: 7)), end: now),
+    );
+    if (picked != null) {
+      vm.setSelectedRange('Custom', start: picked.start, end: picked.end);
+    }
   }
 
   void _showSortDialog(BuildContext context) {
@@ -309,6 +336,28 @@ class _TransactionsHistoryPageState extends State<TransactionsHistoryPage> {
               _buildSortOption(
                   context, l10n.sortByAmountLowest, SortOption.amountLowest),
               _buildSortOption(context, l10n.category, SortOption.category),
+              const Divider(height: 32),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    l10n.filterSectionTitle,
+                    style: GoogleFonts.dmSans(
+                      fontSize: AppTypography.fontSizeLarge,
+                      fontWeight: AppTypography.fontWeightBold,
+                    ),
+                  ),
+                  if (context.watch<TransactionViewModel>().hasActiveFilters)
+                    TextButton(
+                      onPressed: () {
+                        context.read<TransactionViewModel>().clearFilters();
+                      },
+                      child: Text(l10n.clearFilters),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const CategoryAccountFilterRow(),
               const SizedBox(height: 16),
             ],
           ),

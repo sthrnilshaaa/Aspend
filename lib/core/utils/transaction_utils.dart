@@ -1,9 +1,21 @@
 import 'package:aspends_tracker/core/const/app_assets.dart';
+import 'package:aspends_tracker/core/const/category_icon_options.dart';
 import 'package:aspends_tracker/core/models/transaction.dart';
-import 'package:flutter/material.dart'; 
+import 'package:flutter/material.dart';
 
 class TransactionUtils {
+  /// User-chosen icon overrides for categories, keyed by lowercase category
+  /// name — kept in sync by `ThemeViewModel` (which owns and persists the
+  /// map) whenever categories are loaded, added, renamed or removed. Reading
+  /// it here means every existing `getCategorySvg`/`getCategoryColor` call
+  /// site automatically honours a custom icon without having to thread it
+  /// through as a parameter.
+  static Map<String, String> categoryIconOverrides = const {};
+
   static String getCategorySvg(String category) {
+    final override =
+        CategoryIconOptions.byKey(categoryIconOverrides[category.toLowerCase()]);
+    if (override != null) return override.asset;
     switch (category.toLowerCase()) {
       case 'food':
         return SvgAppIcons.foodIcon;
@@ -92,7 +104,12 @@ class TransactionUtils {
     return grouped;
   }
 
-  static String formatRelativeDate(String dateKey) {
+  /// [todayLabel]/[yesterdayLabel] should come from AppLocalizations —
+  /// this is a plain utils class with no BuildContext of its own, so the
+  /// caller supplies the localized text. Left English if omitted, matching
+  /// the old (unlocalized) behavior for any caller that hasn't been updated.
+  static String formatRelativeDate(String dateKey,
+      {String todayLabel = 'Today', String yesterdayLabel = 'Yesterday'}) {
     try {
       final parts = dateKey.split('-');
       if (parts.length != 3) return dateKey;
@@ -104,9 +121,9 @@ class TransactionUtils {
       final yesterday = today.subtract(const Duration(days: 1));
 
       if (date.isAtSameMomentAs(today)) {
-        return 'Today';
+        return todayLabel;
       } else if (date.isAtSameMomentAs(yesterday)) {
-        return 'Yesterday';
+        return yesterdayLabel;
       }
 
       // For other dates, use simple formatting or just return the key if preferred
@@ -218,6 +235,9 @@ class TransactionUtils {
   }
 
   static Color getCategoryColor(String category) {
+    final override =
+        CategoryIconOptions.byKey(categoryIconOverrides[category.toLowerCase()]);
+    if (override != null) return override.color;
     switch (category.toLowerCase()) {
       case 'food':
         return Colors.orange;
@@ -337,4 +357,9 @@ class TransactionUtils {
     }
     return (startDate, endDate);
   }
+
+  /// Lower-cased letters and digits only, so the same SMS/notification text
+  /// compares equal whatever its spacing or punctuation.
+  static String normalizeText(String text) =>
+      text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
 }

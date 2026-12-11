@@ -1,15 +1,27 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:aspends_tracker/core/const/app_constants.dart';
+import 'package:aspends_tracker/core/models/budget.dart';
+import 'package:aspends_tracker/core/models/goal.dart';
+import 'package:aspends_tracker/core/models/recurring_rule.dart';
 import 'package:aspends_tracker/core/models/person.dart';
 import 'package:aspends_tracker/core/models/person_transaction.dart';
 import 'package:aspends_tracker/core/models/transaction.dart';
+import 'package:aspends_tracker/core/services/attachment_store.dart';
+import 'package:aspends_tracker/core/services/backup/backup_archive.dart';
+import 'package:aspends_tracker/core/services/backup/backup_data.dart';
+import 'package:aspends_tracker/core/services/backup/backup_restorer.dart';
 import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart' as fp;
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart'; 
+import 'package:share_plus/share_plus.dart';
+
+export 'package:aspends_tracker/core/services/backup/backup_archive.dart'
+    show BackupPasswordException;
+export 'package:aspends_tracker/core/services/backup/backup_restorer.dart'
+    show RestoreStrategy;
 
 class BackupService {
   static Future<void> exportToCsvAndShare() async {
@@ -30,9 +42,9 @@ class BackupService {
       rows.add(row);
     }
     String csvData = Csv().encode(rows);
-    final dir = await getTemporaryDirectory();
-    final file = File(
-        '${dir.path}/aspends_transactions_${DateTime.now().millisecondsSinceEpoch}.csv');
+    final dir = await _freshExportDirectory();
+    final file = File(p.join(dir.path,
+        'aspends_transactions_${DateTime.now().millisecondsSinceEpoch}.csv'));
     await file.writeAsString(csvData);
 
     await SharePlus.instance.share(
@@ -41,222 +53,163 @@ class BackupService {
         text: 'Aspends Transactions Export (CSV)',
       ),
     );
-    await SharePlus.instance.share(ShareParams(files: [XFile(file.path)],
-        text: 'Aspends Transactions Export (CSV)'));
   }
 
-  static Future<void> exportAllDataJsonAndShare() async {
-    final txBox = Hive.box<Transaction>(AppConstants.transactionsBox);
-    final peopleBox = Hive.box<Person>('people');
-    final personTxBox = Hive.box<PersonTransaction>('personTransactions');
-    final settingsBox = Hive.box(AppConstants.settingsBox);
-
-    final data = {
-      'transactions': txBox.values.map((t) => t.toJson()).toList(),
-      'people': peopleBox.values.map((p) => p.toJson()).toList(),
-      'personTransactions':
-          personTxBox.values.map((pt) => pt.toJson()).toList(),
-      'settings': Map<String, dynamic>.from(settingsBox.toMap()),
-      'balance': Hive.box<double>(AppConstants.balanceBox)
-          .get('currentBalance', defaultValue: 0.0),
-      'exportDate': DateTime.now().toIso8601String(),
-    };
-
-    final jsonStr = jsonEncode(data);
-    final dir = await getTemporaryDirectory();
-    final file = File(
-        '${dir.path}/aspends_full_backup_${DateTime.now().millisecondsSinceEpoch}.json');
-    await file.writeAsString(jsonStr);
+  /// Builds a full backup — every record, the portable settings and all
+  /// attached photos — as one ZIP and hands it to the share sheet. A
+  /// non-empty [password] encrypts the file.
+  static Future<void> exportFullBackupAndShare({String? password}) async {
+    final dir = await _freshExportDirectory();
+    final stamp = DateTime.now()
+        .toIso8601String()
+        .substring(0, 19)
+        .replaceAll(RegExp(r'[-:]'), '')
+        .replaceAll('T', '_');
+    final file = await writeFullBackup(
+      p.join(dir.path, 'aspends_backup_$stamp.zip'),
+      password: password,
+    );
 
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path)],
-        text: 'Aspends Full Backup (JSON)',
+        text: 'Aspends Full Backup',
       ),
     );
   }
 
-  static Future<bool> importDataFromJson(BuildContext context, {String conflictResolutionStrategy = 'merge'}) async {
+  /// Writes a full backup to [outputPath]. Separate from sharing so it can
+  /// be exercised without the platform share sheet.
+  static Future<File> writeFullBackup(String outputPath,
+      {String? password}) async {
     final txBox = Hive.box<Transaction>(AppConstants.transactionsBox);
-    final peopleBox = Hive.box<Person>('people');
-    final personTxBox = Hive.box<PersonTransaction>('personTransactions');
+    final peopleBox = Hive.box<Person>(AppConstants.peopleBox);
+    final personTxBox =
+        Hive.box<PersonTransaction>(AppConstants.personTransactionsBox);
+    final budgetBox = Hive.box<Budget>(AppConstants.budgetsBox);
     final settingsBox = Hive.box(AppConstants.settingsBox);
-    final balanceBox = Hive.box<double>(AppConstants.balanceBox);
 
-    // Create safe pre-import database state snapshots
-    final txSnapshot = txBox.values.toList();
-    final peopleSnapshot = peopleBox.values.toList();
-    final personTxSnapshot = personTxBox.values.toList();
-    final settingsSnapshot = Map<String, dynamic>.from(settingsBox.toMap());
-    final balanceSnapshot = balanceBox.get('currentBalance');
+    // Archive entry name -> file on disk. The JSON refers to photos by
+    // entry name, never by this device's file path.
+    final images = <String, String>{};
+    final entryBySource = <String, String>{};
+    String? entryFor(String? path) {
+      if (path == null || !AttachmentStore.isAllowedImage(path)) return null;
+      if (!File(path).existsSync()) return null;
+      return entryBySource.putIfAbsent(path, () {
+        final name = '${BackupFormat.imagesPrefix}${images.length + 1}'
+            '${p.extension(path).toLowerCase()}';
+        images[name] = path;
+        return name;
+      });
+    }
 
-    Future<void> rollback() async {
-      debugPrint('Restoring safe pre-import snapshot due to error...');
+    final json = <String, dynamic>{
+      'formatVersion': BackupFormat.currentVersion,
+      'exportDate': DateTime.now().toIso8601String(),
+      'transactions': [
+        for (final t in txBox.values)
+          {
+            ...t.toJson(),
+            'key': t.key,
+            'imagePaths': [
+              for (final path in t.imagePaths ?? const <String>[])
+                if (entryFor(path) case final String entry) entry,
+            ],
+          },
+      ],
+      'people': [
+        for (final person in peopleBox.values)
+          {...person.toJson(), 'photoPath': entryFor(person.photoPath)},
+      ],
+      'personTransactions': [
+        for (final t in personTxBox.values) {...t.toJson(), 'key': t.key},
+      ],
+      'budgets': [for (final b in budgetBox.values) b.toJson()],
+      'goals': [
+        for (final g in Hive.box<Goal>(AppConstants.goalsBox).values)
+          g.toJson(),
+      ],
+      'goalItems': [
+        for (final i in Hive.box<GoalItem>(AppConstants.goalItemsBox).values)
+          i.toJson(),
+      ],
+      'recurringRules': [
+        for (final r
+            in Hive.box<RecurringRule>(AppConstants.recurringBox).values)
+          r.toJson(),
+      ],
+      'settings': BackupData.exportableSettings(settingsBox.toMap()),
+      'balance': Hive.box<double>(AppConstants.balanceBox)
+          .get('currentBalance', defaultValue: 0.0),
+    };
+
+    return BackupArchive.write(
+      outputPath: outputPath,
+      json: json,
+      images: images,
+      password: password,
+    );
+  }
+
+  /// Lets the user pick a backup (ZIP, or the older JSON format) and
+  /// restores it. Returns false when they cancel.
+  ///
+  /// [askPassword] is called when the file turns out to be encrypted — and
+  /// again, with `wasWrong` true, each time the answer doesn't open it.
+  /// Returning null from it cancels the restore.
+  static Future<bool> restoreFromPickedFile({
+    required RestoreStrategy strategy,
+    required Future<String?> Function({required bool wasWrong}) askPassword,
+  }) async {
+    final fp.PlatformFile? result = await fp.FilePicker.pickFile(
+      type: fp.FileType.custom,
+      allowedExtensions: ['zip', 'json'],
+    );
+    if (result == null || result.path == null) return false;
+
+    final file = File(result.path!);
+    String? password;
+    while (true) {
       try {
-        await txBox.clear();
-        for (var tx in txSnapshot) {
-          await txBox.add(tx);
-        }
-        await peopleBox.clear();
-        for (var p in peopleSnapshot) {
-          await peopleBox.add(p);
-        }
-        await personTxBox.clear();
-        for (var pt in personTxSnapshot) {
-          await personTxBox.add(pt);
-        }
-        await settingsBox.clear();
-        for (var entry in settingsSnapshot.entries) {
-          await settingsBox.put(entry.key, entry.value);
-        }
-        if (balanceSnapshot != null) {
-          await balanceBox.put('currentBalance', balanceSnapshot);
-        } else {
-          await balanceBox.clear();
-        }
-      } catch (rollbackError) {
-        debugPrint('Rollback failed catastrophically: $rollbackError');
+        await restoreFromFile(file, strategy: strategy, password: password);
+        return true;
+      } on BackupPasswordException catch (e) {
+        password = await askPassword(wasWrong: e.wasWrong);
+        if (password == null) return false;
       }
     }
+  }
 
+  /// Restores [file]. Nothing is written until the whole backup has been
+  /// read and validated; a failure while writing rolls every change back.
+  static Future<void> restoreFromFile(
+    File file, {
+    required RestoreStrategy strategy,
+    String? password,
+  }) async {
+    final opened = await BackupArchive.open(file, password: password);
     try {
-      final fp.PlatformFile? result = await fp.FilePicker.pickFile(
-        type: fp.FileType.custom,
-        allowedExtensions: ['json'],
-      );
-
-      if (result == null || result.path == null) return false;
-
-      final file = File(result.path!);
-      final content = await file.readAsString();
-      final Map<String, dynamic> data = jsonDecode(content);
-
-      // Import Transactions
-      if (data.containsKey('transactions')) {
-        final existingTxs = txBox.values.toList();
-        for (var item in data['transactions']) {
-          final double amount = (item['amount'] as num?)?.toDouble() ?? 0.0;
-          final String note = item['note'] ?? '';
-          final String category = item['category'] ?? '';
-          final String account = item['account'] ?? '';
-          final DateTime date = DateTime.parse(item['date']);
-          final bool isIncome = item['isIncome'] ?? false;
-          final List<String>? imagePaths = (item['imagePaths'] as List?)
-              ?.map((e) => e.toString())
-              .toList();
-
-          Transaction? conflictTx;
-          for (var tx in existingTxs) {
-            if ((tx.amount - amount).abs() < 0.01 &&
-                tx.date.millisecondsSinceEpoch == date.millisecondsSinceEpoch &&
-                tx.note == note &&
-                tx.category == category &&
-                tx.account == account &&
-                tx.isIncome == isIncome) {
-              conflictTx = tx;
-              break;
-            }
-          }
-
-          if (conflictTx != null) {
-            if (conflictResolutionStrategy == 'overwrite') {
-              conflictTx.amount = amount;
-              conflictTx.note = note;
-              conflictTx.category = category;
-              conflictTx.account = account;
-              conflictTx.date = date;
-              conflictTx.isIncome = isIncome;
-              conflictTx.imagePaths = imagePaths;
-              await conflictTx.save();
-            }
-          } else {
-            await txBox.add(Transaction(
-              amount: amount,
-              note: note,
-              category: category,
-              account: account,
-              date: date,
-              isIncome: isIncome,
-              imagePaths: imagePaths,
-            ));
-          }
-        }
-      }
-
-      // Import People
-      if (data.containsKey('people')) {
-        final existingPeople = peopleBox.values.toList();
-        for (var item in data['people']) {
-          final backupPerson = Person.fromJson(item);
-          Person? conflictPerson;
-          for (var p in existingPeople) {
-            if (p.name.trim().toLowerCase() == backupPerson.name.trim().toLowerCase()) {
-              conflictPerson = p;
-              break;
-            }
-          }
-
-          if (conflictPerson != null) {
-            if (conflictResolutionStrategy == 'overwrite') {
-              conflictPerson.photoPath = backupPerson.photoPath;
-              conflictPerson.upiId = backupPerson.upiId;
-              await conflictPerson.save();
-            }
-          } else {
-            await peopleBox.add(backupPerson);
-          }
-        }
-      }
-
-      // Import Person Transactions
-      if (data.containsKey('personTransactions')) {
-        final existingPersonTxs = personTxBox.values.toList();
-        for (var item in data['personTransactions']) {
-          final backupPersonTx = PersonTransaction.fromJson(item);
-          PersonTransaction? conflictPersonTx;
-          for (var pt in existingPersonTxs) {
-            if (pt.personName == backupPersonTx.personName &&
-                (pt.amount - backupPersonTx.amount).abs() < 0.01 &&
-                pt.date.millisecondsSinceEpoch == backupPersonTx.date.millisecondsSinceEpoch &&
-                pt.note == backupPersonTx.note &&
-                pt.isIncome == backupPersonTx.isIncome) {
-              conflictPersonTx = pt;
-              break;
-            }
-          }
-
-          if (conflictPersonTx != null) {
-            if (conflictResolutionStrategy == 'overwrite') {
-              conflictPersonTx.amount = backupPersonTx.amount;
-              conflictPersonTx.note = backupPersonTx.note;
-              conflictPersonTx.date = backupPersonTx.date;
-              conflictPersonTx.isIncome = backupPersonTx.isIncome;
-              await conflictPersonTx.save();
-            }
-          } else {
-            await personTxBox.add(backupPersonTx);
-          }
-        }
-      }
-
-      // Import Settings
-      if (data.containsKey('settings')) {
-        final settings = data['settings'] as Map<String, dynamic>;
-        for (var entry in settings.entries) {
-          await settingsBox.put(entry.key, entry.value);
-        }
-      }
-
-      // Import Balance
-      if (data.containsKey('balance')) {
-        await balanceBox.put('currentBalance', data['balance']);
-      }
-
-      return true;
-    } catch (e) {
-      debugPrint('Import Error occurred. Commencing safe snapshot rollback: $e');
-      await rollback();
-      rethrow;
+      final data = BackupData.fromJson(opened.json);
+      final images = await opened.extractImages(data.referencedImages);
+      await BackupRestorer().apply(data, strategy: strategy, images: images);
+    } finally {
+      await opened.close();
     }
+  }
+
+  /// A clean folder for the file about to be shared. Earlier exports are
+  /// removed first so plain-text copies of the user's finances don't pile
+  /// up in the cache after they have been shared.
+  static Future<Directory> _freshExportDirectory() async {
+    final temp = await getTemporaryDirectory();
+    final dir = Directory(p.join(temp.path, 'exports'));
+    try {
+      if (await dir.exists()) await dir.delete(recursive: true);
+    } catch (e) {
+      debugPrint('Could not clear old exports: $e');
+    }
+    await dir.create(recursive: true);
+    return dir;
   }
 }

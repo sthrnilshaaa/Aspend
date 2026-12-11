@@ -25,6 +25,10 @@ class TransactionRepository {
     await _txBox.add(tx);
   }
 
+  Future<void> addTransactions(List<Transaction> txs) async {
+    await _txBox.addAll(txs);
+  }
+
   Future<void> deleteTransaction(dynamic key) async {
     await _txBox.delete(key);
   }
