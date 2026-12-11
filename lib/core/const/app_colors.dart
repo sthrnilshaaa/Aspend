@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // Deep, premium Emerald/Teal instead of standard green
-  static const Color primaryGreen = Color(0xFF047857);
+  static const Color primaryGreen = Color.fromARGB(255, 4, 135, 83);
 
   // Slightly softer rich black for a more "crafted" look
   static const Color launcherBackground = Color(0xFF0A0F0D);
@@ -44,6 +44,12 @@ class AppColors {
 
   // Status & Accent Colors
   static const Color accentGreen = Color(0xFF55DF69);
+
+  /// The accent green stepped down just far enough to read on a light
+  /// background (3.6:1 against the light scaffold, where [accentGreen]
+  /// manages only 1.7:1). Used for icons, text and selected states in light
+  /// mode; dark mode keeps [accentGreen].
+  static const Color accentGreenDeep = Color(0xFF1B9A3F);
   static const Color accentRed = Color(0xFFD32E2E);
 
   // Extra accents used to give each empty-state / illustration its own

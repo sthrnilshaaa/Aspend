@@ -95,60 +95,136 @@ class PersonViewModel with ChangeNotifier {
   }
 
   void addPerson(Person person) async {
+    debugPrint('[PERSON-VM] addPerson: "${person.name}"');
     await _repository.addPerson(person);
     _loadData();
   }
 
-  void deletePerson(Person person) async {
+  /// Deleting a person also clears their transaction history — previously
+  /// only the Person record was removed, leaving PersonTransaction rows
+  /// orphaned under that name; adding a new person with the same name later
+  /// would silently inherit the "deleted" person's old balance and history.
+  /// Returns the removed transactions so the caller can offer Undo.
+  Future<List<PersonTransaction>> deletePerson(Person person) async {
+    final orphaned = transactionsFor(person.name);
+    for (final tx in orphaned) {
+      await _repository.deletePersonTransaction(tx.key);
+    }
     await _repository.deletePerson(person.key);
     _loadData();
+    return orphaned;
   }
 
   void updatePerson(Person oldPerson, Person newPerson) async {
+    debugPrint('[PERSON-VM] updatePerson: "${oldPerson.name}" -> "${newPerson.name}"');
     await _repository.updatePerson(oldPerson.key, newPerson);
 
     // If name changed, update all transactions associated with this person
     if (oldPerson.name != newPerson.name) {
       final transactions = _repository.getAllPersonTransactions();
+      var renamedCount = 0;
       for (final tx in transactions) {
         if (tx.personName == oldPerson.name) {
+          // Rebuilds every field, not just the four this used to carry —
+          // category/account/linkedTransactionKey were being silently
+          // dropped on rename, which also broke the main-ledger link.
           final updatedTx = PersonTransaction(
             personName: newPerson.name,
             amount: tx.amount,
             note: tx.note,
             date: tx.date,
             isIncome: tx.isIncome,
+            category: tx.category,
+            account: tx.account,
+            linkedTransactionKey: tx.linkedTransactionKey,
           );
           await _repository.updatePersonTransaction(tx.key, updatedTx);
+          renamedCount++;
         }
       }
+      debugPrint('[PERSON-VM] updatePerson: renamed on $renamedCount transactions');
     }
     _loadData();
   }
 
-  void addPersonTransaction(PersonTransaction tx, String personName) async {
+  /// Returns the Hive key the transaction was saved under — used to link it
+  /// to a main-ledger Transaction (see PersonTransaction.linkedTransactionKey).
+  Future<int> addPersonTransaction(PersonTransaction tx, String personName) async {
+    debugPrint('[PERSON-VM] addPersonTransaction: person=$personName '
+        'amount=${tx.amount} category=${tx.category} account=${tx.account} '
+        'linkedTransactionKey=${tx.linkedTransactionKey}');
     await _repository.addPersonTransaction(tx);
     _loadData();
+    debugPrint('[PERSON-VM] addPersonTransaction: done, key=${tx.key}, '
+        'allTransactions.length=${allTransactions.length}');
+    return tx.key as int;
   }
 
-  void updatePersonTransaction(
+  Future<void> updatePersonTransaction(
       PersonTransaction oldTx, PersonTransaction newTx) async {
-    await _repository.updatePersonTransaction(oldTx.key, newTx);
+    debugPrint('[PERSON-VM] updatePersonTransaction: key=${oldTx.key} '
+        'old.amount=${oldTx.amount} new.amount=${newTx.amount} '
+        'old.category=${oldTx.category} new.category=${newTx.category} '
+        'old.account=${oldTx.account} new.account=${newTx.account} '
+        'new.linkedTransactionKey=${newTx.linkedTransactionKey}');
+    // Capture the key before the repository write — Hive detaches `oldTx`
+    // (nulls its .key) once `newTx` is put in its place, so reading
+    // oldTx.key after the write always returned null here.
+    final oldKey = oldTx.key;
+    await _repository.updatePersonTransaction(oldKey, newTx);
     _loadData();
+    final reloaded = findByKey(oldKey);
+    debugPrint('[PERSON-VM] updatePersonTransaction: done. reloaded.category='
+        '${reloaded?.category} reloaded.account=${reloaded?.account} '
+        'reloaded.amount=${reloaded?.amount}');
   }
 
-  void deleteTransaction(PersonTransaction tx) async {
+  Future<void> deleteTransaction(PersonTransaction tx) async {
+    debugPrint('[PERSON-VM] deleteTransaction: key=${tx.key} person=${tx.personName}');
     await _repository.deletePersonTransaction(tx.key);
     _loadData();
+    debugPrint('[PERSON-VM] deleteTransaction: done, allTransactions.length=${allTransactions.length}');
+  }
+
+  /// Re-creates a person transaction that was just deleted — the Undo action
+  /// on the delete snackbar. Deleted HiveObjects can't be re-inserted under
+  /// their old key, so this makes a fresh entry with the same fields
+  /// (matching TransactionViewModel.restoreTransaction, including that
+  /// neither preserves the cross-link to its main-ledger twin on undo).
+  Future<void> restorePersonTransaction(PersonTransaction tx) async {
+    await addPersonTransaction(
+      PersonTransaction(
+        personName: tx.personName,
+        amount: tx.amount,
+        note: tx.note,
+        date: tx.date,
+        isIncome: tx.isIncome,
+        category: tx.category,
+        account: tx.account,
+      ),
+      tx.personName,
+    );
   }
 
   List<PersonTransaction> transactionsFor(String personName) {
     return allTransactions.where((tx) => tx.personName == personName).toList();
   }
 
-  // Moved from UI for performance
+  /// Looks up a person transaction by its Hive key — used to find the person
+  /// side of a linked pair (Transaction.linkedPersonKey).
+  PersonTransaction? findByKey(dynamic key) {
+    for (final tx in allTransactions) {
+      if (tx.key == key) return tx;
+    }
+    return null;
+  }
+
+  // Moved from UI for performance. [todayLabel]/[yesterdayLabel] come from
+  // AppLocalizations — this ViewModel has no BuildContext of its own, so the
+  // caller supplies the localized text; left English if omitted.
   Map<String, List<PersonTransaction>> getGroupedTransactionsFor(
-      String personName, PersonTransactionSortOption sortOption) {
+      String personName, PersonTransactionSortOption sortOption,
+      {String todayLabel = 'Today', String yesterdayLabel = 'Yesterday'}) {
     final txs = transactionsFor(personName);
     final sortedTxs = List<PersonTransaction>.from(txs);
 
@@ -169,7 +245,7 @@ class PersonViewModel with ChangeNotifier {
 
     final groups = <String, List<PersonTransaction>>{};
     for (var tx in sortedTxs) {
-      final dateStr = _getGroupHeader(tx.date);
+      final dateStr = _getGroupHeader(tx.date, todayLabel, yesterdayLabel);
       if (!groups.containsKey(dateStr)) {
         groups[dateStr] = [];
       }
@@ -178,16 +254,16 @@ class PersonViewModel with ChangeNotifier {
     return groups;
   }
 
-  String _getGroupHeader(DateTime date) {
+  String _getGroupHeader(DateTime date, String todayLabel, String yesterdayLabel) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
     final txDate = DateTime(date.year, date.month, date.day);
 
     if (txDate == today) {
-      return 'Today';
+      return todayLabel;
     } else if (txDate == yesterday) {
-      return 'Yesterday';
+      return yesterdayLabel;
     } else {
       // We don't have access to DateFormat here unless we import intl
       // But we can return a consistently formatted string

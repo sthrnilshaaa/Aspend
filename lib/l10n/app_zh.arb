@@ -56,6 +56,7 @@
   "upiIdDesc": "为付款请求设置您的 UPI ID",
   "upiName": "显示名称",
   "upiNameDesc": "可选：UPI 请求中显示的名称",
+  "personUpiIdHelp": "UPI 是印度的即时支付网络(格式:name@bank)。仅当应用货币设置为印度卢比(₹)时才会显示此字段。",
   "analytics": "分析",
   "people": "人们",
   "charts": "图表",
@@ -83,6 +84,14 @@
   },
   "patternsIgnored": "永久忽略 {count} 模式",
   "@patternsIgnored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transactionsCount": "{count} 笔交易",
+  "@transactionsCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -125,10 +134,10 @@
   "howItWorksTitle4": "4.终极隐私锁",
   "howItWorksDesc4": "没有服务器，没有网络请求。您的财务数据在加密的 Hive 存储中受到本地保护。",
   "autoDetectionSetup": "自动检测设置",
-  "autoDetectionSetupDesc": "为了自动检测交易，我们需要特定的权限。所有银行和交易应用程序都将受到安全监控。",
-  "notificationAccess": "1. 通知访问",
+  "autoDetectionSetupDesc": "要自动检测交易，Aspends 需要短信权限。通知访问为可选项，开启后还能识别支付应用的提醒。所有内容都在您的设备上完全离线读取——您的消息绝不会被上传或共享。",
+  "notificationAccess": "2. 通知访问（可选）",
   "notificationAccessDesc": "允许我们读取来自银行和支付应用程序的交易警报。",
-  "smsPermission": "2.短信权限",
+  "smsPermission": "1. 短信权限",
   "smsPermissionDesc": "启用从银行读取交易短信。",
   "finishSetup": "完成设置",
   "grant": "授予",
@@ -194,6 +203,15 @@
   "readyTitle": "准备好开始了吗？",
   "readySubtitle": "让我们开始你的旅程",
   "readyDesc": "你都准备好了！从今天开始跟踪您的财务状况并掌控您的资金。",
+  "introFeaturesLabel": "您可以做什么",
+  "introCurrencyTitle": "选择您的货币",
+  "introCurrencySubtitle": "每一笔金额都用您的货币显示",
+  "introCurrencyDesc": "选择您日常使用的货币，我们会据此格式化每一笔金额，您可以随时在设置中更改。",
+  "introCurrencyDetectedLabel": "已根据您的设备检测",
+  "introTrustOffline": "100% 本地处理",
+  "introTrustPrivate": "数据绝不上传",
+  "introTrustControl": "随时可关闭",
+  "introAutoDetectOffLabel": "自动检测已关闭",
   "settingUpApp": "正在设置您的应用程序...",
   "skip": "跳过",
   "next": "下一个",
@@ -282,10 +300,10 @@
   "listeningHint": "听...",
   "keepSpeaking": "继续说...",
   "done": "完毕",
-  "fullBackupTitle": "完整备份 (JSON)",
-  "fullBackupDesc": "备份所有数据到JSON",
-  "restoreBackupTitle": "恢复备份 (JSON)",
-  "restoreBackupDesc": "从 JSON 备份恢复所有数据",
+  "fullBackupTitle": "完整备份",
+  "fullBackupDesc": "将所有数据和票据照片保存到一个文件",
+  "restoreBackupTitle": "恢复备份",
+  "restoreBackupDesc": "从备份文件恢复您的数据",
   "backupCompleted": "备份完成！",
   "backupFailed": "备份失败：{error}",
   "@backupFailed": {
@@ -379,6 +397,17 @@
   "showDetectionHistorySubtitle": "查看已检测交易的详细日志",
   "autoDeleteUndetectedTitle": "自动删除未检测到的记录",
   "autoDeleteUndetectedSubtitle": "12小时后删除未检测到的项目",
+  "detectionKeywordsTitle": "检测关键词",
+  "detectionKeywordsSubtitle": "触发自动检测的词语",
+  "detectionKeywordsSheetDesc": "这些词语或短语会与收到的银行消息进行匹配，以自动检测收入(绿色)和支出(红色)交易。点击任意关键词即可编辑或删除。",
+  "keywordsInYourLanguage": "您的语言",
+  "keywordsEnglishSection": "英语",
+  "keywordsOtherSection": "其他",
+  "noKeywordsYet": "暂无关键词",
+  "addKeywordTitle": "添加关键词",
+  "keywordHint": "例如：已入账，或类似\"收到款项\"的短语",
+  "editKeywordTitle": "编辑关键词",
+  "removeKeyword": "删除关键词",
   "testParserDiagnosticTitle": "解析器诊断测试",
   "testParserDiagnosticDesc": "输入示例通知文本，查看解析器的处理效果。",
   "pasteNotificationHint": "在此粘贴通知文本...",
@@ -481,6 +510,7 @@
       }
     }
   },
+  "chooseIconLabel": "选择图标",
   "monthlyLimitSubtitle": "每月限额：{budget}",
   "@monthlyLimitSubtitle": {
     "placeholders": {
@@ -648,27 +678,463 @@
   "lowestLabel": "最低",
   "glassBlurEffectsTitle": "玻璃模糊效果",
   "glassBlurEffectsSubtitle": "为玻璃面板和对话框添加柔和的模糊效果——会占用更多处理性能，在旧设备上关闭可获得更流畅的体验。",
-  "tourBalanceCardTitle": "Your Balance",
-  "tourBalanceCardDesc": "Tap for income & expense details. Long-press to edit your starting balance.",
-  "tourAddIncomeTitle": "Add Income",
-  "tourAddIncomeDesc": "Log money you've received.",
-  "tourMicTitle": "Record by Voice",
-  "tourMicDesc": "Press and hold, say the amount and what it was for, then release — it's saved automatically.",
-  "tourAddExpenseTitle": "Add Expense",
-  "tourAddExpenseDesc": "Log money you've spent.",
-  "tourAddPersonTitle": "Add a Person",
-  "tourAddPersonDesc": "Track what you owe each other over time.",
-  "tourPersonCardTitle": "Open Their Ledger",
-  "tourPersonCardDesc": "Tap a card to see the full history with this person and settle up.",
-  "tourPayNowTitle": "Settle Up",
-  "tourPayNowDesc": "Pay what you owe them directly via UPI.",
-  "tourEditPersonTitle": "Edit Person",
-  "tourEditPersonDesc": "Change their name or photo.",
-  "tourDeletePersonTitle": "Careful — Long-Press Deletes",
-  "tourDeletePersonDesc": "Long-pressing this header permanently deletes this person and their history. You'll be asked to confirm first.",
-  "tourDeleteTxTitle": "Long-Press to Delete",
-  "tourDeleteTxDesc": "Tap a transaction to edit it, or long-press to delete it.",
-  "replayTipsTitle": "Show Tips Again",
-  "replayTipsSubtitle": "Replay the pointer-hint tours on Home, People, and Person Details.",
-  "replayTipsDone": "Tips will show again next time you open those screens."
+  "tourBalanceCardTitle": "您的余额",
+  "tourBalanceCardDesc": "点按查看收入和支出明细。长按可编辑初始余额。",
+  "tourAddIncomeTitle": "添加收入",
+  "tourAddIncomeDesc": "记录您收到的钱。",
+  "tourMicTitle": "语音记账",
+  "tourMicDesc": "按住并说出金额和用途，然后松开——会自动保存。",
+  "tourAddExpenseTitle": "添加支出",
+  "tourAddExpenseDesc": "记录您花掉的钱。",
+  "tourAddPersonTitle": "添加联系人",
+  "tourAddPersonDesc": "长期记录你们之间的欠款。",
+  "tourPersonCardTitle": "打开往来账本",
+  "tourPersonCardDesc": "点按卡片可查看与此人的完整记录并结清欠款。",
+  "tourPayNowTitle": "结清欠款",
+  "tourPayNowDesc": "通过 UPI 直接支付您欠对方的钱。",
+  "tourEditPersonTitle": "编辑联系人",
+  "tourEditPersonDesc": "修改对方的姓名或照片。",
+  "tourDeletePersonTitle": "小心——长按会删除",
+  "tourDeletePersonDesc": "长按此标题会永久删除该联系人及其全部记录。删除前会先请您确认。",
+  "tourDeleteTxTitle": "长按删除",
+  "tourDeleteTxDesc": "点按交易可编辑，长按可删除。",
+  "replayTipsTitle": "再次显示提示",
+  "replayTipsSubtitle": "重新播放每个页面的引导提示。",
+  "replayTipsDone": "下次打开这些页面时，提示将再次显示。",
+  "undo": "Undo",
+  "transactionDeleted": "Transaction deleted",
+  "rangeCustom": "Custom",
+  "selectDateRangeTitle": "Select Date Range",
+  "filterSectionTitle": "Filter",
+  "allCategories": "All Categories",
+  "allAccounts": "All Accounts",
+  "clearFilters": "Clear Filters",
+  "searchSettingsHint": "Search settings",
+  "noSettingsFound": "No matching settings",
+  "micBlockedTitle": "Microphone Blocked",
+  "micBlockedDesc": "You've denied microphone access. Enable it in system settings to use voice input.",
+  "noResultsInRangeHint": "No matches in the selected range.",
+  "searchAllTime": "Search all time",
+  "exportRangeTitle": "Export Range",
+  "exportRangeAll": "All Time",
+  "exportRangeCustom": "Custom Range",
+  "hapticFeedbackTitle": "Haptic Feedback",
+  "hapticFeedbackDesc": "Vibrate on taps and actions",
+  "transferLabel": "Transfer",
+  "transferBetweenAccounts": "This is a transfer between my own accounts",
+  "toAccountLabel": "To Account",
+  "transferDesc": "Moves money between your own accounts — not counted as income or expense",
+  "accountsMustDiffer": "Choose two different accounts",
+  "multiplePeopleMentioned": "Mentioned more than one person, so this wasn't auto-linked. Add the split manually.",
+  "syncingTooltip": "Checking for new bank messages…",
+  "deleteItemTitle": "Delete this item?",
+  "deleteItemInUseDesc": "It's used by existing transactions — they'll keep their current label. This only removes it from the picker.",
+  "hideAmounts": "Hide amounts",
+  "showAmounts": "Show amounts",
+  "currencyChangeWarningTitle": "Change currency?",
+  "currencyChangeWarningDesc": "This only changes how amounts are displayed. Existing transaction amounts are not converted.",
+  "transactionTypeLabel": "Type",
+  "reviewBeforeSaving": "Review before saving",
+  "invalidAmount": "Enter a valid amount greater than zero",
+  "staleTransactionError": "Couldn't save that change — please reopen this transaction and try again.",
+  "alsoAddToMainTransactions": "Also add to main transactions",
+  "forPersonLabel": "For {name}",
+  "@forPersonLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyNameError": "Please enter a name",
+  "personNameExists": "A person with this name already exists",
+  "todayLabel": "Today",
+  "yesterdayLabel": "Yesterday",
+  "importSmsTitle": "从短信导入",
+  "importSmsSubtitle": "在短信收件箱中查找过往交易",
+  "importRangeAllTitle": "全部短信",
+  "importRangeAllDesc": "扫描整个短信收件箱",
+  "importRangeDateTitle": "从指定日期",
+  "importRangeDateDesc": "从指定日期扫描至今天",
+  "importPickDateHelp": "导入此日期之后的短信",
+  "importScanning": "正在扫描您的短信…",
+  "importNothingFound": "未找到新的交易",
+  "importNothingFoundDesc": "此时间段内没有短信符合自动检测，或已存在于您的历史记录中。",
+  "importPermissionTitle": "需要短信权限",
+  "importPermissionDesc": "请允许访问短信，以便 Aspends 查找您的银行和支付短信。",
+  "importFoundCount": "找到 {count} 条",
+  "@importFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSelectAll": "全选",
+  "importDeselectAll": "取消全选",
+  "importConfirmButton": "导入所选 ({count})",
+  "@importConfirmButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "导入完成：已添加 {count} 条",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tourWalletsTitle": "您的账户",
+  "tourWalletsDesc": "滑动可查看每个账户的余额，下方列表会随之筛选。长按卡片可重命名或删除，最后一张卡片用于添加账户。",
+  "tourDetectionTitle": "自动检测",
+  "tourDetectionDesc": "银行短信和支付通知会自动记录。点按可查看检测到的内容。",
+  "tourSearchTitle": "搜索与筛选",
+  "tourSearchDesc": "搜索您的交易，或点按筛选按钮按类别或账户排序和筛选。",
+  "tourHomeTxTitle": "交易详情",
+  "tourHomeTxDesc": "点按交易可查看详情，并进行编辑或删除。",
+  "tourPeopleSearchTitle": "搜索与排序",
+  "tourPeopleSearchDesc": "按姓名查找联系人，或点按筛选按钮按姓名或余额排序。",
+  "tourPersonSummaryTitle": "谁欠谁",
+  "tourPersonSummaryDesc": "显示是对方欠您还是您欠对方，以及当前合计。",
+  "tourRequestMoneyTitle": "请求付款",
+  "tourRequestMoneyDesc": "出示 UPI 二维码，对方即可当场付款。",
+  "tourPersonSortTitle": "排序记录",
+  "tourPersonSortDesc": "按最新、最早、金额最高或最低排列交易。",
+  "tourPersonActionsTitle": "添加与结算",
+  "tourPersonActionsDesc": "对方欠您更多时点按 +，您欠对方更多时点按 −。“结算余额”可将合计清零。",
+  "tourChartsRangeTitle": "选择时间段",
+  "tourChartsRangeDesc": "在全部、日、周、月、年之间切换——下方内容都会随之更新。",
+  "tourChartsStatsTitle": "收入与支出",
+  "tourChartsStatsDesc": "点按任一卡片，可查看构成该合计的交易。",
+  "tourChartsTabsTitle": "探索图表",
+  "tourChartsTabsDesc": "触摸柱形查看数值，点按下方的分类可筛选历史记录。",
+  "tourSettingsSearchTitle": "搜索设置",
+  "tourSettingsSearchDesc": "输入文字即可直接跳到任意设置。",
+  "tourSettingsDetectionTitle": "自动检测",
+  "tourSettingsDetectionDesc": "开启基于银行短信和通知的自动检测。所有数据都保留在您的手机上。",
+  "tourSettingsBackupTitle": "备份您的数据",
+  "tourSettingsBackupDesc": "这里没有账号和服务器，请在此创建完整备份以保护您的数据。",
+  "tourSettingsReplayTitle": "重看这些提示",
+  "tourSettingsReplayDesc": "随时点按这里，即可再次查看所有引导。",
+  "budgets": "预算",
+  "categoryBudgets": "分类预算",
+  "categoryBudgetsDesc": "为每个分类设置支出上限",
+  "categoryBudgetsCount": "生效的预算：{count}",
+  "@categoryBudgetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addBudget": "添加预算",
+  "editBudget": "编辑预算",
+  "periodWeekly": "每周",
+  "periodMonthly": "每月",
+  "periodYearly": "每年",
+  "budgetSpentOf": "{spent} / {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLeft": "剩余 {amount}",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetDaysLeft": "本期剩余天数：{count}",
+  "@budgetDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetDailyAllowance": "每天可支出 {amount}",
+  "@budgetDailyAllowance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNoBudgetsTitle": "还没有分类预算",
+  "budgetNoBudgetsDesc": "为某个分类添加上限，随时查看还剩多少。",
+  "budgetDuplicate": "该分类在此周期已有预算",
+  "budgetSaved": "预算已保存",
+  "deleteBudgetTitle": "删除此预算？",
+  "deleteBudgetDesc": "您的交易记录不受影响。",
+  "selectCategoryPrompt": "请选择分类",
+  "budgetBiggestExpenses": "最大支出",
+  "budgetNoSpendingYet": "本期暂无支出",
+  "backupProtectTitle": "保护此备份？",
+  "backupProtectDesc": "添加密码可加密备份文件，留空则不加密保存。忘记的密码无法找回。",
+  "backupPasswordOptionalLabel": "密码（可选）",
+  "backupPasswordRepeatLabel": "再次输入密码",
+  "backupPasswordMismatch": "两次输入的密码不一致",
+  "backupPasswordTooShort": "请至少使用 8 个字符",
+  "backupCreateAction": "创建备份",
+  "backupPasswordNeededTitle": "备份密码",
+  "backupPasswordNeededDesc": "此备份受密码保护。",
+  "backupPasswordWrong": "该密码无法打开备份",
+  "passwordLabel": "密码",
+  "restoreAction": "恢复",
+  "goals": "目标",
+  "goalsDesc": "为心愿攒钱，买到就打勾",
+  "goalsCount": "目标：{count}",
+  "@goalsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addGoal": "添加目标",
+  "editGoal": "编辑目标",
+  "goalTitleLabel": "这是为了什么？",
+  "goalTargetLabel": "目标金额（可选）",
+  "goalTargetHelp": "留空则使用清单合计",
+  "goalDeadlineLabel": "目标日期",
+  "goalNoDeadline": "无目标日期",
+  "goalNoGoalsTitle": "还没有目标",
+  "goalNoGoalsDesc": "为旅行、数码产品或婚礼创建目标，列出所需物品，看着它一点点完成。",
+  "goalSaved": "目标已保存",
+  "deleteGoalTitle": "删除此目标？",
+  "deleteGoalDesc": "其清单也会一并删除。",
+  "goalFundedOf": "{funded} / {target}",
+  "@goalFundedOf": {
+    "placeholders": {
+      "funded": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSavedLabel": "已存",
+  "goalBoughtLabel": "已购",
+  "goalRemainingLabel": "还需",
+  "goalPerMonth": "每月存 {amount} 即可按时达成",
+  "@goalPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDaysLeft": "剩余天数：{count}",
+  "@goalDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalOverdue": "已超过目标日期",
+  "goalReached": "目标已达成",
+  "goalUpdateSavings": "更新存款",
+  "goalSavingsLabel": "已存金额",
+  "goalChecklist": "清单",
+  "goalChecklistProgress": "已完成 {done} / {total}",
+  "@goalChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addItem": "添加项目",
+  "editItem": "编辑项目",
+  "goalItemTitleLabel": "项目",
+  "goalItemPriceLabel": "价格（可选）",
+  "goalItemLinkLabel": "店铺或链接（可选）",
+  "goalNoItems": "清单还是空的",
+  "goalItemRequired": "请输入名称",
+  "sortAdded": "添加顺序",
+  "sortPendingFirst": "未购买优先",
+  "sortCheapest": "价格最低",
+  "sortMostExpensive": "价格最高",
+  "goalLogExpense": "记为支出",
+  "goalItemBought": "已将“{title}”标记为已购",
+  "@goalItemBought": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pinGoal": "固定到首页",
+  "unpinGoal": "从首页取消固定",
+  "openLink": "打开链接",
+  "paste": "粘贴",
+  "netFlowTitle": "净流量",
+  "netFlowDesc": "收入减支出的累计值",
+  "netFlowNeedsMoreDays": "添加多于一天的交易即可查看趋势",
+  "savingsRate": "储蓄率",
+  "spendingVsPrevious": "支出较上一周期",
+  "recurringTitle": "周期性交易",
+  "recurringDesc": "房租、工资、订阅——到期自动记账",
+  "recurringCount": "生效中：{count}",
+  "@recurringCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addRecurring": "添加周期交易",
+  "editRecurring": "编辑周期交易",
+  "recurringNameLabel": "名称（如：房租）",
+  "recurringNextDateLabel": "下次日期",
+  "recurringEndDateLabel": "结束",
+  "recurringNoEnd": "永不",
+  "recurringAutoPostTitle": "自动添加",
+  "recurringAutoPostOnDesc": "到期时自动记入交易",
+  "recurringAutoPostOffDesc": "届时提醒您，可选择记录或跳过",
+  "recurringSaved": "周期交易已保存",
+  "deleteRecurringTitle": "删除此周期交易？",
+  "deleteRecurringDesc": "已添加的交易会保留。",
+  "recurringEmptyTitle": "还没有周期交易",
+  "recurringEmptyDesc": "添加一次房租、工资或订阅，之后会按期自动记录。",
+  "recurringDueNow": "现已到期",
+  "recurringAllRules": "全部周期交易",
+  "recurringWaitingCount": "待处理次数：{count}",
+  "@recurringWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recurringRecordNow": "记录",
+  "recurringRecorded": "交易已记录",
+  "recurringNextOn": "下次：{date}",
+  "@recurringNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPaused": "已暂停",
+  "recurringDueTitle": "今日到期：{name}",
+  "@recurringDueTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPostedCount": "已记录的周期交易：{count}",
+  "@recurringPostedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDaily": "每天",
+  "selectAccountPrompt": "请选择账户",
+  "remindersSection": "提醒与周期交易",
+  "dailyReminderSettingTitle": "每日提醒",
+  "dailyReminderSettingDesc": "每天 {time}",
+  "@dailyReminderSettingDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReminderOffDesc": "提醒您记录支出",
+  "dailyReminderTitle": "记录今天的支出",
+  "dailyReminderBody": "花一点时间添加今天的交易。",
+  "remindersChannelName": "提醒",
+  "notificationsDenied": "Aspends 的通知已关闭。请在系统设置中允许通知以接收提醒。",
+  "subcategoryOfLabel": "所属上级分类",
+  "subcategoryNone": "无（顶级分类）",
+  "budgetIncludes": "包含：{names}",
+  "@budgetIncludes": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyTitle": "{wallet} 的货币",
+  "@walletCurrencyTitle": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyDesc": "此钱包中的金额以该货币输入和显示。",
+  "exchangeRateLabel": "1 {code} 折合 {base}",
+  "@exchangeRateLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeRateHelp": "用于把此钱包计入总额、预算和图表。不会联网获取，可随时更新。",
+  "exchangeRateInvalid": "请输入大于零的汇率",
+  "walletCurrencySaved": "钱包货币已更新",
+  "appColorDefault": "默认",
+  "adaptiveColorDesc": "使用系统颜色。在 Android 12 及更高版本上会跟随壁纸。",
+  "netLabel": "净额",
+  "incomeVsSpendingTitle": "收入与支出",
+  "spendingByCategoryTitle": "按分类的支出",
+  "spendingByCategoryDesc": "点按分类可筛选下方的历史记录",
+  "weekdayTitle": "消费时间分布",
+  "weekdayDesc": "按星期统计的总支出",
+  "showAll": "显示全部 {count} 项",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showLess": "收起",
+  "vsPreviousPeriod": "较上期",
+  "previousPeriod": "上一周期",
+  "nextPeriod": "下一周期",
+  "jumpToCurrent": "回到当前周期",
+  "aboutRate": "评分",
+  "aboutShare": "分享",
+  "aboutSource": "源码",
+  "aboutSupport": "支持",
+  "aboutShareText": "我用 Aspends 记录开支——私密、离线且免费：{url}",
+  "@aboutShareText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutVersion": "版本",
+  "aboutVersionCopied": "已复制版本号",
+  "navTabSemantic": "{label} 标签页",
+  "pressBackAgainToExit": "再按一次返回键退出"
 }

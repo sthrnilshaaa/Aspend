@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:home_widget/home_widget.dart';
 import 'dart:async';
+import 'package:aspends_tracker/core/const/app_constants.dart';
 import 'package:aspends_tracker/core/models/transaction.dart';
 import 'package:aspends_tracker/core/repositories/transaction_repository.dart';
 import 'package:aspends_tracker/core/repositories/settings_repository.dart';
 import 'package:aspends_tracker/core/services/currency_service.dart';
 import 'package:aspends_tracker/core/const/app_currencies.dart';
+import 'package:aspends_tracker/core/utils/category_tree.dart';
+import 'package:aspends_tracker/core/utils/currency_converter.dart';
 
 enum SortOption {
   dateNewest,
@@ -25,12 +28,19 @@ class TransactionViewModel with ChangeNotifier {
   bool _joinPrev = true;
   bool _isSyncing = false;
   String _currencySymbol = AppCurrencies.fallback.symbol;
+  CategoryTree _expenseTree = CategoryTree.empty;
+  CategoryTree _incomeTree = CategoryTree.empty;
 
   // Filtering state
   String? _searchQuery;
   String _selectedRange = 'All';
+  DateTime? _customRangeStart;
+  DateTime? _customRangeEnd;
+  String? _filterCategory;
+  String? _filterAccount;
 
   // Memoization
+  List<Transaction>? _cachedRangeFilteredTransactions;
   List<Transaction>? _cachedFilteredTransactions;
   Map<DateTime, List<Transaction>>? _cachedGroupedTransactions;
 
@@ -40,10 +50,13 @@ class TransactionViewModel with ChangeNotifier {
     _loadSync(); // faster initial load
     _sub = _repository.watchTransactions().listen((e) {
       _load();
-      if (!e.deleted &&
-          e.value is Transaction &&
-          (e.value as Transaction).source != null) {
-        _showToast(e.value as Transaction);
+      // Imported SMS were already reviewed by the user, so skip the live
+      // "Detected ..." toast (it would fire once per imported transaction).
+      if (!e.deleted && e.value is Transaction) {
+        final source = (e.value as Transaction).source;
+        if (source != null && source != AppConstants.smsImportSource) {
+          _showToast(e.value as Transaction);
+        }
       }
     });
     _balSub = _repository.watchBalance().listen((e) {
@@ -56,6 +69,8 @@ class TransactionViewModel with ChangeNotifier {
   }
 
   void _loadSync() {
+    // Before anything is summed: amounts are converted on the way in.
+    CurrencyConverter.current = CurrencyConverter.fromSettings(_settings);
     _txs = _repository.getAllTransactions();
     _bal = _repository.getCurrentBalance();
     _markDirty();
@@ -76,7 +91,14 @@ class TransactionViewModel with ChangeNotifier {
 
   void _loadSettings() {
     _joinPrev = _settings.getJoinPreviousMonthBalance();
+    CurrencyConverter.current = CurrencyConverter.fromSettings(_settings);
     _currencySymbol = CurrencyService.resolveCurrency(_settings).symbol;
+    _expenseTree = CategoryTree(_settings.getExpenseCategories(),
+        _settings.getCategoryParents(isIncome: false));
+    _incomeTree = CategoryTree(_settings.getIncomeCategories(),
+        _settings.getCategoryParents(isIncome: true));
+    // The category filter depends on the hierarchy.
+    _markDirty();
     notifyListeners();
     _updateHW();
   }
@@ -86,6 +108,11 @@ class TransactionViewModel with ChangeNotifier {
   // Filtering Getters & Setters
   String? get searchQuery => _searchQuery;
   String get selectedRange => _selectedRange;
+  DateTime? get customRangeStart => _customRangeStart;
+  DateTime? get customRangeEnd => _customRangeEnd;
+  String? get filterCategory => _filterCategory;
+  String? get filterAccount => _filterAccount;
+  bool get hasActiveFilters => _filterCategory != null || _filterAccount != null;
   bool get isSyncing => _isSyncing;
 
   void setSyncing(bool val) {
@@ -102,9 +129,45 @@ class TransactionViewModel with ChangeNotifier {
     notifyListeners();
   }
 
-  void setSelectedRange(String range) {
-    if (_selectedRange == range) return;
+  /// [start]/[end] are only meaningful (and required) when `range ==
+  /// 'Custom'` — an explicit, user-picked date range instead of one of the
+  /// fixed Day/Week/Month/Year/All buckets.
+  void setSelectedRange(String range, {DateTime? start, DateTime? end}) {
+    if (_selectedRange == range &&
+        _customRangeStart == start &&
+        _customRangeEnd == end) {
+      return;
+    }
     _selectedRange = range;
+    if (range == 'Custom') {
+      _customRangeStart = start;
+      _customRangeEnd = end;
+    } else {
+      _customRangeStart = null;
+      _customRangeEnd = null;
+    }
+    _markDirty();
+    notifyListeners();
+  }
+
+  void setCategoryFilter(String? category) {
+    if (_filterCategory == category) return;
+    _filterCategory = category;
+    _markDirty();
+    notifyListeners();
+  }
+
+  void setAccountFilter(String? account) {
+    if (_filterAccount == account) return;
+    _filterAccount = account;
+    _markDirty();
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    if (_filterCategory == null && _filterAccount == null) return;
+    _filterCategory = null;
+    _filterAccount = null;
     _markDirty();
     notifyListeners();
   }
@@ -115,11 +178,43 @@ class TransactionViewModel with ChangeNotifier {
     return _txs
         .where(
             (t) => t.date.isAfter(start.subtract(const Duration(seconds: 1))))
-        .fold(0.0, (s, t) => s + (t.isIncome ? t.amount : -t.amount));
+        .fold(0.0, (s, t) => s + t.baseEffect);
+  }
+
+  /// A single wallet/account's own running balance: its income minus its
+  /// expenses, with a transfer moving the amount out of the From account and
+  /// into the To account. All-time, not range-limited — wallet cards show a
+  /// running total, not a per-period one.
+  ///
+  /// The result is in the wallet's own currency. A transfer's amount is in
+  /// the sending wallet's currency, so what arrives is converted.
+  double balanceForAccount(String account) {
+    final converter = CurrencyConverter.current;
+    double bal = 0;
+    for (final t in _txs) {
+      if (t.isTransfer) {
+        if (t.account == account) bal -= t.amount;
+        if (t.toAccount == account) {
+          bal += converter.convert(t.amount, t.account, account);
+        }
+      } else if (t.account == account) {
+        bal += t.isIncome ? t.amount : -t.amount;
+      }
+    }
+    return bal;
   }
 
   List<Transaction> get transactions => _txs;
   SortOption get currentSortOption => _sort;
+
+  /// Looks up a transaction by its Hive key — used to find/update/delete the
+  /// main-ledger twin of a person-linked transaction (Transaction.linkedPersonKey).
+  Transaction? findByKey(dynamic key) {
+    for (final t in _txs) {
+      if (t.key == key) return t;
+    }
+    return null;
+  }
 
   void setSortOption(SortOption o) {
     if (_sort == o) return;
@@ -136,35 +231,85 @@ class TransactionViewModel with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addTransaction(Transaction t) async {
+  // A transfer moves money between two of the user's own accounts (see
+  // Transaction.isTransfer): it never changes `totalBalance` — the money
+  // never left the user's own pool — and is excluded from income/expense
+  // totals below, though it still appears in history for record-keeping.
+  /// Returns the Hive key Transaction was saved under — used to link a
+  /// person-linked transaction to its main-ledger twin (linkedPersonKey).
+  Future<int> addTransaction(Transaction t) async {
+    debugPrint('[TXN-VM] addTransaction: amount=${t.amount} isIncome=${t.isIncome} '
+        'category=${t.category} account=${t.account} isTransfer=${t.isTransfer}');
     await _repository.addTransaction(t);
-    await _updateBal(t.amount, t.isIncome);
+    debugPrint('[TXN-VM] addTransaction: repository.add done, key=${t.key}');
+    if (!t.isTransfer) await _updateBal(t.baseAmount, t.isIncome);
+    _load();
+    debugPrint('[TXN-VM] addTransaction: _load done, _txs.length=${_txs.length}, key=${t.key}');
+    return t.key as int;
+  }
+
+  /// Bulk [addTransaction]: one balance update and one reload for the batch.
+  Future<void> addTransactions(List<Transaction> ts) async {
+    if (ts.isEmpty) return;
+    await _repository.addTransactions(ts);
+    final delta = ts.fold(0.0, (sum, t) => sum + t.baseEffect);
+    if (delta != 0) await updateBalance(_bal + delta);
     _load();
   }
 
   Future<void> deleteTransaction(Transaction t) async {
-    await _updateBal(-t.amount, t.isIncome);
+    debugPrint('[TXN-VM] deleteTransaction: key=${t.key} amount=${t.amount}');
+    if (!t.isTransfer) await _updateBal(-t.baseAmount, t.isIncome);
     await _repository.deleteTransaction(t.key);
     _load();
+    debugPrint('[TXN-VM] deleteTransaction: done, _txs.length=${_txs.length}');
   }
 
   Future<void> deleteMultipleTransactions(List<Transaction> ts) async {
     if (ts.isEmpty) return;
     double delta = 0;
     for (var t in ts) {
-      delta += t.isIncome ? -t.amount : t.amount;
+      delta -= t.baseEffect;
       await _repository.deleteTransaction(t.key);
     }
-    await updateBalance(_bal + delta);
+    if (delta != 0) await updateBalance(_bal + delta);
     _load();
   }
 
   Future<void> updateTransaction(Transaction old, Transaction next) async {
-    final d = (next.isIncome ? next.amount : -next.amount) -
-        (old.isIncome ? old.amount : -old.amount);
-    await updateBalance(_bal + d);
-    await _repository.updateTransaction(old.key, next);
+    debugPrint('[TXN-VM] updateTransaction: key=${old.key} '
+        'old.amount=${old.amount} next.amount=${next.amount} '
+        'old.category=${old.category} next.category=${next.category} '
+        'old.account=${old.account} next.account=${next.account}');
+    final d = next.baseEffect - old.baseEffect;
+    if (d != 0) await updateBalance(_bal + d);
+    // Capture the key before the repository write — Hive detaches `old`
+    // (nulls its .key) once `next` is put in its place, so reading old.key
+    // after the write always returned null and broke this reload check.
+    final oldKey = old.key;
+    await _repository.updateTransaction(oldKey, next);
     _load();
+    final reloaded = findByKey(oldKey);
+    debugPrint('[TXN-VM] updateTransaction: done. reloaded.category='
+        '${reloaded?.category} reloaded.account=${reloaded?.account} '
+        'reloaded.amount=${reloaded?.amount}');
+  }
+
+  /// Re-creates a transaction that was just deleted — the Undo action on the
+  /// delete snackbar. Deleted HiveObjects can't be re-inserted under their
+  /// old key, so this makes a fresh entry with the same fields (including
+  /// the original date) rather than reusing [t] itself.
+  Future<void> restoreTransaction(Transaction t) async {
+    // The person-ledger link is dropped: its partner was removed (or
+    // unlinked) by the delete being undone, so the old key is stale.
+    await addTransaction(t.copy()..linkedPersonKey = null);
+  }
+
+  /// Same as [restoreTransaction] but for a bulk-delete Undo.
+  Future<void> restoreTransactions(List<Transaction> ts) async {
+    for (final t in ts) {
+      await restoreTransaction(t);
+    }
   }
 
   Future<void> updateBalance(double nb) async {
@@ -188,9 +333,12 @@ class TransactionViewModel with ChangeNotifier {
     _updateHW();
   }
 
-  List<Transaction> get filteredTransactions {
-    if (_cachedFilteredTransactions != null) {
-      return _cachedFilteredTransactions!;
+  // Range-only filter (no search query applied) — this is what the balance
+  // card's income/expense stats are built from, so typing in search doesn't
+  // change the numbers on a card that isn't showing search results.
+  List<Transaction> get _rangeFilteredTransactions {
+    if (_cachedRangeFilteredTransactions != null) {
+      return _cachedRangeFilteredTransactions!;
     }
 
     final allSorted = sortedTransactions;
@@ -211,21 +359,83 @@ class TransactionViewModel with ChangeNotifier {
       case 'Year':
         startDate = DateTime(now.year, 1, 1);
         break;
+      case 'Custom':
+        if (_customRangeStart == null || _customRangeEnd == null) {
+          startDate = null;
+        } else {
+          final start = _customRangeStart!;
+          final endExclusive =
+              DateTime(_customRangeEnd!.year, _customRangeEnd!.month,
+                      _customRangeEnd!.day)
+                  .add(const Duration(days: 1));
+          _cachedRangeFilteredTransactions = allSorted
+              .where((t) =>
+                  t.date.isAfter(start.subtract(const Duration(seconds: 1))) &&
+                  t.date.isBefore(endExclusive))
+              .toList();
+          return _cachedRangeFilteredTransactions!;
+        }
+        break;
       case 'All':
       default:
         startDate = null;
     }
 
-    _cachedFilteredTransactions = allSorted.where((t) {
-      final matchesRange = startDate == null ||
-          t.date.isAfter(startDate.subtract(const Duration(seconds: 1)));
-      final matchesSearch = _searchQuery == null ||
-          t.note.toLowerCase().contains(_searchQuery!) ||
-          t.category.toLowerCase().contains(_searchQuery!);
-      return matchesRange && matchesSearch;
+    _cachedRangeFilteredTransactions = allSorted
+        .where((t) =>
+            startDate == null ||
+            t.date.isAfter(startDate.subtract(const Duration(seconds: 1))))
+        .toList();
+
+    return _cachedRangeFilteredTransactions!;
+  }
+
+  /// Matches [t] against the current search text: note, category, account,
+  /// or the amount itself (as a whole number or with two decimal places) —
+  /// not just note/category, so searching "500" or "cash" actually finds
+  /// something.
+  bool _matchesSearch(Transaction t) {
+    if (_searchQuery == null) return true;
+    final q = _searchQuery!;
+    return t.note.toLowerCase().contains(q) ||
+        t.category.toLowerCase().contains(q) ||
+        t.account.toLowerCase().contains(q) ||
+        t.amount.toStringAsFixed(0).contains(q) ||
+        t.amount.toStringAsFixed(2).contains(q);
+  }
+
+  List<Transaction> get filteredTransactions {
+    if (_cachedFilteredTransactions != null) {
+      return _cachedFilteredTransactions!;
+    }
+
+    _cachedFilteredTransactions = _rangeFilteredTransactions.where((t) {
+      // Filtering by a parent category includes its sub-categories.
+      final matchesCategory = _filterCategory == null ||
+          t.category == _filterCategory ||
+          _expenseTree.covers(_filterCategory!, t.category) ||
+          _incomeTree.covers(_filterCategory!, t.category);
+      // A transfer moves money between two accounts — it belongs in both
+      // account filters, not just the "from" side (t.account). Only
+      // checking t.account was why a Cash→Savings transfer never showed
+      // up when Savings was selected.
+      final matchesAccount = _filterAccount == null ||
+          t.account == _filterAccount ||
+          (t.isTransfer && t.toAccount == _filterAccount);
+      return _matchesSearch(t) && matchesCategory && matchesAccount;
     }).toList();
 
     return _cachedFilteredTransactions!;
+  }
+
+  /// True when the active search text has no hits in the selected date
+  /// range but does match something outside it — lets the UI say "no
+  /// results in <range>, try All time" instead of leaving a search that
+  /// looks like it found nothing at all.
+  bool get searchHasMatchesOutsideRange {
+    if (_searchQuery == null || _selectedRange == 'All') return false;
+    if (filteredTransactions.isNotEmpty) return false;
+    return sortedTransactions.any(_matchesSearch);
   }
 
   Map<DateTime, List<Transaction>> get groupedFilteredTransactions {
@@ -295,12 +505,33 @@ class TransactionViewModel with ChangeNotifier {
               t.date.isBefore(end.add(const Duration(days: 1))))
           .toList();
 
-  double get totalSpend => filteredTransactions
-      .where((t) => !t.isIncome)
-      .fold(0.0, (s, t) => s + t.amount);
-  double get totalIncome => filteredTransactions
-      .where((t) => t.isIncome)
-      .fold(0.0, (s, t) => s + t.amount);
+  // Not `filteredTransactions`: these feed the balance card's income/expense
+  // stats, which should reflect the selected range, not the search box.
+  double get totalSpend => _rangeFilteredTransactions
+      .where((t) => !t.isIncome && !t.isTransfer)
+      .fold(0.0, (s, t) => s + t.baseAmount);
+  double get totalIncome => _rangeFilteredTransactions
+      .where((t) => t.isIncome && !t.isTransfer)
+      .fold(0.0, (s, t) => s + t.baseAmount);
+
+  /// Call right after a wallet's currency or rate changes, passing the
+  /// converter that was in force before. The stored total balance was built
+  /// up from amounts converted at the old rates; this moves it by exactly
+  /// the difference so it matches the ledger under the new ones.
+  Future<void> rebaseBalance(CurrencyConverter previous) async {
+    final now = CurrencyConverter.current;
+    var delta = 0.0;
+    for (final t in _txs) {
+      if (t.isTransfer) continue;
+      final sign = t.isIncome ? 1.0 : -1.0;
+      delta += sign *
+          (now.toBase(t.amount, t.account) -
+              previous.toBase(t.amount, t.account));
+    }
+    if (delta != 0) await updateBalance(_bal + delta);
+    _markDirty();
+    notifyListeners();
+  }
 
   void _showToast(Transaction t) => Fluttertoast.showToast(
         msg:
@@ -314,8 +545,13 @@ class TransactionViewModel with ChangeNotifier {
     final startOfMonth = DateTime(now.year, now.month, 1);
     
     final monthTxs = _txs.where((t) => t.date.isAfter(startOfMonth.subtract(const Duration(seconds: 1))));
-    final monthIncome = monthTxs.where((t) => t.isIncome).fold(0.0, (s, t) => s + t.amount);
-    final monthExpense = monthTxs.where((t) => !t.isIncome).fold(0.0, (s, t) => s + t.amount);
+    // Transfers between the user's own accounts are neither.
+    final monthIncome = monthTxs
+        .where((t) => t.isIncome && !t.isTransfer)
+        .fold(0.0, (s, t) => s + t.baseAmount);
+    final monthExpense = monthTxs
+        .where((t) => !t.isIncome && !t.isTransfer)
+        .fold(0.0, (s, t) => s + t.baseAmount);
     
     String lastTxText = '';
     if (_txs.isNotEmpty) {
@@ -329,6 +565,7 @@ class TransactionViewModel with ChangeNotifier {
     await HomeWidget.saveWidgetData('total_income', monthIncome.toString());
     await HomeWidget.saveWidgetData('total_expenses', monthExpense.toString());
     await HomeWidget.saveWidgetData('last_transaction', lastTxText);
+    await HomeWidget.saveWidgetData('currency_symbol', currencySymbol);
     
     await HomeWidget.updateWidget(
         androidName: 'HomeWidgetProvider',
@@ -337,6 +574,7 @@ class TransactionViewModel with ChangeNotifier {
 
   void _markDirty() {
     _cachedSortedTransactions = null;
+    _cachedRangeFilteredTransactions = null;
     _cachedFilteredTransactions = null;
     _cachedGroupedTransactions = null;
     _cachedHomeItems = null;

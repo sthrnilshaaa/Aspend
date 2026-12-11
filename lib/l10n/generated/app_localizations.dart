@@ -9,6 +9,7 @@ import 'app_localizations_ar.dart';
 import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
+import 'app_localizations_fa.dart';
 import 'app_localizations_fr.dart';
 import 'app_localizations_hi.dart';
 import 'app_localizations_ja.dart';
@@ -106,6 +107,7 @@ abstract class AppLocalizations {
     Locale('de'),
     Locale('en'),
     Locale('es'),
+    Locale('fa'),
     Locale('fr'),
     Locale('hi'),
     Locale('ja'),
@@ -456,6 +458,12 @@ abstract class AppLocalizations {
   /// **'Optional: Name shown in UPI request'**
   String get upiNameDesc;
 
+  /// No description provided for @personUpiIdHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'UPI is India\'s instant payment network (format: name@bank). This field only appears while your app currency is set to Indian Rupee (₹).'**
+  String get personUpiIdHelp;
+
   /// No description provided for @analytics.
   ///
   /// In en, this message translates to:
@@ -465,7 +473,7 @@ abstract class AppLocalizations {
   /// No description provided for @people.
   ///
   /// In en, this message translates to:
-  /// **'People'**
+  /// **'Peoples'**
   String get people;
 
   /// No description provided for @charts.
@@ -509,6 +517,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Permanently ignored {count} patterns'**
   String patternsIgnored(int count);
+
+  /// No description provided for @transactionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transactions'**
+  String transactionsCount(int count);
 
   /// No description provided for @recheckComplete.
   ///
@@ -687,13 +701,13 @@ abstract class AppLocalizations {
   /// No description provided for @autoDetectionSetupDesc.
   ///
   /// In en, this message translates to:
-  /// **'To automatically detect transactions, Aspends requires Notification Listener and SMS permissions. This allows the app to extract transaction details completely offline. Your financial messages are processed strictly on your device and are never uploaded or shared.'**
+  /// **'To detect transactions automatically, Aspends needs SMS permission. Notification access is optional and also picks up alerts from payment apps. Everything is read on your device, fully offline — your messages are never uploaded or shared.'**
   String get autoDetectionSetupDesc;
 
   /// No description provided for @notificationAccess.
   ///
   /// In en, this message translates to:
-  /// **'1. Notification Access'**
+  /// **'2. Notification Access (Optional)'**
   String get notificationAccess;
 
   /// No description provided for @notificationAccessDesc.
@@ -705,7 +719,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsPermission.
   ///
   /// In en, this message translates to:
-  /// **'2. SMS Permission'**
+  /// **'1. SMS Permission'**
   String get smsPermission;
 
   /// No description provided for @smsPermissionDesc.
@@ -1055,6 +1069,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re all set! Start tracking your finances and take control of your money today.'**
   String get readyDesc;
+
+  /// No description provided for @introFeaturesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What you can do'**
+  String get introFeaturesLabel;
+
+  /// No description provided for @introCurrencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Your Currency'**
+  String get introCurrencyTitle;
+
+  /// No description provided for @introCurrencySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every amount, in your currency'**
+  String get introCurrencySubtitle;
+
+  /// No description provided for @introCurrencyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the currency you spend in day to day. We\'ll format every amount to match — you can change this anytime in Settings.'**
+  String get introCurrencyDesc;
+
+  /// No description provided for @introCurrencyDetectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected from your device'**
+  String get introCurrencyDetectedLabel;
+
+  /// No description provided for @introTrustOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'100% On-Device'**
+  String get introTrustOffline;
+
+  /// No description provided for @introTrustPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing Ever Uploaded'**
+  String get introTrustPrivate;
+
+  /// No description provided for @introTrustControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn Off Anytime'**
+  String get introTrustControl;
+
+  /// No description provided for @introAutoDetectOffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Detection Off'**
+  String get introAutoDetectOffLabel;
 
   /// No description provided for @settingUpApp.
   ///
@@ -1419,25 +1487,25 @@ abstract class AppLocalizations {
   /// No description provided for @fullBackupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Full Backup (JSON)'**
+  /// **'Full Backup'**
   String get fullBackupTitle;
 
   /// No description provided for @fullBackupDesc.
   ///
   /// In en, this message translates to:
-  /// **'Backup all data to JSON'**
+  /// **'Save all data and receipt photos to one file'**
   String get fullBackupDesc;
 
   /// No description provided for @restoreBackupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Restore Backup (JSON)'**
+  /// **'Restore Backup'**
   String get restoreBackupTitle;
 
   /// No description provided for @restoreBackupDesc.
   ///
   /// In en, this message translates to:
-  /// **'Restore all data from JSON backup'**
+  /// **'Restore your data from a backup file'**
   String get restoreBackupDesc;
 
   /// No description provided for @backupCompleted.
@@ -1788,6 +1856,72 @@ abstract class AppLocalizations {
   /// **'Delete undetected items after 12 hours'**
   String get autoDeleteUndetectedSubtitle;
 
+  /// No description provided for @detectionKeywordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Detection Keywords'**
+  String get detectionKeywordsTitle;
+
+  /// No description provided for @detectionKeywordsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Words that trigger auto-detection'**
+  String get detectionKeywordsSubtitle;
+
+  /// No description provided for @detectionKeywordsSheetDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'These words or short phrases are matched against incoming bank messages to detect income (green) and expense (red) transactions automatically. Tap any keyword to edit or remove it.'**
+  String get detectionKeywordsSheetDesc;
+
+  /// No description provided for @keywordsInYourLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'In Your Language'**
+  String get keywordsInYourLanguage;
+
+  /// No description provided for @keywordsEnglishSection.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get keywordsEnglishSection;
+
+  /// No description provided for @keywordsOtherSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get keywordsOtherSection;
+
+  /// No description provided for @noKeywordsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No keywords yet'**
+  String get noKeywordsYet;
+
+  /// No description provided for @addKeywordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Keyword'**
+  String get addKeywordTitle;
+
+  /// No description provided for @keywordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. credited, or a short phrase like \'money received\''**
+  String get keywordHint;
+
+  /// No description provided for @editKeywordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Keyword'**
+  String get editKeywordTitle;
+
+  /// No description provided for @removeKeyword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Keyword'**
+  String get removeKeyword;
+
   /// No description provided for @testParserDiagnosticTitle.
   ///
   /// In en, this message translates to:
@@ -2063,6 +2197,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{type} Name'**
   String itemNameLabel(String type);
+
+  /// No description provided for @chooseIconLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Icon'**
+  String get chooseIconLabel;
 
   /// No description provided for @monthlyLimitSubtitle.
   ///
@@ -2691,7 +2831,7 @@ abstract class AppLocalizations {
   /// No description provided for @replayTipsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Replay the pointer-hint tours on Home, People, and Person Details.'**
+  /// **'Replay the pointer-hint tours on every screen.'**
   String get replayTipsSubtitle;
 
   /// No description provided for @replayTipsDone.
@@ -2699,6 +2839,1458 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tips will show again next time you open those screens.'**
   String get replayTipsDone;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @transactionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction deleted'**
+  String get transactionDeleted;
+
+  /// No description provided for @rangeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get rangeCustom;
+
+  /// No description provided for @selectDateRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Date Range'**
+  String get selectDateRangeTitle;
+
+  /// No description provided for @filterSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterSectionTitle;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All Categories'**
+  String get allCategories;
+
+  /// No description provided for @allAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'All Accounts'**
+  String get allAccounts;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Filters'**
+  String get clearFilters;
+
+  /// No description provided for @searchSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get searchSettingsHint;
+
+  /// No description provided for @noSettingsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching settings'**
+  String get noSettingsFound;
+
+  /// No description provided for @micBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone Blocked'**
+  String get micBlockedTitle;
+
+  /// No description provided for @micBlockedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve denied microphone access. Enable it in system settings to use voice input.'**
+  String get micBlockedDesc;
+
+  /// No description provided for @noResultsInRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches in the selected range.'**
+  String get noResultsInRangeHint;
+
+  /// No description provided for @searchAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all time'**
+  String get searchAllTime;
+
+  /// No description provided for @exportRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Range'**
+  String get exportRangeTitle;
+
+  /// No description provided for @exportRangeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All Time'**
+  String get exportRangeAll;
+
+  /// No description provided for @exportRangeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Range'**
+  String get exportRangeCustom;
+
+  /// No description provided for @hapticFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic Feedback'**
+  String get hapticFeedbackTitle;
+
+  /// No description provided for @hapticFeedbackDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrate on taps and actions'**
+  String get hapticFeedbackDesc;
+
+  /// No description provided for @transferLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get transferLabel;
+
+  /// No description provided for @transferBetweenAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a transfer between my own accounts'**
+  String get transferBetweenAccounts;
+
+  /// No description provided for @toAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'To Account'**
+  String get toAccountLabel;
+
+  /// No description provided for @transferDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves money between your own accounts — not counted as income or expense'**
+  String get transferDesc;
+
+  /// No description provided for @accountsMustDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose two different accounts'**
+  String get accountsMustDiffer;
+
+  /// No description provided for @multiplePeopleMentioned.
+  ///
+  /// In en, this message translates to:
+  /// **'Mentioned more than one person, so this wasn\'t auto-linked. Add the split manually.'**
+  String get multiplePeopleMentioned;
+
+  /// No description provided for @syncingTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for new bank messages…'**
+  String get syncingTooltip;
+
+  /// No description provided for @deleteItemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this item?'**
+  String get deleteItemTitle;
+
+  /// No description provided for @deleteItemInUseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s used by existing transactions — they\'ll keep their current label. This only removes it from the picker.'**
+  String get deleteItemInUseDesc;
+
+  /// No description provided for @hideAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get hideAmounts;
+
+  /// No description provided for @showAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get showAmounts;
+
+  /// No description provided for @currencyChangeWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change currency?'**
+  String get currencyChangeWarningTitle;
+
+  /// No description provided for @currencyChangeWarningDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This only changes how amounts are displayed. Existing transaction amounts are not converted.'**
+  String get currencyChangeWarningDesc;
+
+  /// No description provided for @transactionTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get transactionTypeLabel;
+
+  /// No description provided for @reviewBeforeSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Review before saving'**
+  String get reviewBeforeSaving;
+
+  /// No description provided for @invalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount greater than zero'**
+  String get invalidAmount;
+
+  /// No description provided for @staleTransactionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save that change — please reopen this transaction and try again.'**
+  String get staleTransactionError;
+
+  /// No description provided for @alsoAddToMainTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Also add to main transactions'**
+  String get alsoAddToMainTransactions;
+
+  /// No description provided for @forPersonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String forPersonLabel(String name);
+
+  /// No description provided for @emptyNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a name'**
+  String get emptyNameError;
+
+  /// No description provided for @personNameExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A person with this name already exists'**
+  String get personNameExists;
+
+  /// No description provided for @todayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get todayLabel;
+
+  /// No description provided for @yesterdayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterdayLabel;
+
+  /// No description provided for @importSmsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from SMS'**
+  String get importSmsTitle;
+
+  /// No description provided for @importSmsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find past transactions in your SMS inbox'**
+  String get importSmsSubtitle;
+
+  /// No description provided for @importRangeAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All messages'**
+  String get importRangeAllTitle;
+
+  /// No description provided for @importRangeAllDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your entire SMS inbox'**
+  String get importRangeAllDesc;
+
+  /// No description provided for @importRangeDateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From a date'**
+  String get importRangeDateTitle;
+
+  /// No description provided for @importRangeDateDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan from a date up to today'**
+  String get importRangeDateDesc;
+
+  /// No description provided for @importPickDateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Import messages from'**
+  String get importPickDateHelp;
+
+  /// No description provided for @importScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning your messages…'**
+  String get importScanning;
+
+  /// No description provided for @importNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No new transactions found'**
+  String get importNothingFound;
+
+  /// No description provided for @importNothingFoundDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'No message in this range matched auto-detection, or it\'s already in your history.'**
+  String get importNothingFoundDesc;
+
+  /// No description provided for @importPermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SMS access needed'**
+  String get importPermissionTitle;
+
+  /// No description provided for @importPermissionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow SMS access so Aspends can find your bank and payment messages.'**
+  String get importPermissionDesc;
+
+  /// No description provided for @importFoundCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} found'**
+  String importFoundCount(int count);
+
+  /// No description provided for @importSelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get importSelectAll;
+
+  /// No description provided for @importDeselectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Deselect all'**
+  String get importDeselectAll;
+
+  /// No description provided for @importConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Import {count} selected'**
+  String importConfirmButton(int count);
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Import complete: {count} added'**
+  String importDone(int count);
+
+  /// No description provided for @tourWalletsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Accounts'**
+  String get tourWalletsTitle;
+
+  /// No description provided for @tourWalletsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to see each account\'s balance; the list below filters to it. Long-press a card to rename or delete. The last card adds an account.'**
+  String get tourWalletsDesc;
+
+  /// No description provided for @tourDetectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Detection'**
+  String get tourDetectionTitle;
+
+  /// No description provided for @tourDetectionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank SMS and payment notifications are logged automatically. Tap to review what was found.'**
+  String get tourDetectionDesc;
+
+  /// No description provided for @tourSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search & Filter'**
+  String get tourSearchTitle;
+
+  /// No description provided for @tourSearchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your transactions, or tap the filter button to sort and filter by category or account.'**
+  String get tourSearchDesc;
+
+  /// No description provided for @tourHomeTxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Details'**
+  String get tourHomeTxTitle;
+
+  /// No description provided for @tourHomeTxDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a transaction to see its details, then edit or delete it.'**
+  String get tourHomeTxDesc;
+
+  /// No description provided for @tourPeopleSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search & Sort'**
+  String get tourPeopleSearchTitle;
+
+  /// No description provided for @tourPeopleSearchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Find someone by name, or tap the filter button to sort by name or by balance.'**
+  String get tourPeopleSearchDesc;
+
+  /// No description provided for @tourPersonSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who Owes Whom'**
+  String get tourPersonSummaryTitle;
+
+  /// No description provided for @tourPersonSummaryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows whether they owe you or you owe them, and the running total.'**
+  String get tourPersonSummaryDesc;
+
+  /// No description provided for @tourRequestMoneyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Money'**
+  String get tourRequestMoneyTitle;
+
+  /// No description provided for @tourRequestMoneyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a UPI QR code so they can pay you right away.'**
+  String get tourRequestMoneyDesc;
+
+  /// No description provided for @tourPersonSortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort the History'**
+  String get tourPersonSortTitle;
+
+  /// No description provided for @tourPersonSortDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Order transactions by most recent, oldest, highest or lowest amount.'**
+  String get tourPersonSortDesc;
+
+  /// No description provided for @tourPersonActionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add & Settle'**
+  String get tourPersonActionsTitle;
+
+  /// No description provided for @tourPersonActionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + when they owe you more, or − when you owe them more. Settle Balance squares up the total.'**
+  String get tourPersonActionsDesc;
+
+  /// No description provided for @tourChartsRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a Period'**
+  String get tourChartsRangeTitle;
+
+  /// No description provided for @tourChartsRangeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between All, Day, Week, Month and Year — everything below follows.'**
+  String get tourChartsRangeDesc;
+
+  /// No description provided for @tourChartsStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Income & Expenses'**
+  String get tourChartsStatsTitle;
+
+  /// No description provided for @tourChartsStatsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap either card to see the transactions behind the total.'**
+  String get tourChartsStatsDesc;
+
+  /// No description provided for @tourChartsTabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore the Charts'**
+  String get tourChartsTabsTitle;
+
+  /// No description provided for @tourChartsTabsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch a bar to see its figures, and tap a category further down to filter the history.'**
+  String get tourChartsTabsDesc;
+
+  /// No description provided for @tourSettingsSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Settings'**
+  String get tourSettingsSearchTitle;
+
+  /// No description provided for @tourSettingsSearchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Type to jump straight to any setting.'**
+  String get tourSettingsSearchDesc;
+
+  /// No description provided for @tourSettingsDetectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Detection'**
+  String get tourSettingsDetectionTitle;
+
+  /// No description provided for @tourSettingsDetectionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on automatic detection from bank SMS and notifications. Everything stays on your phone.'**
+  String get tourSettingsDetectionDesc;
+
+  /// No description provided for @tourSettingsBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back Up Your Data'**
+  String get tourSettingsBackupTitle;
+
+  /// No description provided for @tourSettingsBackupDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no account or server, so make a full backup here to keep your data safe.'**
+  String get tourSettingsBackupDesc;
+
+  /// No description provided for @tourSettingsReplayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay These Tips'**
+  String get tourSettingsReplayTitle;
+
+  /// No description provided for @tourSettingsReplayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here any time to see every tour again.'**
+  String get tourSettingsReplayDesc;
+
+  /// No description provided for @budgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get budgets;
+
+  /// No description provided for @categoryBudgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Category Budgets'**
+  String get categoryBudgets;
+
+  /// No description provided for @categoryBudgetsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a spending limit for each category'**
+  String get categoryBudgetsDesc;
+
+  /// No description provided for @categoryBudgetsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Active budgets: {count}'**
+  String categoryBudgetsCount(int count);
+
+  /// No description provided for @addBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Budget'**
+  String get addBudget;
+
+  /// No description provided for @editBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Budget'**
+  String get editBudget;
+
+  /// No description provided for @periodWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get periodWeekly;
+
+  /// No description provided for @periodMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get periodMonthly;
+
+  /// No description provided for @periodYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get periodYearly;
+
+  /// No description provided for @budgetSpentOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of {limit}'**
+  String budgetSpentOf(String spent, String limit);
+
+  /// No description provided for @budgetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String budgetLeft(String amount);
+
+  /// No description provided for @budgetDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Days left in this period: {count}'**
+  String budgetDaysLeft(int count);
+
+  /// No description provided for @budgetDailyAllowance.
+  ///
+  /// In en, this message translates to:
+  /// **'You can spend {amount} per day'**
+  String budgetDailyAllowance(String amount);
+
+  /// No description provided for @budgetNoBudgetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No category budgets yet'**
+  String get budgetNoBudgetsTitle;
+
+  /// No description provided for @budgetNoBudgetsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a limit for a category and see what is left as you spend.'**
+  String get budgetNoBudgetsDesc;
+
+  /// No description provided for @budgetDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This category already has a budget for that period'**
+  String get budgetDuplicate;
+
+  /// No description provided for @budgetSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget saved'**
+  String get budgetSaved;
+
+  /// No description provided for @deleteBudgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this budget?'**
+  String get deleteBudgetTitle;
+
+  /// No description provided for @deleteBudgetDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transactions are not affected.'**
+  String get deleteBudgetDesc;
+
+  /// No description provided for @selectCategoryPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a category'**
+  String get selectCategoryPrompt;
+
+  /// No description provided for @budgetBiggestExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Biggest expenses'**
+  String get budgetBiggestExpenses;
+
+  /// No description provided for @budgetNoSpendingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing spent in this period yet'**
+  String get budgetNoSpendingYet;
+
+  /// No description provided for @backupProtectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect this backup?'**
+  String get backupProtectTitle;
+
+  /// No description provided for @backupProtectDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a password to encrypt the backup file, or leave it empty to save without one. A forgotten password cannot be recovered.'**
+  String get backupProtectDesc;
+
+  /// No description provided for @backupPasswordOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (optional)'**
+  String get backupPasswordOptionalLabel;
+
+  /// No description provided for @backupPasswordRepeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get backupPasswordRepeatLabel;
+
+  /// No description provided for @backupPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get backupPasswordMismatch;
+
+  /// No description provided for @backupPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters'**
+  String get backupPasswordTooShort;
+
+  /// No description provided for @backupCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create backup'**
+  String get backupCreateAction;
+
+  /// No description provided for @backupPasswordNeededTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get backupPasswordNeededTitle;
+
+  /// No description provided for @backupPasswordNeededDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is password protected.'**
+  String get backupPasswordNeededDesc;
+
+  /// No description provided for @backupPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That password did not open the backup'**
+  String get backupPasswordWrong;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @restoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreAction;
+
+  /// No description provided for @goals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goals;
+
+  /// No description provided for @goalsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Save for something and tick off what you buy'**
+  String get goalsDesc;
+
+  /// No description provided for @goalsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals: {count}'**
+  String goalsCount(int count);
+
+  /// No description provided for @addGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Goal'**
+  String get addGoal;
+
+  /// No description provided for @editGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Goal'**
+  String get editGoal;
+
+  /// No description provided for @goalTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it for?'**
+  String get goalTitleLabel;
+
+  /// No description provided for @goalTargetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount (optional)'**
+  String get goalTargetLabel;
+
+  /// No description provided for @goalTargetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the checklist total'**
+  String get goalTargetHelp;
+
+  /// No description provided for @goalDeadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date'**
+  String get goalDeadlineLabel;
+
+  /// No description provided for @goalNoDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'No target date'**
+  String get goalNoDeadline;
+
+  /// No description provided for @goalNoGoalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No goals yet'**
+  String get goalNoGoalsTitle;
+
+  /// No description provided for @goalNoGoalsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a goal for a trip, a gadget or a wedding, list what you need and watch it fill up.'**
+  String get goalNoGoalsDesc;
+
+  /// No description provided for @goalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal saved'**
+  String get goalSaved;
+
+  /// No description provided for @deleteGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this goal?'**
+  String get deleteGoalTitle;
+
+  /// No description provided for @deleteGoalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Its checklist will be deleted too.'**
+  String get deleteGoalDesc;
+
+  /// No description provided for @goalFundedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{funded} of {target}'**
+  String goalFundedOf(String funded, String target);
+
+  /// No description provided for @goalSavedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get goalSavedLabel;
+
+  /// No description provided for @goalBoughtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get goalBoughtLabel;
+
+  /// No description provided for @goalRemainingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needed'**
+  String get goalRemainingLabel;
+
+  /// No description provided for @goalPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside {amount} a month to get there in time'**
+  String goalPerMonth(String amount);
+
+  /// No description provided for @goalDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Days left: {count}'**
+  String goalDaysLeft(int count);
+
+  /// No description provided for @goalOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Past its target date'**
+  String get goalOverdue;
+
+  /// No description provided for @goalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get goalReached;
+
+  /// No description provided for @goalUpdateSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Update savings'**
+  String get goalUpdateSavings;
+
+  /// No description provided for @goalSavingsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount set aside'**
+  String get goalSavingsLabel;
+
+  /// No description provided for @goalChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get goalChecklist;
+
+  /// No description provided for @goalChecklistProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String goalChecklistProgress(int done, int total);
+
+  /// No description provided for @addItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addItem;
+
+  /// No description provided for @editItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit item'**
+  String get editItem;
+
+  /// No description provided for @goalItemTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get goalItemTitleLabel;
+
+  /// No description provided for @goalItemPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (optional)'**
+  String get goalItemPriceLabel;
+
+  /// No description provided for @goalItemLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop or link (optional)'**
+  String get goalItemLinkLabel;
+
+  /// No description provided for @goalNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on the checklist yet'**
+  String get goalNoItems;
+
+  /// No description provided for @goalItemRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get goalItemRequired;
+
+  /// No description provided for @sortAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Order added'**
+  String get sortAdded;
+
+  /// No description provided for @sortPendingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Not bought first'**
+  String get sortPendingFirst;
+
+  /// No description provided for @sortCheapest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheapest'**
+  String get sortCheapest;
+
+  /// No description provided for @sortMostExpensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Most expensive'**
+  String get sortMostExpensive;
+
+  /// No description provided for @goalLogExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as expense'**
+  String get goalLogExpense;
+
+  /// No description provided for @goalItemBought.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked “{title}” as bought'**
+  String goalItemBought(String title);
+
+  /// No description provided for @pinGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to home'**
+  String get pinGoal;
+
+  /// No description provided for @unpinGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin from home'**
+  String get unpinGoal;
+
+  /// No description provided for @openLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open link'**
+  String get openLink;
+
+  /// No description provided for @paste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get paste;
+
+  /// No description provided for @netFlowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Net flow'**
+  String get netFlowTitle;
+
+  /// No description provided for @netFlowDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Running total of income minus spending'**
+  String get netFlowDesc;
+
+  /// No description provided for @netFlowNeedsMoreDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Add transactions on more than one day to see the trend'**
+  String get netFlowNeedsMoreDays;
+
+  /// No description provided for @savingsRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings rate'**
+  String get savingsRate;
+
+  /// No description provided for @spendingVsPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending vs previous period'**
+  String get spendingVsPrevious;
+
+  /// No description provided for @recurringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring transactions'**
+  String get recurringTitle;
+
+  /// No description provided for @recurringDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent, salary, subscriptions — recorded for you on schedule'**
+  String get recurringDesc;
+
+  /// No description provided for @recurringCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Active: {count}'**
+  String recurringCount(int count);
+
+  /// No description provided for @addRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Add recurring'**
+  String get addRecurring;
+
+  /// No description provided for @editRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit recurring'**
+  String get editRecurring;
+
+  /// No description provided for @recurringNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (e.g. Rent)'**
+  String get recurringNameLabel;
+
+  /// No description provided for @recurringNextDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next date'**
+  String get recurringNextDateLabel;
+
+  /// No description provided for @recurringEndDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get recurringEndDateLabel;
+
+  /// No description provided for @recurringNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get recurringNoEnd;
+
+  /// No description provided for @recurringAutoPostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add automatically'**
+  String get recurringAutoPostTitle;
+
+  /// No description provided for @recurringAutoPostOnDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded in your transactions when the date arrives'**
+  String get recurringAutoPostOnDesc;
+
+  /// No description provided for @recurringAutoPostOffDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be reminded and can record or skip it'**
+  String get recurringAutoPostOffDesc;
+
+  /// No description provided for @recurringSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring transaction saved'**
+  String get recurringSaved;
+
+  /// No description provided for @deleteRecurringTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this recurring transaction?'**
+  String get deleteRecurringTitle;
+
+  /// No description provided for @deleteRecurringDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions it already added are kept.'**
+  String get deleteRecurringDesc;
+
+  /// No description provided for @recurringEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recurring yet'**
+  String get recurringEmptyTitle;
+
+  /// No description provided for @recurringEmptyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rent, salary or a subscription once and it keeps being recorded on schedule.'**
+  String get recurringEmptyDesc;
+
+  /// No description provided for @recurringDueNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Due now'**
+  String get recurringDueNow;
+
+  /// No description provided for @recurringAllRules.
+  ///
+  /// In en, this message translates to:
+  /// **'All recurring'**
+  String get recurringAllRules;
+
+  /// No description provided for @recurringWaitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Occurrences waiting: {count}'**
+  String recurringWaitingCount(int count);
+
+  /// No description provided for @recurringRecordNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get recurringRecordNow;
+
+  /// No description provided for @recurringRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction recorded'**
+  String get recurringRecorded;
+
+  /// No description provided for @recurringNextOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {date}'**
+  String recurringNextOn(String date);
+
+  /// No description provided for @recurringPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get recurringPaused;
+
+  /// No description provided for @recurringDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today: {name}'**
+  String recurringDueTitle(String name);
+
+  /// No description provided for @recurringPostedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring transactions recorded: {count}'**
+  String recurringPostedCount(int count);
+
+  /// No description provided for @periodDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get periodDaily;
+
+  /// No description provided for @selectAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an account'**
+  String get selectAccountPrompt;
+
+  /// No description provided for @remindersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders & Recurring'**
+  String get remindersSection;
+
+  /// No description provided for @dailyReminderSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily reminder'**
+  String get dailyReminderSettingTitle;
+
+  /// No description provided for @dailyReminderSettingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at {time}'**
+  String dailyReminderSettingDesc(String time);
+
+  /// No description provided for @dailyReminderOffDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a nudge to log your spending'**
+  String get dailyReminderOffDesc;
+
+  /// No description provided for @dailyReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log today\'s spending'**
+  String get dailyReminderTitle;
+
+  /// No description provided for @dailyReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment to add today\'s transactions.'**
+  String get dailyReminderBody;
+
+  /// No description provided for @remindersChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersChannelName;
+
+  /// No description provided for @notificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off for Aspends. Allow them in system settings to get reminders.'**
+  String get notificationsDenied;
+
+  /// No description provided for @subcategoryOfLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-category of'**
+  String get subcategoryOfLabel;
+
+  /// No description provided for @subcategoryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None (top level)'**
+  String get subcategoryNone;
+
+  /// No description provided for @budgetIncludes.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes: {names}'**
+  String budgetIncludes(String names);
+
+  /// No description provided for @walletCurrencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency for {wallet}'**
+  String walletCurrencyTitle(String wallet);
+
+  /// No description provided for @walletCurrencyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts in this wallet are entered and shown in this currency.'**
+  String get walletCurrencyDesc;
+
+  /// No description provided for @exchangeRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'1 {code} in {base}'**
+  String exchangeRateLabel(String code, String base);
+
+  /// No description provided for @exchangeRateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Used to include this wallet in totals, budgets and charts. Nothing is fetched online — update it whenever you like.'**
+  String get exchangeRateHelp;
+
+  /// No description provided for @exchangeRateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a rate greater than zero'**
+  String get exchangeRateInvalid;
+
+  /// No description provided for @walletCurrencySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet currency updated'**
+  String get walletCurrencySaved;
+
+  /// No description provided for @appColorDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get appColorDefault;
+
+  /// No description provided for @adaptiveColorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your system colours. On Android 12 and later they follow your wallpaper.'**
+  String get adaptiveColorDesc;
+
+  /// No description provided for @netLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Net'**
+  String get netLabel;
+
+  /// No description provided for @incomeVsSpendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Income vs spending'**
+  String get incomeVsSpendingTitle;
+
+  /// No description provided for @spendingByCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category'**
+  String get spendingByCategoryTitle;
+
+  /// No description provided for @spendingByCategoryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a category to filter the history below'**
+  String get spendingByCategoryDesc;
+
+  /// No description provided for @weekdayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When you spend'**
+  String get weekdayTitle;
+
+  /// No description provided for @weekdayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Total spending by day of the week'**
+  String get weekdayDesc;
+
+  /// No description provided for @showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String showAll(int count);
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// No description provided for @vsPreviousPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'vs previous'**
+  String get vsPreviousPeriod;
+
+  /// No description provided for @previousPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous period'**
+  String get previousPeriod;
+
+  /// No description provided for @nextPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Next period'**
+  String get nextPeriod;
+
+  /// No description provided for @jumpToCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to current period'**
+  String get jumpToCurrent;
+
+  /// No description provided for @aboutRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate'**
+  String get aboutRate;
+
+  /// No description provided for @aboutShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get aboutShare;
+
+  /// No description provided for @aboutSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get aboutSource;
+
+  /// No description provided for @aboutSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get aboutSupport;
+
+  /// No description provided for @aboutShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'I track my spending with Aspends — private, offline and free: {url}'**
+  String aboutShareText(String url);
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get aboutVersion;
+
+  /// No description provided for @aboutVersionCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Version copied'**
+  String get aboutVersionCopied;
+
+  /// No description provided for @navTabSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} tab'**
+  String navTabSemantic(String label);
+
+  /// No description provided for @pressBackAgainToExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press back again to exit'**
+  String get pressBackAgainToExit;
 }
 
 class _AppLocalizationsDelegate
@@ -2716,6 +4308,7 @@ class _AppLocalizationsDelegate
         'de',
         'en',
         'es',
+        'fa',
         'fr',
         'hi',
         'ja',
@@ -2739,6 +4332,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsEn();
     case 'es':
       return AppLocalizationsEs();
+    case 'fa':
+      return AppLocalizationsFa();
     case 'fr':
       return AppLocalizationsFr();
     case 'hi':

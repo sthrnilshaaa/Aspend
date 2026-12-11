@@ -140,6 +140,8 @@ class CurrencyService {
     'IS': 'ISK',
     // Bulgaria
     'BG': 'BGN',
+    // Iran
+    'IR': 'IRR',
   };
 
   /// Reads the device's system region (no location permission required) and

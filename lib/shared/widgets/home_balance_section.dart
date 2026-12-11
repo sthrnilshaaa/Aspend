@@ -1,25 +1,31 @@
 import 'package:flutter/material.dart';
-import 'package:showcaseview/showcaseview.dart';
 import '../../core/utils/responsive_utils.dart';
 import '../../core/view_models/transaction_view_model.dart';
 import '../../core/const/app_dimensions.dart';
-import '../../core/const/tour_style.dart';
 import '../../widgets/balance_card.dart';
+import '../../widgets/tour_target.dart';
+import '../../widgets/wallet_carousel.dart';
 import '../../l10n/generated/app_localizations.dart';
 import './home_budget_progress.dart';
+import './home_plan_section.dart';
 
 class HomeBalanceSection extends StatelessWidget {
   final TransactionViewModel viewModel;
 
-  /// When set, wraps the balance card in a pointer-hint [Showcase] for the
-  /// Home tab's first-run tour — covers both the tap-for-details gesture and
-  /// the long-press-to-edit gesture in one stop.
-  final GlobalKey? showcaseKey;
+  /// Owned by the page so the tour can swipe it to demo the account cards.
+  final PageController walletController;
+
+  /// Tour stops: the balance card (tap for details, long-press to edit) and
+  /// the swipeable carousel as a whole (the account cards).
+  final GlobalKey showcaseKey;
+  final GlobalKey walletsKey;
 
   const HomeBalanceSection({
     super.key,
     required this.viewModel,
-    this.showcaseKey,
+    required this.walletController,
+    required this.showcaseKey,
+    required this.walletsKey,
   });
 
   @override
@@ -30,18 +36,22 @@ class HomeBalanceSection extends StatelessWidget {
       onBalanceUpdate: (newBalance) => viewModel.updateBalance(newBalance),
     );
     final l10n = AppLocalizations.of(context)!;
-    final showcasedBalanceCard = showcaseKey == null
-        ? balanceCard
-        : Showcase(
-            key: showcaseKey!,
-            title: l10n.tourBalanceCardTitle,
-            description: l10n.tourBalanceCardDesc,
-            titleTextStyle: TourStyle.title(),
-            descTextStyle: TourStyle.description(),
-            targetBorderRadius:
-                BorderRadius.circular(AppDimensions.borderRadiusLarge),
-            child: balanceCard,
-          );
+    final walletCarousel = TourTarget(
+      stopKey: walletsKey,
+      title: l10n.tourWalletsTitle,
+      description: l10n.tourWalletsDesc,
+      radius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
+      child: WalletCarousel(
+        controller: walletController,
+        totalCard: TourTarget(
+          stopKey: showcaseKey,
+          title: l10n.tourBalanceCardTitle,
+          description: l10n.tourBalanceCardDesc,
+          radius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
+          child: balanceCard,
+        ),
+      ),
+    );
 
     return SliverToBoxAdapter(
       child: Column(
@@ -59,7 +69,7 @@ class HomeBalanceSection extends StatelessWidget {
                     children: [
                       Expanded(
                         flex: 2,
-                        child: showcasedBalanceCard,
+                        child: walletCarousel,
                       ),
                       Expanded(
                         flex: 1,
@@ -72,13 +82,14 @@ class HomeBalanceSection extends StatelessWidget {
                   )
                 : Column(
                     children: [
-                      showcasedBalanceCard,
+                      walletCarousel,
                       HomeBudgetProgress(
                         viewModel: viewModel,
                       ),
                     ],
                   ),
           ),
+          const HomePlanSection(),
         ],
       ),
     );

@@ -81,26 +81,91 @@ class FullScreenImageDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Single-image callers (e.g. the compact 100x100 preview above) still
+    // get the plain single-image viewer; multi-image attachment rows use
+    // [FullScreenImageGallery] below instead so they can swipe between them.
+    return FullScreenImageGallery(imagePaths: [imagePath], initialIndex: 0);
+  }
+}
+
+/// Swipeable full-screen viewer for a transaction's attachment photos.
+/// Opened with the tapped photo's index so it starts on the right one.
+class FullScreenImageGallery extends StatefulWidget {
+  final List<String> imagePaths;
+  final int initialIndex;
+
+  const FullScreenImageGallery({
+    super.key,
+    required this.imagePaths,
+    this.initialIndex = 0,
+  });
+
+  @override
+  State<FullScreenImageGallery> createState() =>
+      _FullScreenImageGalleryState();
+}
+
+class _FullScreenImageGalleryState extends State<FullScreenImageGallery> {
+  late final PageController _controller;
+  late int _index;
+
+  @override
+  void initState() {
+    super.initState();
+    _index = widget.initialIndex.clamp(0, widget.imagePaths.length - 1);
+    _controller = PageController(initialPage: _index);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final multiple = widget.imagePaths.length > 1;
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: EdgeInsets.zero,
       child: Stack(
         alignment: Alignment.center,
         children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: InteractiveViewer(
-              minScale: 0.5,
-              maxScale: 4.0,
-              child: Hero(
-                tag: imagePath,
-                child: Image.file(
-                  File(imagePath),
-                  fit: BoxFit.contain,
+          PageView.builder(
+            controller: _controller,
+            itemCount: widget.imagePaths.length,
+            onPageChanged: (i) => setState(() => _index = i),
+            itemBuilder: (context, i) {
+              final path = widget.imagePaths[i];
+              return GestureDetector(
+                onTap: () => Navigator.pop(context),
+                child: InteractiveViewer(
+                  minScale: 0.5,
+                  maxScale: 4.0,
+                  child: Center(
+                    child: Hero(
+                      tag: path,
+                      child: Image.file(
+                        File(path),
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          if (multiple)
+            Positioned(
+              bottom: 32,
+              child: Text(
+                '${_index + 1} / ${widget.imagePaths.length}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
-          ),
           Positioned(
             top: 40,
             right: 20,

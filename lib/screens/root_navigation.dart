@@ -1,25 +1,41 @@
+import '../core/services/planning_coordinator.dart';
+import '../core/view_models/recurring_view_model.dart';
+
 import 'dart:ui';
+
 import 'package:aspends_tracker/core/utils/blur_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:aspends_tracker/l10n/generated/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
+
 import '../core/view_models/theme_view_model.dart';
 import '../core/services/native_bridge.dart';
+
 import 'dart:async';
+
 import 'home_page.dart';
 import 'people_page.dart';
 import 'chart_page.dart';
 import 'settings_page.dart';
 import '../core/utils/responsive_utils.dart';
-import '../shared/widgets/native_glass_navbar.dart';
+import '../shared/widgets/bottom_inset.dart';
+import '../shared/widgets/glass_bottom_navigation.dart';
+
+import 'package:flutter/services.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+
 import '../core/view_models/liquid_navbar_view_model.dart';
+
 import 'package:hive/hive.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:showcaseview/showcaseview.dart';
+
 import '../core/const/app_constants.dart';
 import '../core/const/app_typography.dart';
+import '../widgets/tour_target.dart';
 
 class RootNavigation extends StatefulWidget {
   const RootNavigation({super.key});
@@ -30,9 +46,12 @@ class RootNavigation extends StatefulWidget {
 
 class _RootNavigationState extends State<RootNavigation>
     with TickerProviderStateMixin, WidgetsBindingObserver {
-  int _selectedIndex = 0;
+  RecurringViewModel? _recurring;
+  // Shared with the tabs (via Provider) so any screen can switch tabs.
+  final _tab = LiquidNavbarViewModel();
+  int get _selectedIndex => _tab.value;
+  DateTime? _lastBackPress;
   StreamSubscription<String>? _uiEventSubscription;
-  late final PageController _pageController;
   late final AnimationController _pulseController;
 
   DateTime? _backgroundTime;
@@ -49,7 +68,7 @@ class _RootNavigationState extends State<RootNavigation>
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: _selectedIndex);
+    _tab.addListener(_onTabChanged);
     // Not started here: this ticks every frame, and RootNavigation lives for
     // the whole app session, so it only runs while the lock overlay is
     // actually shown (see the _isLocked toggles below).
@@ -65,6 +84,12 @@ class _RootNavigationState extends State<RootNavigation>
     });
 
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _recurring = context.read<RecurringViewModel>()
+        ..addListener(_syncReminders);
+      _runPlanning();
+    });
 
     // One registration for the whole app session: RootNavigation is the
     // single long-lived ancestor of every tab (they live in a PageView that
@@ -75,24 +100,69 @@ class _RootNavigationState extends State<RootNavigation>
     // row of a lazily-built list (People's first card, a person's first
     // transaction) — if that row somehow isn't attached yet when its turn
     // comes up, the tour skips it and carries on instead of stopping early.
-    ShowcaseView.register(skipIfTargetNotPresent: true);
+    // The Skip / Next-Done buttons are registered once here for every tour.
+    ShowcaseView.register(
+      skipIfTargetNotPresent: true,
+      globalTooltipActions: const [
+        TooltipActionButton.custom(button: TourSkipButton()),
+        TooltipActionButton.custom(button: TourNextButton()),
+      ],
+      globalTooltipActionConfig: const TooltipActionConfig(
+        alignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+      ),
+    );
   }
 
   @override
   void dispose() {
     _uiEventSubscription?.cancel();
-    _pageController.dispose();
+    _tab.removeListener(_onTabChanged);
+    _tab.dispose();
     _pulseController.dispose();
     WidgetsBinding.instance.removeObserver(this);
+    _recurring?.removeListener(_syncReminders);
     ShowcaseView.get().unregister();
     super.dispose();
   }
 
+  /// Records recurring transactions that have come due, then refreshes
+  /// the scheduled reminders. Runs at start-up and on every return to the
+  /// foreground, since the app may have been asleep across a due date.
+  Future<void> _runPlanning() async {
+    try {
+      final posted = await PlanningCoordinator.postDueRecurring(context);
+      if (!mounted) return;
+      if (posted > 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(
+              AppLocalizations.of(context)!.recurringPostedCount(posted),
+            ),
+          ),
+        );
+      }
+      await PlanningCoordinator.syncReminders(context);
+    } catch (e) {
+      debugPrint('Planning pass failed: $e');
+    }
+  }
+
+  void _syncReminders() {
+    if (!mounted) return;
+    PlanningCoordinator.syncReminders(context);
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _runPlanning();
+
     final settingsBox = Hive.box(AppConstants.settingsBox);
-    final appLockEnabled =
-        settingsBox.get('appLockEnabled', defaultValue: false);
+    final appLockEnabled = settingsBox.get(
+      'appLockEnabled',
+      defaultValue: false,
+    );
 
     if (!appLockEnabled) return;
 
@@ -142,17 +212,28 @@ class _RootNavigationState extends State<RootNavigation>
     }
   }
 
-  void _onItemTapped(int index) {
-    if (_selectedIndex != index) {
-      setState(() {
-        _selectedIndex = index;
-      });
-      _pageController.animateToPage(
-        index,
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeInOutCubic,
-      );
+  void _onTabChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _onItemTapped(int index) => _tab.value = index;
+
+  void _onBack(bool didPop, Object? _) {
+    if (didPop) return;
+    if (_selectedIndex != 0) {
+      _onItemTapped(0);
+      return;
     }
+    final now = DateTime.now();
+    if (_lastBackPress != null &&
+        now.difference(_lastBackPress!) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _lastBackPress = now;
+    Fluttertoast.showToast(
+      msg: AppLocalizations.of(context)!.pressBackAgainToExit,
+    );
   }
 
   @override
@@ -162,37 +243,47 @@ class _RootNavigationState extends State<RootNavigation>
     final isLargeScreen = !ResponsiveUtils.isMobile(context);
     final l10n = AppLocalizations.of(context)!;
 
-    Widget mainContent = ChangeNotifierProvider(
-      create: (_) => LiquidNavbarViewModel(),
-      child: Scaffold(
-        // The nav bar is Positioned(bottom: 0) inside this Scaffold's own
-        // body — left at the default `true`, the keyboard opening (e.g. a
-        // search field on Home/People) shrinks the body and drags the bar
-        // up with it. false keeps the whole shell, nav bar included, fixed
-        // in place; the search fields' own scroll views already handle
-        // scrolling themselves into view.
-        resizeToAvoidBottomInset: false,
-        body: Row(
-          children: [
-            if (isLargeScreen)
-              Container(
-                decoration: BoxDecoration(
-                  border: Border(
-                    right: BorderSide(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.1)
-                          : Colors.black.withValues(alpha: 0.1),
-                      width: 1,
-                    ),
-                  ),
-                ),
-                child: NavigationRail(
+    final destinations = [
+      GlassNavDestination(
+        Icons.home_outlined,
+        Icons.home_rounded,
+        l10n.appName,
+      ),
+      GlassNavDestination(
+        Icons.group_outlined,
+        Icons.group_rounded,
+        l10n.people,
+      ),
+      GlassNavDestination(
+        Icons.auto_graph_outlined,
+        Icons.auto_graph_rounded,
+        l10n.charts,
+      ),
+      GlassNavDestination(
+        Icons.settings_outlined,
+        Icons.settings_rounded,
+        l10n.settings,
+      ),
+    ];
+
+    // IndexedStack keeps every tab (and its scroll position) alive.
+    final tabs = IndexedStack(index: _selectedIndex, children: _screens);
+
+    // resizeToAvoidBottomInset: false keeps the shell (and nav bar) fixed when
+    // a tab's search field opens the keyboard; the tabs scroll themselves.
+    final Widget shell = isLargeScreen
+        ? Scaffold(
+            resizeToAvoidBottomInset: false,
+            body: Row(
+              children: [
+                NavigationRail(
                   selectedIndex: _selectedIndex,
                   onDestinationSelected: _onItemTapped,
-                  labelType: NavigationRailLabelType.selected,
+                  labelType: NavigationRailLabelType.all,
                   backgroundColor: theme.scaffoldBackgroundColor,
-                  indicatorColor:
-                      theme.colorScheme.primary.withValues(alpha: 0.15),
+                  indicatorColor: theme.colorScheme.primary.withValues(
+                    alpha: 0.15,
+                  ),
                   minWidth: 80,
                   selectedIconTheme: IconThemeData(
                     color: theme.colorScheme.primary,
@@ -212,97 +303,40 @@ class _RootNavigationState extends State<RootNavigation>
                     fontSize: 12,
                   ),
                   destinations: [
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.home_outlined),
-                      selectedIcon: const Icon(Icons.home_rounded),
-                      label: Text(l10n.appName),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.group_outlined),
-                      selectedIcon: const Icon(Icons.group_rounded),
-                      label: Text(l10n.people),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.auto_graph_outlined),
-                      selectedIcon: const Icon(Icons.auto_graph_rounded),
-                      label: Text(l10n.charts),
-                    ),
-                    NavigationRailDestination(
-                      icon: const Icon(Icons.settings_outlined),
-                      selectedIcon: const Icon(Icons.settings_rounded),
-                      label: Text(l10n.settings),
-                    ),
+                    for (final d in destinations)
+                      NavigationRailDestination(
+                        icon: Icon(d.icon),
+                        selectedIcon: Icon(d.activeIcon),
+                        label: Text(d.label),
+                      ),
                   ],
                 ),
-              ),
-            Expanded(
-              child: Stack(
-                children: [
-                  PageView(
-                    controller: _pageController,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: _screens,
-                  ),
-                  if (!isLargeScreen) ...[
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      right: 0,
-                      height: 100,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              isDark
-                                  ? Colors.black.withValues(alpha: 0.05)
-                                  : Colors.white.withValues(alpha: 0.05),
-                              Colors.transparent,
-                            ],
-                            end: Alignment.topCenter,
-                            begin: Alignment.bottomCenter,
-                            stops: const [0.0, 0.6],
-                          ),
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: SafeArea(
-                        child: Center(
-                          child: NativeGlassNavBar(
-                            currentIndex: _selectedIndex,
-                            onTap: _onItemTapped,
-                            tabs: [
-                              NativeGlassNavBarItem(
-                                label: l10n.appName,
-                                symbol: 'house',
-                              ),
-                              NativeGlassNavBarItem(
-                                label: l10n.people,
-                                symbol: 'person.2',
-                              ),
-                              NativeGlassNavBarItem(
-                                label: l10n.charts,
-                                symbol: 'chart.xyaxis.line',
-                              ),
-                              NativeGlassNavBarItem(
-                                label: l10n.settings,
-                                symbol: 'gear',
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+                const VerticalDivider(width: 1, thickness: 1),
+                Expanded(child: tabs),
+              ],
             ),
-          ],
-        ),
-      ),
+          )
+        : GlassScaffold(
+            backgroundColor: theme.scaffoldBackgroundColor,
+            resizeToAvoidBottomInset: false,
+            // The bar sits inside a SafeArea, so the gesture-nav inset is
+            // added on top of the bar's own 92.
+            body: BottomInset(
+              bottom: 92 + MediaQuery.paddingOf(context).bottom,
+              child: tabs,
+            ),
+            bottomBar: GlassBottomNavigation(
+              selectedIndex: _selectedIndex,
+              onTabSelected: _onItemTapped,
+              destinations: destinations,
+              tabSemanticLabel: l10n.navTabSemantic,
+            ),
+          );
+
+    Widget mainContent = PopScope(
+      canPop: false,
+      onPopInvokedWithResult: _onBack,
+      child: ChangeNotifierProvider.value(value: _tab, child: shell),
     );
 
     if (_isLocked) {
@@ -319,17 +353,21 @@ class _RootNavigationState extends State<RootNavigation>
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       ScaleTransition(
-                        scale: Tween(begin: 1.0, end: 1.1)
-                            .animate(_pulseController),
+                        scale: Tween(
+                          begin: 1.0,
+                          end: 1.1,
+                        ).animate(_pulseController),
                         child: Container(
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
-                            color: theme.colorScheme.primary
-                                .withValues(alpha: 0.1),
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.1,
+                            ),
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: theme.colorScheme.primary
-                                  .withValues(alpha: 0.3),
+                              color: theme.colorScheme.primary.withValues(
+                                alpha: 0.3,
+                              ),
                               width: 2,
                             ),
                           ),
@@ -355,8 +393,9 @@ class _RootNavigationState extends State<RootNavigation>
                         l10n.appLockDesc,
                         style: GoogleFonts.dmSans(
                           fontSize: AppTypography.fontSizeSmall,
-                          color: theme.colorScheme.onSurface
-                              .withValues(alpha: 0.6),
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.6,
+                          ),
                           decoration: TextDecoration.none,
                         ),
                       ),
@@ -365,14 +404,11 @@ class _RootNavigationState extends State<RootNavigation>
                         onTap: _authenticate,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 24, vertical: 12),
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                theme.colorScheme.primary,
-                                theme.colorScheme.secondary,
-                              ],
-                            ),
+                            color: theme.colorScheme.primary,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(

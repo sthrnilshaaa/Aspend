@@ -56,6 +56,7 @@
   "upiIdDesc": "Configure su ID de UPI para solicitudes de dinero",
   "upiName": "Nombre para mostrar",
   "upiNameDesc": "Opcional: nombre que se muestra en la solicitud de UPI",
+  "personUpiIdHelp": "UPI es la red de pagos instantáneos de la India (formato: name@bank). Este campo solo aparece cuando la moneda de la app es la rupia india (₹).",
   "analytics": "Analítica",
   "people": "Gente",
   "charts": "Gráficos",
@@ -83,6 +84,14 @@
   },
   "patternsIgnored": "Patrones {count} ignorados permanentemente",
   "@patternsIgnored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transactionsCount": "{count} transacciones",
+  "@transactionsCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -125,10 +134,10 @@
   "howItWorksTitle4": "4. Bloqueo de privacidad definitivo",
   "howItWorksDesc4": "Sin servidores, sin solicitudes web. Sus datos financieros están protegidos localmente dentro del almacenamiento cifrado de Hive.",
   "autoDetectionSetup": "Configuración de detección automática",
-  "autoDetectionSetupDesc": "Para detectar transacciones automáticamente, necesitamos permisos específicos. Todas las aplicaciones bancarias y de transacciones serán monitoreadas de forma segura.",
-  "notificationAccess": "1. Acceso a notificaciones",
+  "autoDetectionSetupDesc": "Para detectar transacciones automáticamente, Aspends necesita el permiso de SMS. El acceso a notificaciones es opcional y también recoge los avisos de las apps de pago. Todo se lee en tu dispositivo, sin conexión: tus mensajes nunca se suben ni se comparten.",
+  "notificationAccess": "2. Acceso a notificaciones (opcional)",
   "notificationAccessDesc": "Nos permite leer alertas de transacciones de aplicaciones bancarias y de pago.",
-  "smsPermission": "2. Permiso por SMS",
+  "smsPermission": "1. Permiso por SMS",
   "smsPermissionDesc": "Permite leer SMS de transacciones de su banco.",
   "finishSetup": "Finalizar la configuración",
   "grant": "Conceder",
@@ -194,6 +203,15 @@
   "readyTitle": "¿Listo para empezar?",
   "readySubtitle": "Comencemos tu viaje",
   "readyDesc": "¡Estás listo! Comience a realizar un seguimiento de sus finanzas y tome el control de su dinero hoy.",
+  "introFeaturesLabel": "Qué puedes hacer",
+  "introCurrencyTitle": "Elige tu moneda",
+  "introCurrencySubtitle": "Cada monto, en tu moneda",
+  "introCurrencyDesc": "Elige la moneda que usas a diario. Daremos formato a cada monto para que coincida; puedes cambiarla cuando quieras en Ajustes.",
+  "introCurrencyDetectedLabel": "Detectada desde tu dispositivo",
+  "introTrustOffline": "100% en el dispositivo",
+  "introTrustPrivate": "Nunca se sube nada",
+  "introTrustControl": "Desactívalo cuando quieras",
+  "introAutoDetectOffLabel": "Detección automática desactivada",
   "settingUpApp": "Configurando tu aplicación...",
   "skip": "Saltar",
   "next": "Próximo",
@@ -282,10 +300,10 @@
   "listeningHint": "Escuchando...",
   "keepSpeaking": "Sigue hablando...",
   "done": "Hecho",
-  "fullBackupTitle": "Copia de seguridad completa (JSON)",
-  "fullBackupDesc": "Copia de seguridad de todos los datos en JSON",
-  "restoreBackupTitle": "Restaurar copia de seguridad (JSON)",
-  "restoreBackupDesc": "Restaurar todos los datos de la copia de seguridad JSON",
+  "fullBackupTitle": "Copia de seguridad completa",
+  "fullBackupDesc": "Guarda todos los datos y fotos de recibos en un archivo",
+  "restoreBackupTitle": "Restaurar copia de seguridad",
+  "restoreBackupDesc": "Restaura tus datos desde un archivo de copia",
   "backupCompleted": "¡Copia de seguridad completada!",
   "backupFailed": "Error en la copia de seguridad: {error}",
   "@backupFailed": {
@@ -379,6 +397,17 @@
   "showDetectionHistorySubtitle": "Ver registros detallados de las transacciones detectadas",
   "autoDeleteUndetectedTitle": "Eliminar automáticamente el historial no detectado",
   "autoDeleteUndetectedSubtitle": "Elimina los elementos no detectados después de 12 horas",
+  "detectionKeywordsTitle": "Palabras clave de detección",
+  "detectionKeywordsSubtitle": "Palabras que activan la detección automática",
+  "detectionKeywordsSheetDesc": "Estas palabras o frases cortas se comparan con los mensajes bancarios entrantes para detectar automáticamente ingresos (verde) y gastos (rojo). Toca cualquier palabra clave para editarla o eliminarla.",
+  "keywordsInYourLanguage": "En tu idioma",
+  "keywordsEnglishSection": "Inglés",
+  "keywordsOtherSection": "Otro",
+  "noKeywordsYet": "Aún no hay palabras clave",
+  "addKeywordTitle": "Agregar palabra clave",
+  "keywordHint": "p. ej., acreditado, o una frase corta como \"dinero recibido\"",
+  "editKeywordTitle": "Editar palabra clave",
+  "removeKeyword": "Eliminar palabra clave",
   "testParserDiagnosticTitle": "Diagnóstico de prueba del analizador",
   "testParserDiagnosticDesc": "Introduce un mensaje de notificación de ejemplo para ver cómo lo procesa nuestro analizador.",
   "pasteNotificationHint": "Pega aquí el texto de la notificación...",
@@ -481,6 +510,7 @@
       }
     }
   },
+  "chooseIconLabel": "Elegir icono",
   "monthlyLimitSubtitle": "Límite mensual: {budget}",
   "@monthlyLimitSubtitle": {
     "placeholders": {
@@ -648,27 +678,463 @@
   "lowestLabel": "Más bajo",
   "glassBlurEffectsTitle": "Efectos de desenfoque de vidrio",
   "glassBlurEffectsSubtitle": "Desenfoque suave en paneles de cristal y diálogos: usa más potencia de procesamiento, desactívalo en dispositivos antiguos para un rendimiento más fluido.",
-  "tourBalanceCardTitle": "Your Balance",
-  "tourBalanceCardDesc": "Tap for income & expense details. Long-press to edit your starting balance.",
-  "tourAddIncomeTitle": "Add Income",
-  "tourAddIncomeDesc": "Log money you've received.",
-  "tourMicTitle": "Record by Voice",
-  "tourMicDesc": "Press and hold, say the amount and what it was for, then release — it's saved automatically.",
-  "tourAddExpenseTitle": "Add Expense",
-  "tourAddExpenseDesc": "Log money you've spent.",
-  "tourAddPersonTitle": "Add a Person",
-  "tourAddPersonDesc": "Track what you owe each other over time.",
-  "tourPersonCardTitle": "Open Their Ledger",
-  "tourPersonCardDesc": "Tap a card to see the full history with this person and settle up.",
-  "tourPayNowTitle": "Settle Up",
-  "tourPayNowDesc": "Pay what you owe them directly via UPI.",
-  "tourEditPersonTitle": "Edit Person",
-  "tourEditPersonDesc": "Change their name or photo.",
-  "tourDeletePersonTitle": "Careful — Long-Press Deletes",
-  "tourDeletePersonDesc": "Long-pressing this header permanently deletes this person and their history. You'll be asked to confirm first.",
-  "tourDeleteTxTitle": "Long-Press to Delete",
-  "tourDeleteTxDesc": "Tap a transaction to edit it, or long-press to delete it.",
-  "replayTipsTitle": "Show Tips Again",
-  "replayTipsSubtitle": "Replay the pointer-hint tours on Home, People, and Person Details.",
-  "replayTipsDone": "Tips will show again next time you open those screens."
+  "tourBalanceCardTitle": "Su saldo",
+  "tourBalanceCardDesc": "Toque para ver el detalle de ingresos y gastos. Mantenga pulsado para editar su saldo inicial.",
+  "tourAddIncomeTitle": "Añadir ingreso",
+  "tourAddIncomeDesc": "Registre el dinero que ha recibido.",
+  "tourMicTitle": "Grabar por voz",
+  "tourMicDesc": "Mantenga pulsado, diga el importe y el motivo, y suelte: se guarda automáticamente.",
+  "tourAddExpenseTitle": "Añadir gasto",
+  "tourAddExpenseDesc": "Registre el dinero que ha gastado.",
+  "tourAddPersonTitle": "Añadir una persona",
+  "tourAddPersonDesc": "Lleve el control de lo que se deben mutuamente.",
+  "tourPersonCardTitle": "Abrir su libro de cuentas",
+  "tourPersonCardDesc": "Toque una tarjeta para ver todo el historial con esta persona y saldar cuentas.",
+  "tourPayNowTitle": "Saldar cuentas",
+  "tourPayNowDesc": "Pague lo que le debe directamente por UPI.",
+  "tourEditPersonTitle": "Editar persona",
+  "tourEditPersonDesc": "Cambie su nombre o su foto.",
+  "tourDeletePersonTitle": "Cuidado: mantener pulsado elimina",
+  "tourDeletePersonDesc": "Mantener pulsado este encabezado elimina para siempre a la persona y su historial. Antes se le pedirá confirmación.",
+  "tourDeleteTxTitle": "Mantenga pulsado para eliminar",
+  "tourDeleteTxDesc": "Toque una transacción para editarla o manténgala pulsada para eliminarla.",
+  "replayTipsTitle": "Mostrar consejos de nuevo",
+  "replayTipsSubtitle": "Repite los recorridos con indicaciones en todas las pantallas.",
+  "replayTipsDone": "Los consejos volverán a mostrarse la próxima vez que abra esas pantallas.",
+  "undo": "Undo",
+  "transactionDeleted": "Transaction deleted",
+  "rangeCustom": "Custom",
+  "selectDateRangeTitle": "Select Date Range",
+  "filterSectionTitle": "Filter",
+  "allCategories": "All Categories",
+  "allAccounts": "All Accounts",
+  "clearFilters": "Clear Filters",
+  "searchSettingsHint": "Search settings",
+  "noSettingsFound": "No matching settings",
+  "micBlockedTitle": "Microphone Blocked",
+  "micBlockedDesc": "You've denied microphone access. Enable it in system settings to use voice input.",
+  "noResultsInRangeHint": "No matches in the selected range.",
+  "searchAllTime": "Search all time",
+  "exportRangeTitle": "Export Range",
+  "exportRangeAll": "All Time",
+  "exportRangeCustom": "Custom Range",
+  "hapticFeedbackTitle": "Haptic Feedback",
+  "hapticFeedbackDesc": "Vibrate on taps and actions",
+  "transferLabel": "Transfer",
+  "transferBetweenAccounts": "This is a transfer between my own accounts",
+  "toAccountLabel": "To Account",
+  "transferDesc": "Moves money between your own accounts — not counted as income or expense",
+  "accountsMustDiffer": "Choose two different accounts",
+  "multiplePeopleMentioned": "Mentioned more than one person, so this wasn't auto-linked. Add the split manually.",
+  "syncingTooltip": "Checking for new bank messages…",
+  "deleteItemTitle": "Delete this item?",
+  "deleteItemInUseDesc": "It's used by existing transactions — they'll keep their current label. This only removes it from the picker.",
+  "hideAmounts": "Hide amounts",
+  "showAmounts": "Show amounts",
+  "currencyChangeWarningTitle": "Change currency?",
+  "currencyChangeWarningDesc": "This only changes how amounts are displayed. Existing transaction amounts are not converted.",
+  "transactionTypeLabel": "Type",
+  "reviewBeforeSaving": "Review before saving",
+  "invalidAmount": "Enter a valid amount greater than zero",
+  "staleTransactionError": "Couldn't save that change — please reopen this transaction and try again.",
+  "alsoAddToMainTransactions": "Also add to main transactions",
+  "forPersonLabel": "For {name}",
+  "@forPersonLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyNameError": "Please enter a name",
+  "personNameExists": "A person with this name already exists",
+  "todayLabel": "Today",
+  "yesterdayLabel": "Yesterday",
+  "importSmsTitle": "Importar desde SMS",
+  "importSmsSubtitle": "Encuentre transacciones anteriores en su bandeja de SMS",
+  "importRangeAllTitle": "Todos los mensajes",
+  "importRangeAllDesc": "Analizar toda la bandeja de SMS",
+  "importRangeDateTitle": "Desde una fecha",
+  "importRangeDateDesc": "Analizar desde una fecha hasta hoy",
+  "importPickDateHelp": "Importar mensajes desde",
+  "importScanning": "Analizando sus mensajes…",
+  "importNothingFound": "No se encontraron transacciones nuevas",
+  "importNothingFoundDesc": "Ningún mensaje de este período coincidió con la detección automática, o ya está en su historial.",
+  "importPermissionTitle": "Se necesita acceso a los SMS",
+  "importPermissionDesc": "Permita el acceso a los SMS para que Aspends pueda encontrar los mensajes de su banco y de pagos.",
+  "importFoundCount": "{count} encontradas",
+  "@importFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSelectAll": "Seleccionar todo",
+  "importDeselectAll": "Deseleccionar todo",
+  "importConfirmButton": "Importar {count} seleccionadas",
+  "@importConfirmButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "Importación completa: {count} agregadas",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tourWalletsTitle": "Sus cuentas",
+  "tourWalletsDesc": "Deslice para ver el saldo de cada cuenta; la lista de abajo se filtra. Mantenga pulsado para renombrar o eliminar. La última tarjeta añade una cuenta.",
+  "tourDetectionTitle": "Detección automática",
+  "tourDetectionDesc": "Los SMS del banco y las notificaciones de pago se registran solos. Toque para revisar lo encontrado.",
+  "tourSearchTitle": "Buscar y filtrar",
+  "tourSearchDesc": "Busque en sus transacciones o use el botón de filtro para ordenar y filtrar por categoría o cuenta.",
+  "tourHomeTxTitle": "Detalles de la transacción",
+  "tourHomeTxDesc": "Toque una transacción para ver sus detalles y editarla o eliminarla.",
+  "tourPeopleSearchTitle": "Buscar y ordenar",
+  "tourPeopleSearchDesc": "Busque a alguien por nombre o use el botón de filtro para ordenar por nombre o por saldo.",
+  "tourPersonSummaryTitle": "Quién debe a quién",
+  "tourPersonSummaryDesc": "Muestra si le deben a usted o si usted debe, y el total acumulado.",
+  "tourRequestMoneyTitle": "Solicitar dinero",
+  "tourRequestMoneyDesc": "Muestre un código QR de UPI para que le paguen al instante.",
+  "tourPersonSortTitle": "Ordenar el historial",
+  "tourPersonSortDesc": "Ordene las transacciones por más recientes, más antiguas, mayor o menor importe.",
+  "tourPersonActionsTitle": "Añadir y saldar",
+  "tourPersonActionsDesc": "Toque + cuando le deban más, o − cuando usted deba más. «Liquidar saldo» deja el total en cero.",
+  "tourChartsRangeTitle": "Elija un período",
+  "tourChartsRangeDesc": "Cambie entre Todo, Día, Semana, Mes y Año: todo lo de abajo se ajusta.",
+  "tourChartsStatsTitle": "Ingresos y gastos",
+  "tourChartsStatsDesc": "Toque cualquiera de las tarjetas para ver las transacciones detrás del total.",
+  "tourChartsTabsTitle": "Explora los gráficos",
+  "tourChartsTabsDesc": "Toca una barra para ver sus cifras y, más abajo, una categoría para filtrar el historial.",
+  "tourSettingsSearchTitle": "Buscar en ajustes",
+  "tourSettingsSearchDesc": "Escriba para ir directamente a cualquier ajuste.",
+  "tourSettingsDetectionTitle": "Detección automática",
+  "tourSettingsDetectionDesc": "Active la detección automática desde SMS bancarios y notificaciones. Todo permanece en su teléfono.",
+  "tourSettingsBackupTitle": "Copia de seguridad",
+  "tourSettingsBackupDesc": "No hay cuenta ni servidor, así que haga aquí una copia completa para proteger sus datos.",
+  "tourSettingsReplayTitle": "Repetir estos consejos",
+  "tourSettingsReplayDesc": "Toque aquí en cualquier momento para volver a ver todos los recorridos.",
+  "budgets": "Presupuestos",
+  "categoryBudgets": "Presupuestos por categoría",
+  "categoryBudgetsDesc": "Define un límite de gasto para cada categoría",
+  "categoryBudgetsCount": "Presupuestos activos: {count}",
+  "@categoryBudgetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addBudget": "Añadir presupuesto",
+  "editBudget": "Editar presupuesto",
+  "periodWeekly": "Semanal",
+  "periodMonthly": "Mensual",
+  "periodYearly": "Anual",
+  "budgetSpentOf": "{spent} de {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLeft": "Quedan {amount}",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetDaysLeft": "Días restantes en este periodo: {count}",
+  "@budgetDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetDailyAllowance": "Puedes gastar {amount} al día",
+  "@budgetDailyAllowance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNoBudgetsTitle": "Aún no hay presupuestos por categoría",
+  "budgetNoBudgetsDesc": "Añade un límite a una categoría y mira cuánto te queda mientras gastas.",
+  "budgetDuplicate": "Esta categoría ya tiene un presupuesto para ese periodo",
+  "budgetSaved": "Presupuesto guardado",
+  "deleteBudgetTitle": "¿Eliminar este presupuesto?",
+  "deleteBudgetDesc": "Tus transacciones no se verán afectadas.",
+  "selectCategoryPrompt": "Selecciona una categoría",
+  "budgetBiggestExpenses": "Mayores gastos",
+  "budgetNoSpendingYet": "Aún no hay gastos en este periodo",
+  "backupProtectTitle": "¿Proteger esta copia?",
+  "backupProtectDesc": "Añade una contraseña para cifrar el archivo, o déjala vacía para guardarlo sin ella. Una contraseña olvidada no se puede recuperar.",
+  "backupPasswordOptionalLabel": "Contraseña (opcional)",
+  "backupPasswordRepeatLabel": "Repite la contraseña",
+  "backupPasswordMismatch": "Las contraseñas no coinciden",
+  "backupPasswordTooShort": "Usa al menos 8 caracteres",
+  "backupCreateAction": "Crear copia",
+  "backupPasswordNeededTitle": "Contraseña de la copia",
+  "backupPasswordNeededDesc": "Esta copia está protegida con contraseña.",
+  "backupPasswordWrong": "Esa contraseña no abrió la copia",
+  "passwordLabel": "Contraseña",
+  "restoreAction": "Restaurar",
+  "goals": "Metas",
+  "goalsDesc": "Ahorra para algo y marca lo que vas comprando",
+  "goalsCount": "Metas: {count}",
+  "@goalsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addGoal": "Añadir meta",
+  "editGoal": "Editar meta",
+  "goalTitleLabel": "¿Para qué es?",
+  "goalTargetLabel": "Importe objetivo (opcional)",
+  "goalTargetHelp": "Déjalo vacío para usar el total de la lista",
+  "goalDeadlineLabel": "Fecha objetivo",
+  "goalNoDeadline": "Sin fecha objetivo",
+  "goalNoGoalsTitle": "Aún no hay metas",
+  "goalNoGoalsDesc": "Crea una meta para un viaje, un gadget o una boda, anota lo que necesitas y mira cómo se completa.",
+  "goalSaved": "Meta guardada",
+  "deleteGoalTitle": "¿Eliminar esta meta?",
+  "deleteGoalDesc": "Su lista también se eliminará.",
+  "goalFundedOf": "{funded} de {target}",
+  "@goalFundedOf": {
+    "placeholders": {
+      "funded": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSavedLabel": "Apartado",
+  "goalBoughtLabel": "Comprado",
+  "goalRemainingLabel": "Falta",
+  "goalPerMonth": "Aparta {amount} al mes para llegar a tiempo",
+  "@goalPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDaysLeft": "Días restantes: {count}",
+  "@goalDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalOverdue": "Fecha objetivo superada",
+  "goalReached": "Meta alcanzada",
+  "goalUpdateSavings": "Actualizar ahorro",
+  "goalSavingsLabel": "Importe apartado",
+  "goalChecklist": "Lista",
+  "goalChecklistProgress": "{done} de {total} hechos",
+  "@goalChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addItem": "Añadir elemento",
+  "editItem": "Editar elemento",
+  "goalItemTitleLabel": "Elemento",
+  "goalItemPriceLabel": "Precio (opcional)",
+  "goalItemLinkLabel": "Tienda o enlace (opcional)",
+  "goalNoItems": "Aún no hay nada en la lista",
+  "goalItemRequired": "Escribe un nombre",
+  "sortAdded": "Orden de creación",
+  "sortPendingFirst": "Pendientes primero",
+  "sortCheapest": "Más baratos",
+  "sortMostExpensive": "Más caros",
+  "goalLogExpense": "Añadir como gasto",
+  "goalItemBought": "“{title}” marcado como comprado",
+  "@goalItemBought": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pinGoal": "Fijar en inicio",
+  "unpinGoal": "Quitar de inicio",
+  "openLink": "Abrir enlace",
+  "paste": "Pegar",
+  "netFlowTitle": "Flujo neto",
+  "netFlowDesc": "Total acumulado de ingresos menos gastos",
+  "netFlowNeedsMoreDays": "Añade transacciones en más de un día para ver la tendencia",
+  "savingsRate": "Tasa de ahorro",
+  "spendingVsPrevious": "Gasto frente al periodo anterior",
+  "recurringTitle": "Transacciones recurrentes",
+  "recurringDesc": "Alquiler, sueldo, suscripciones: registrados por ti a tiempo",
+  "recurringCount": "Activas: {count}",
+  "@recurringCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addRecurring": "Añadir recurrente",
+  "editRecurring": "Editar recurrente",
+  "recurringNameLabel": "Nombre (p. ej. Alquiler)",
+  "recurringNextDateLabel": "Próxima fecha",
+  "recurringEndDateLabel": "Termina",
+  "recurringNoEnd": "Nunca",
+  "recurringAutoPostTitle": "Añadir automáticamente",
+  "recurringAutoPostOnDesc": "Se registra en tus transacciones cuando llega la fecha",
+  "recurringAutoPostOffDesc": "Recibirás un aviso y podrás registrarla u omitirla",
+  "recurringSaved": "Transacción recurrente guardada",
+  "deleteRecurringTitle": "¿Eliminar esta transacción recurrente?",
+  "deleteRecurringDesc": "Las transacciones que ya añadió se conservan.",
+  "recurringEmptyTitle": "Aún no hay nada recurrente",
+  "recurringEmptyDesc": "Añade el alquiler, el sueldo o una suscripción una vez y se seguirá registrando a tiempo.",
+  "recurringDueNow": "Pendientes ahora",
+  "recurringAllRules": "Todas las recurrentes",
+  "recurringWaitingCount": "Vencimientos pendientes: {count}",
+  "@recurringWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recurringRecordNow": "Registrar",
+  "recurringRecorded": "Transacción registrada",
+  "recurringNextOn": "Próxima: {date}",
+  "@recurringNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPaused": "En pausa",
+  "recurringDueTitle": "Vence hoy: {name}",
+  "@recurringDueTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPostedCount": "Transacciones recurrentes registradas: {count}",
+  "@recurringPostedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDaily": "Diario",
+  "selectAccountPrompt": "Selecciona una cuenta",
+  "remindersSection": "Recordatorios y recurrentes",
+  "dailyReminderSettingTitle": "Recordatorio diario",
+  "dailyReminderSettingDesc": "Todos los días a las {time}",
+  "@dailyReminderSettingDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReminderOffDesc": "Recibe un aviso para anotar tus gastos",
+  "dailyReminderTitle": "Anota los gastos de hoy",
+  "dailyReminderBody": "Tómate un momento para añadir las transacciones de hoy.",
+  "remindersChannelName": "Recordatorios",
+  "notificationsDenied": "Las notificaciones de Aspends están desactivadas. Permítelas en los ajustes del sistema para recibir recordatorios.",
+  "subcategoryOfLabel": "Subcategoría de",
+  "subcategoryNone": "Ninguna (nivel principal)",
+  "budgetIncludes": "Incluye: {names}",
+  "@budgetIncludes": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyTitle": "Moneda de {wallet}",
+  "@walletCurrencyTitle": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyDesc": "Los importes de esta cartera se introducen y muestran en esta moneda.",
+  "exchangeRateLabel": "1 {code} en {base}",
+  "@exchangeRateLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeRateHelp": "Se usa para incluir esta cartera en totales, presupuestos y gráficos. No se consulta nada en línea: actualízalo cuando quieras.",
+  "exchangeRateInvalid": "Introduce un tipo mayor que cero",
+  "walletCurrencySaved": "Moneda de la cartera actualizada",
+  "appColorDefault": "Predeterminado",
+  "adaptiveColorDesc": "Usa los colores del sistema. En Android 12 y posteriores siguen tu fondo de pantalla.",
+  "netLabel": "Neto",
+  "incomeVsSpendingTitle": "Ingresos y gastos",
+  "spendingByCategoryTitle": "Gasto por categoría",
+  "spendingByCategoryDesc": "Toca una categoría para filtrar el historial",
+  "weekdayTitle": "Cuándo gastas",
+  "weekdayDesc": "Gasto total por día de la semana",
+  "showAll": "Ver las {count}",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showLess": "Ver menos",
+  "vsPreviousPeriod": "vs anterior",
+  "previousPeriod": "Periodo anterior",
+  "nextPeriod": "Periodo siguiente",
+  "jumpToCurrent": "Ir al periodo actual",
+  "aboutRate": "Valorar",
+  "aboutShare": "Compartir",
+  "aboutSource": "Código",
+  "aboutSupport": "Ayuda",
+  "aboutShareText": "Controlo mis gastos con Aspends: privada, sin conexión y gratis: {url}",
+  "@aboutShareText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutVersion": "Versión",
+  "aboutVersionCopied": "Versión copiada",
+  "navTabSemantic": "Pestaña {label}",
+  "pressBackAgainToExit": "Pulsa atrás de nuevo para salir"
 }

@@ -14,6 +14,13 @@ class GlassAppBar extends StatelessWidget {
   final Widget? leading;
   final bool automaticallyImplyLeading;
 
+  /// False lets the bar scroll away with the content.
+  final bool pinned;
+
+  /// False when something above already covers the status bar, so the bar
+  /// shouldn't add its own top padding.
+  final bool primary;
+
   const GlassAppBar({
     super.key,
     required this.title,
@@ -22,6 +29,8 @@ class GlassAppBar extends StatelessWidget {
     this.centerTitle = false,
     this.leading,
     this.automaticallyImplyLeading = true,
+    this.pinned = true,
+    this.primary = true,
   });
 
   @override
@@ -44,7 +53,8 @@ class GlassAppBar extends StatelessWidget {
       toolbarHeight: ResponsiveUtils.isMobile(context) ? 80 : 80,
       expandedHeight: ResponsiveUtils.isMobile(context) ? 80 : 80,
       floating: floating,
-      pinned: true,
+      pinned: pinned,
+      primary: primary,
       scrolledUnderElevation: 0.0,
       elevation: 0,
       backgroundColor: Colors.transparent,

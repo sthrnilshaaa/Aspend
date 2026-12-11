@@ -65,6 +65,7 @@ class TransactionDetectionService : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         super.onNotificationPosted(sbn)
+        if (!DetectionPrefs.isEnabled(this)) return
 
         try {
             val notification = sbn.notification

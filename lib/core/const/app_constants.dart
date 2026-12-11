@@ -6,6 +6,10 @@ class AppConstants {
   static const String peopleBox = 'people';
   static const String personTransactionsBox = 'personTransactions';
   static const String detectionHistoryBox = 'detection_history';
+  static const String budgetsBox = 'budgets';
+  static const String goalsBox = 'goals';
+  static const String goalItemsBox = 'goal_items';
+  static const String recurringBox = 'recurring_rules';
 
   // Settings Keys
   static const String themeKey = 'theme';
@@ -26,6 +30,13 @@ class AppConstants {
   static const String currencyCodeKey = 'currencyCode';
   static const String currencyAutoDetectKey = 'currencyAutoDetect';
   static const String enableBlurEffectsKey = 'enableBlurEffects';
+  static const String categoryIconsKey = 'categoryIcons';
+  static const String customDetectionKeywordsKey = 'customDetectionKeywords';
+  static const String builtInKeywordOverridesKey = 'builtInKeywordOverrides';
+
+  // Transaction.source tag for transactions the user imported from the SMS
+  // inbox (Settings > Import from SMS).
+  static const String smsImportSource = 'SMS Import';
 
   // Animation Durations
   static const Duration splashEntryDuration = Duration(milliseconds: 1000);

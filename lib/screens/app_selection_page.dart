@@ -13,6 +13,7 @@ import '../../widgets/empty_state_view.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../core/const/app_assets.dart';
 import 'package:aspends_tracker/l10n/generated/app_localizations.dart';
+import 'package:aspends_tracker/core/utils/app_haptics.dart';
 
 class AppSelectionPage extends StatefulWidget {
   const AppSelectionPage({super.key});
@@ -115,7 +116,7 @@ class _AppSelectionPageState extends State<AppSelectionPage> {
     });
 
     await NativeBridge.saveMonitoredApps(_selectedPackages.toList());
-    HapticFeedback.lightImpact();
+    AppHaptics.lightImpact();
   }
 
   @override
@@ -132,7 +133,7 @@ class _AppSelectionPageState extends State<AppSelectionPage> {
             centerTitle: true,
             leading: GestureDetector(
               onTap: () {
-                HapticFeedback.lightImpact();
+                AppHaptics.lightImpact();
                 Navigator.pop(context);
               },
               child: Padding(

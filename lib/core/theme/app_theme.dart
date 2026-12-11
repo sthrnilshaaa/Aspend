@@ -1,6 +1,18 @@
 import 'package:flutter/material.dart';
+import '../const/app_dimensions.dart';
 
 class AppTheme {
+  // Every SnackBar in the app inherits this instead of each call site
+  // setting its own `shape:` — without it Material falls back to its
+  // default ~4dp corners, which reads as a mismatch next to the app's
+  // consistently rounded cards/sheets/buttons.
+  static final _snackBarTheme = SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppDimensions.borderRadiusMedium),
+    ),
+  );
+
   static final ThemeData lightTheme = ThemeData(
     colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
     scaffoldBackgroundColor: const Color(0xFFFDFFFD),
@@ -14,6 +26,7 @@ class AppTheme {
       bodyMedium: TextStyle(fontSize: 16),
       titleLarge: TextStyle(fontWeight: FontWeight.bold),
     ),
+    snackBarTheme: _snackBarTheme,
     useMaterial3: true,
   );
 
@@ -31,6 +44,7 @@ class AppTheme {
       bodyMedium: TextStyle(fontSize: 16),
       titleLarge: TextStyle(fontWeight: FontWeight.bold),
     ),
+    snackBarTheme: _snackBarTheme,
     useMaterial3: true,
   );
 }

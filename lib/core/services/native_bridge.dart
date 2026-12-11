@@ -167,12 +167,16 @@ class NativeBridge {
     }
   }
 
-  static Future<bool> startKeepAliveService() async {
+  /// Tells the native side whether auto-detection is on. Native background
+  /// components (keep-alive service, SMS receiver, notification listener,
+  /// boot receiver) only run while this is true.
+  static Future<bool> setDetectionEnabled(bool enabled) async {
     try {
-      final result = await _channel.invokeMethod('startKeepAliveService');
+      final result = await _channel
+          .invokeMethod('setDetectionEnabled', {'enabled': enabled});
       return result as bool? ?? false;
     } catch (e) {
-      debugPrint('Error starting keep alive service: $e');
+      debugPrint('Error updating native detection state: $e');
       return false;
     }
   }
@@ -187,18 +191,6 @@ class NativeBridge {
       return [];
     }
   }
-
-  static Future<bool> stopKeepAliveService() async {
-    try {
-      final result = await _channel.invokeMethod('stopKeepAliveService');
-      return result as bool? ?? false;
-    } catch (e) {
-      debugPrint('Error stopping keep alive service: $e');
-      return false;
-    }
-  }
-
-
 
   static Future<List<Map<String, String>>> getInstalledApps() async {
     try {

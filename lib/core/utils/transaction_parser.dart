@@ -134,6 +134,12 @@ class TransactionParser {
     'bill payment',
   ];
 
+  /// Read-only view of the built-in income/expense keyword lists, for
+  /// Settings > Detection Keywords to display alongside anything the user
+  /// has added themselves.
+  static List<String> get builtInIncomeKeywords => _incomeKW;
+  static List<String> get builtInExpenseKeywords => _expenseKW;
+
   static const _promoKeywords = [
     'offer',
     'cashback',
@@ -174,6 +180,55 @@ class TransactionParser {
   ];
 
   static List<String> dynamicIgnoredPatterns = [];
+
+  // The keyword lists every match site below actually scans — seeded from
+  // the built-in _incomeKW/_expenseKW so detection works before Settings
+  // has loaded, then replaced by [applyKeywordConfig] with the built-ins
+  // (minus anything removed, plus any edited) unioned with the user's own
+  // additions. Settings > Auto Transaction Detection > Detection Keywords
+  // is the only place these are meant to be rebuilt from.
+  static List<String> _effectiveIncomeKW = List.of(_incomeKW);
+  static List<String> _effectiveExpenseKW = List.of(_expenseKW);
+
+  /// Rebuilds the live income/expense keyword lists from the persisted
+  /// config: [builtInOverrides] is `{originalText: {text, isIncome,
+  /// removed}}` — entries for built-ins the user edited or removed;
+  /// [customKeywords] is `{text, isIncome, language}` entries the user
+  /// added outright. Called once at startup and again after every add/
+  /// edit/remove so a change affects the very next message parsed.
+  static void applyKeywordConfig({
+    required Map<String, Map<String, dynamic>> builtInOverrides,
+    required List<Map<String, dynamic>> customKeywords,
+  }) {
+    final income = <String>[];
+    final expense = <String>[];
+
+    void addBuiltIn(String original, bool defaultIsIncome) {
+      final o = builtInOverrides[original];
+      if (o == null) {
+        (defaultIsIncome ? income : expense).add(original);
+        return;
+      }
+      if (o['removed'] == true) return;
+      final text = ((o['text'] as String?) ?? original).toLowerCase();
+      final isIncome = (o['isIncome'] as bool?) ?? defaultIsIncome;
+      (isIncome ? income : expense).add(text);
+    }
+
+    for (final kw in _incomeKW) {
+      addBuiltIn(kw, true);
+    }
+    for (final kw in _expenseKW) {
+      addBuiltIn(kw, false);
+    }
+    for (final k in customKeywords) {
+      final text = (k['text'] as String).toLowerCase();
+      (k['isIncome'] == true ? income : expense).add(text);
+    }
+
+    _effectiveIncomeKW = income;
+    _effectiveExpenseKW = expense;
+  }
 
   static const _hardMarkers = [
     'ref',
@@ -388,8 +443,10 @@ class TransactionParser {
         lower.contains('refund') ||
         lower.contains('charged') ||
         lower.contains('deposited') ||
-        lower.contains('payment of'));
-    
+        lower.contains('payment of') ||
+        _effectiveIncomeKW.any((kw) => lower.contains(kw)) ||
+        _effectiveExpenseKW.any((kw) => lower.contains(kw)));
+
     final bool isBalOnlyMatch = _balOnlyKW.any((kw) => lower.contains(kw));
 
     if (!hasStrongAction && !isBalOnlyMatch) return null;
@@ -399,8 +456,10 @@ class TransactionParser {
     if (amounts.isEmpty) return null;
 
     // 4. Direction & Priority Keywords
-    bool isIncome = _incomeKW.any((kw) => lower.contains(kw));
-    if (_expenseKW.any((kw) => lower.contains(kw))) isIncome = false;
+    bool isIncome = _effectiveIncomeKW.any((kw) => lower.contains(kw));
+    if (_effectiveExpenseKW.any((kw) => lower.contains(kw))) {
+      isIncome = false;
+    }
     if (lower.contains('received from') || lower.contains('credited by')) {
       isIncome = true;
     }
@@ -559,7 +618,7 @@ class TransactionParser {
     if (amounts.length == 1) return amounts.first.value;
 
     final lower = text.toLowerCase();
-    final actionKeywords = isIncome ? _incomeKW : _expenseKW;
+    final actionKeywords = isIncome ? _effectiveIncomeKW : _effectiveExpenseKW;
 
     double bestScore = -1.0;
     double bestValue = amounts.first.value;
@@ -672,8 +731,8 @@ class TransactionParser {
 
     final hasAmountMarker = _amountMarkerPattern.hasMatch(lower);
     if (!hasAmountMarker) return false;
-    return _incomeKW.any((kw) => lower.contains(kw)) ||
-        _expenseKW.any((kw) => lower.contains(kw)) ||
+    return _effectiveIncomeKW.any((kw) => lower.contains(kw)) ||
+        _effectiveExpenseKW.any((kw) => lower.contains(kw)) ||
         lower.contains('available balance') ||
         lower.contains('payment successful') ||
         lower.contains('successfully sent');

@@ -56,6 +56,7 @@
   "upiIdDesc": "送金リクエスト用の UPI ID を設定する",
   "upiName": "表示名",
   "upiNameDesc": "オプション: UPI リクエストに表示される名前",
+  "personUpiIdHelp": "UPIはインドの即時決済ネットワークです(形式: name@bank)。このフィールドはアプリの通貨がインドルピー(₹)の場合のみ表示されます。",
   "analytics": "分析",
   "people": "人々",
   "charts": "チャート",
@@ -83,6 +84,14 @@
   },
   "patternsIgnored": "{count} パターンを永久に無視します",
   "@patternsIgnored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transactionsCount": "{count} 件の取引",
+  "@transactionsCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -125,10 +134,10 @@
   "howItWorksTitle4": "4.究極のプライバシーロック",
   "howItWorksDesc4": "サーバーも Web リクエストもありません。財務データは、暗号化された Hive ストレージ内でローカルに保護されます。",
   "autoDetectionSetup": "自動検出のセットアップ",
-  "autoDetectionSetupDesc": "トランザクションを自動的に検出するには、特定の権限が必要です。すべてのバンキングおよびトランザクション アプリは安全に監視されます。",
-  "notificationAccess": "1. 通知へのアクセス",
+  "autoDetectionSetupDesc": "取引を自動で検出するには、Aspends に SMS の権限が必要です。通知へのアクセスは任意で、決済アプリの通知も読み取れるようになります。すべて端末内で完全にオフラインで処理され、メッセージがアップロードや共有されることはありません。",
+  "notificationAccess": "2. 通知へのアクセス (オプション)",
   "notificationAccessDesc": "銀行や支払いアプリからの取引アラートを読み取ることができます。",
-  "smsPermission": "2.SMSの許可",
+  "smsPermission": "1. SMSの許可",
   "smsPermissionDesc": "銀行からのトランザクション SMS の読み取りを有効にします。",
   "finishSetup": "セットアップを完了する",
   "grant": "付与",
@@ -194,6 +203,15 @@
   "readyTitle": "始める準備はできていますか?",
   "readySubtitle": "旅を始めましょう",
   "readyDesc": "準備は完了です!今すぐ家計の追跡を始めて、お金を管理しましょう。",
+  "introFeaturesLabel": "できること",
+  "introCurrencyTitle": "通貨を選択",
+  "introCurrencySubtitle": "すべての金額をあなたの通貨で",
+  "introCurrencyDesc": "普段使っている通貨を選んでください。すべての金額をその通貨で表示します。設定からいつでも変更できます。",
+  "introCurrencyDetectedLabel": "端末から検出",
+  "introTrustOffline": "完全にデバイス内で処理",
+  "introTrustPrivate": "データはアップロードされません",
+  "introTrustControl": "いつでもオフにできます",
+  "introAutoDetectOffLabel": "自動検出はオフです",
   "settingUpApp": "アプリをセットアップしています...",
   "skip": "スキップ",
   "next": "次",
@@ -282,10 +300,10 @@
   "listeningHint": "リスニング...",
   "keepSpeaking": "話し続けてください...",
   "done": "終わり",
-  "fullBackupTitle": "フルバックアップ(JSON)",
-  "fullBackupDesc": "すべてのデータを JSON にバックアップする",
-  "restoreBackupTitle": "バックアップの復元 (JSON)",
-  "restoreBackupDesc": "JSONバックアップからすべてのデータを復元します",
+  "fullBackupTitle": "フルバックアップ",
+  "fullBackupDesc": "すべてのデータとレシート写真を1つのファイルに保存",
+  "restoreBackupTitle": "バックアップを復元",
+  "restoreBackupDesc": "バックアップファイルからデータを復元",
   "backupCompleted": "バックアップが完了しました！",
   "backupFailed": "バックアップに失敗しました: {error}",
   "@backupFailed": {
@@ -379,6 +397,17 @@
   "showDetectionHistorySubtitle": "検出された取引の詳細ログを表示します",
   "autoDeleteUndetectedTitle": "未検出の履歴を自動削除",
   "autoDeleteUndetectedSubtitle": "未検出の項目を12時間後に削除します",
+  "detectionKeywordsTitle": "検出キーワード",
+  "detectionKeywordsSubtitle": "自動検出のきっかけとなる単語",
+  "detectionKeywordsSheetDesc": "これらの単語や短いフレーズは、受信した銀行メッセージと照合され、収入(緑)と支出(赤)の取引を自動的に検出します。キーワードをタップすると編集または削除できます。",
+  "keywordsInYourLanguage": "あなたの言語",
+  "keywordsEnglishSection": "英語",
+  "keywordsOtherSection": "その他",
+  "noKeywordsYet": "まだキーワードがありません",
+  "addKeywordTitle": "キーワードを追加",
+  "keywordHint": "例: 入金、または「お金を受け取った」のような短いフレーズ",
+  "editKeywordTitle": "キーワードを編集",
+  "removeKeyword": "キーワードを削除",
   "testParserDiagnosticTitle": "パーサー診断テスト",
   "testParserDiagnosticDesc": "サンプルの通知メッセージを入力して、パーサーがどのように処理するかを確認してください。",
   "pasteNotificationHint": "ここに通知テキストを貼り付けてください...",
@@ -481,6 +510,7 @@
       }
     }
   },
+  "chooseIconLabel": "アイコンを選択",
   "monthlyLimitSubtitle": "月間上限: {budget}",
   "@monthlyLimitSubtitle": {
     "placeholders": {
@@ -648,27 +678,463 @@
   "lowestLabel": "最低",
   "glassBlurEffectsTitle": "グラスブラー効果",
   "glassBlurEffectsSubtitle": "ガラスパネルやダイアログに柔らかなぼかし効果を追加します。処理能力を多く使用するため、古いデバイスではオフにするとスムーズに動作します。",
-  "tourBalanceCardTitle": "Your Balance",
-  "tourBalanceCardDesc": "Tap for income & expense details. Long-press to edit your starting balance.",
-  "tourAddIncomeTitle": "Add Income",
-  "tourAddIncomeDesc": "Log money you've received.",
-  "tourMicTitle": "Record by Voice",
-  "tourMicDesc": "Press and hold, say the amount and what it was for, then release — it's saved automatically.",
-  "tourAddExpenseTitle": "Add Expense",
-  "tourAddExpenseDesc": "Log money you've spent.",
-  "tourAddPersonTitle": "Add a Person",
-  "tourAddPersonDesc": "Track what you owe each other over time.",
-  "tourPersonCardTitle": "Open Their Ledger",
-  "tourPersonCardDesc": "Tap a card to see the full history with this person and settle up.",
-  "tourPayNowTitle": "Settle Up",
-  "tourPayNowDesc": "Pay what you owe them directly via UPI.",
-  "tourEditPersonTitle": "Edit Person",
-  "tourEditPersonDesc": "Change their name or photo.",
-  "tourDeletePersonTitle": "Careful — Long-Press Deletes",
-  "tourDeletePersonDesc": "Long-pressing this header permanently deletes this person and their history. You'll be asked to confirm first.",
-  "tourDeleteTxTitle": "Long-Press to Delete",
-  "tourDeleteTxDesc": "Tap a transaction to edit it, or long-press to delete it.",
-  "replayTipsTitle": "Show Tips Again",
-  "replayTipsSubtitle": "Replay the pointer-hint tours on Home, People, and Person Details.",
-  "replayTipsDone": "Tips will show again next time you open those screens."
+  "tourBalanceCardTitle": "残高",
+  "tourBalanceCardDesc": "タップすると収入と支出の詳細を表示。長押しで開始残高を編集できます。",
+  "tourAddIncomeTitle": "収入を追加",
+  "tourAddIncomeDesc": "受け取ったお金を記録します。",
+  "tourMicTitle": "音声で記録",
+  "tourMicDesc": "長押しして金額と用途を話し、指を離すと自動で保存されます。",
+  "tourAddExpenseTitle": "支出を追加",
+  "tourAddExpenseDesc": "使ったお金を記録します。",
+  "tourAddPersonTitle": "人を追加",
+  "tourAddPersonDesc": "お互いの貸し借りを記録して管理します。",
+  "tourPersonCardTitle": "その人の帳簿を開く",
+  "tourPersonCardDesc": "カードをタップすると、この人とのすべての履歴を確認して精算できます。",
+  "tourPayNowTitle": "精算する",
+  "tourPayNowDesc": "借りている分をUPIで直接支払います。",
+  "tourEditPersonTitle": "人を編集",
+  "tourEditPersonDesc": "名前や写真を変更します。",
+  "tourDeletePersonTitle": "注意：長押しで削除されます",
+  "tourDeletePersonDesc": "このヘッダーを長押しすると、この人と履歴が完全に削除されます。先に確認が表示されます。",
+  "tourDeleteTxTitle": "長押しで削除",
+  "tourDeleteTxDesc": "取引をタップすると編集、長押しすると削除できます。",
+  "replayTipsTitle": "ヒントをもう一度表示",
+  "replayTipsSubtitle": "すべての画面のガイドツアーをもう一度再生します。",
+  "replayTipsDone": "次にこれらの画面を開いたときに、ヒントが再び表示されます。",
+  "undo": "Undo",
+  "transactionDeleted": "Transaction deleted",
+  "rangeCustom": "Custom",
+  "selectDateRangeTitle": "Select Date Range",
+  "filterSectionTitle": "Filter",
+  "allCategories": "All Categories",
+  "allAccounts": "All Accounts",
+  "clearFilters": "Clear Filters",
+  "searchSettingsHint": "Search settings",
+  "noSettingsFound": "No matching settings",
+  "micBlockedTitle": "Microphone Blocked",
+  "micBlockedDesc": "You've denied microphone access. Enable it in system settings to use voice input.",
+  "noResultsInRangeHint": "No matches in the selected range.",
+  "searchAllTime": "Search all time",
+  "exportRangeTitle": "Export Range",
+  "exportRangeAll": "All Time",
+  "exportRangeCustom": "Custom Range",
+  "hapticFeedbackTitle": "Haptic Feedback",
+  "hapticFeedbackDesc": "Vibrate on taps and actions",
+  "transferLabel": "Transfer",
+  "transferBetweenAccounts": "This is a transfer between my own accounts",
+  "toAccountLabel": "To Account",
+  "transferDesc": "Moves money between your own accounts — not counted as income or expense",
+  "accountsMustDiffer": "Choose two different accounts",
+  "multiplePeopleMentioned": "Mentioned more than one person, so this wasn't auto-linked. Add the split manually.",
+  "syncingTooltip": "Checking for new bank messages…",
+  "deleteItemTitle": "Delete this item?",
+  "deleteItemInUseDesc": "It's used by existing transactions — they'll keep their current label. This only removes it from the picker.",
+  "hideAmounts": "Hide amounts",
+  "showAmounts": "Show amounts",
+  "currencyChangeWarningTitle": "Change currency?",
+  "currencyChangeWarningDesc": "This only changes how amounts are displayed. Existing transaction amounts are not converted.",
+  "transactionTypeLabel": "Type",
+  "reviewBeforeSaving": "Review before saving",
+  "invalidAmount": "Enter a valid amount greater than zero",
+  "staleTransactionError": "Couldn't save that change — please reopen this transaction and try again.",
+  "alsoAddToMainTransactions": "Also add to main transactions",
+  "forPersonLabel": "For {name}",
+  "@forPersonLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyNameError": "Please enter a name",
+  "personNameExists": "A person with this name already exists",
+  "todayLabel": "Today",
+  "yesterdayLabel": "Yesterday",
+  "importSmsTitle": "SMSからインポート",
+  "importSmsSubtitle": "SMS受信箱から過去の取引を探します",
+  "importRangeAllTitle": "すべてのメッセージ",
+  "importRangeAllDesc": "SMS受信箱全体をスキャンします",
+  "importRangeDateTitle": "日付を指定",
+  "importRangeDateDesc": "指定した日付から今日までスキャンします",
+  "importPickDateHelp": "この日付以降のメッセージをインポート",
+  "importScanning": "メッセージをスキャン中…",
+  "importNothingFound": "新しい取引は見つかりませんでした",
+  "importNothingFoundDesc": "この期間に自動検出に一致するメッセージがないか、すでに履歴に存在します。",
+  "importPermissionTitle": "SMSへのアクセスが必要です",
+  "importPermissionDesc": "Aspendsが銀行や決済のメッセージを見つけられるよう、SMSへのアクセスを許可してください。",
+  "importFoundCount": "{count}件見つかりました",
+  "@importFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSelectAll": "すべて選択",
+  "importDeselectAll": "すべて選択解除",
+  "importConfirmButton": "選択した{count}件をインポート",
+  "@importConfirmButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "インポート完了：{count}件を追加しました",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tourWalletsTitle": "アカウント",
+  "tourWalletsDesc": "スワイプして各アカウントの残高を確認できます。下の一覧もそのアカウントに絞り込まれます。カードを長押しで名前変更・削除、最後のカードでアカウントを追加します。",
+  "tourDetectionTitle": "自動検出",
+  "tourDetectionDesc": "銀行のSMSや支払い通知は自動で記録されます。タップして検出内容を確認できます。",
+  "tourSearchTitle": "検索とフィルター",
+  "tourSearchDesc": "取引を検索するか、フィルターボタンでカテゴリやアカウントごとに並べ替え・絞り込みできます。",
+  "tourHomeTxTitle": "取引の詳細",
+  "tourHomeTxDesc": "取引をタップすると詳細が開き、編集や削除ができます。",
+  "tourPeopleSearchTitle": "検索と並べ替え",
+  "tourPeopleSearchDesc": "名前で人を検索するか、フィルターボタンで名前や残高順に並べ替えます。",
+  "tourPersonSummaryTitle": "どちらが借りているか",
+  "tourPersonSummaryDesc": "相手があなたに借りているか、あなたが借りているかと、現在の合計を表示します。",
+  "tourRequestMoneyTitle": "支払いを依頼",
+  "tourRequestMoneyDesc": "UPIのQRコードを表示して、その場で支払ってもらえます。",
+  "tourPersonSortTitle": "履歴を並べ替え",
+  "tourPersonSortDesc": "新しい順、古い順、金額の高い順・低い順で取引を並べ替えます。",
+  "tourPersonActionsTitle": "追加と精算",
+  "tourPersonActionsDesc": "相手の借りが増えたら＋、自分の借りが増えたら－をタップ。「残高の決済」で合計をゼロにします。",
+  "tourChartsRangeTitle": "期間を選択",
+  "tourChartsRangeDesc": "すべて・日・週・月・年を切り替えると、下の内容がすべて連動します。",
+  "tourChartsStatsTitle": "収入と支出",
+  "tourChartsStatsDesc": "どちらかのカードをタップすると、合計の内訳の取引を確認できます。",
+  "tourChartsTabsTitle": "グラフを見てみよう",
+  "tourChartsTabsDesc": "バーに触れると数値を確認でき、下のカテゴリをタップすると履歴を絞り込めます。",
+  "tourSettingsSearchTitle": "設定を検索",
+  "tourSettingsSearchDesc": "入力すると、目的の設定にすぐ移動できます。",
+  "tourSettingsDetectionTitle": "自動検出",
+  "tourSettingsDetectionDesc": "銀行のSMSや通知からの自動検出をオンにします。データはすべて端末内に保存されます。",
+  "tourSettingsBackupTitle": "データをバックアップ",
+  "tourSettingsBackupDesc": "アカウントもサーバーもないため、ここで完全バックアップを作成してデータを守りましょう。",
+  "tourSettingsReplayTitle": "ヒントをもう一度見る",
+  "tourSettingsReplayDesc": "いつでもここをタップして、すべてのツアーをもう一度見られます。",
+  "budgets": "予算",
+  "categoryBudgets": "カテゴリ別予算",
+  "categoryBudgetsDesc": "カテゴリごとに支出の上限を設定",
+  "categoryBudgetsCount": "有効な予算: {count}",
+  "@categoryBudgetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addBudget": "予算を追加",
+  "editBudget": "予算を編集",
+  "periodWeekly": "毎週",
+  "periodMonthly": "毎月",
+  "periodYearly": "毎年",
+  "budgetSpentOf": "{spent} / {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLeft": "残り {amount}",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetDaysLeft": "この期間の残り日数: {count}",
+  "@budgetDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetDailyAllowance": "1日あたり {amount} 使えます",
+  "@budgetDailyAllowance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNoBudgetsTitle": "カテゴリ別予算はまだありません",
+  "budgetNoBudgetsDesc": "カテゴリに上限を設定すると、使うたびに残額を確認できます。",
+  "budgetDuplicate": "このカテゴリにはその期間の予算がすでにあります",
+  "budgetSaved": "予算を保存しました",
+  "deleteBudgetTitle": "この予算を削除しますか？",
+  "deleteBudgetDesc": "取引には影響しません。",
+  "selectCategoryPrompt": "カテゴリを選択してください",
+  "budgetBiggestExpenses": "大きな支出",
+  "budgetNoSpendingYet": "この期間の支出はまだありません",
+  "backupProtectTitle": "このバックアップを保護しますか？",
+  "backupProtectDesc": "パスワードを設定するとバックアップファイルを暗号化できます。空欄のままならパスワードなしで保存します。忘れたパスワードは復元できません。",
+  "backupPasswordOptionalLabel": "パスワード（任意）",
+  "backupPasswordRepeatLabel": "パスワードを再入力",
+  "backupPasswordMismatch": "パスワードが一致しません",
+  "backupPasswordTooShort": "8文字以上で入力してください",
+  "backupCreateAction": "バックアップを作成",
+  "backupPasswordNeededTitle": "バックアップのパスワード",
+  "backupPasswordNeededDesc": "このバックアップはパスワードで保護されています。",
+  "backupPasswordWrong": "そのパスワードではバックアップを開けませんでした",
+  "passwordLabel": "パスワード",
+  "restoreAction": "復元",
+  "goals": "目標",
+  "goalsDesc": "目的に向けて貯め、買ったものにチェック",
+  "goalsCount": "目標: {count}",
+  "@goalsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addGoal": "目標を追加",
+  "editGoal": "目標を編集",
+  "goalTitleLabel": "何のための目標ですか？",
+  "goalTargetLabel": "目標金額（任意）",
+  "goalTargetHelp": "空欄にするとチェックリストの合計を使います",
+  "goalDeadlineLabel": "目標日",
+  "goalNoDeadline": "目標日なし",
+  "goalNoGoalsTitle": "目標はまだありません",
+  "goalNoGoalsDesc": "旅行やガジェット、結婚式などの目標を作り、必要なものをリストにして進み具合を確認しましょう。",
+  "goalSaved": "目標を保存しました",
+  "deleteGoalTitle": "この目標を削除しますか？",
+  "deleteGoalDesc": "チェックリストも削除されます。",
+  "goalFundedOf": "{funded} / {target}",
+  "@goalFundedOf": {
+    "placeholders": {
+      "funded": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSavedLabel": "貯めた額",
+  "goalBoughtLabel": "購入済み",
+  "goalRemainingLabel": "残り",
+  "goalPerMonth": "期日に間に合わせるには毎月 {amount} を貯めましょう",
+  "@goalPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDaysLeft": "残り日数: {count}",
+  "@goalDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalOverdue": "目標日を過ぎています",
+  "goalReached": "目標達成",
+  "goalUpdateSavings": "貯めた額を更新",
+  "goalSavingsLabel": "貯めた金額",
+  "goalChecklist": "チェックリスト",
+  "goalChecklistProgress": "{done} / {total} 完了",
+  "@goalChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addItem": "項目を追加",
+  "editItem": "項目を編集",
+  "goalItemTitleLabel": "項目",
+  "goalItemPriceLabel": "価格（任意）",
+  "goalItemLinkLabel": "お店またはリンク（任意）",
+  "goalNoItems": "チェックリストはまだ空です",
+  "goalItemRequired": "名前を入力してください",
+  "sortAdded": "追加順",
+  "sortPendingFirst": "未購入を先に",
+  "sortCheapest": "安い順",
+  "sortMostExpensive": "高い順",
+  "goalLogExpense": "支出として追加",
+  "goalItemBought": "「{title}」を購入済みにしました",
+  "@goalItemBought": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pinGoal": "ホームに固定",
+  "unpinGoal": "ホームの固定を解除",
+  "openLink": "リンクを開く",
+  "paste": "貼り付け",
+  "netFlowTitle": "収支の推移",
+  "netFlowDesc": "収入から支出を引いた累計",
+  "netFlowNeedsMoreDays": "推移を見るには2日以上の取引を追加してください",
+  "savingsRate": "貯蓄率",
+  "spendingVsPrevious": "前期間比の支出",
+  "recurringTitle": "定期的な取引",
+  "recurringDesc": "家賃・給与・サブスクを予定どおり自動で記録",
+  "recurringCount": "有効: {count}",
+  "@recurringCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addRecurring": "定期取引を追加",
+  "editRecurring": "定期取引を編集",
+  "recurringNameLabel": "名前（例：家賃）",
+  "recurringNextDateLabel": "次回の日付",
+  "recurringEndDateLabel": "終了",
+  "recurringNoEnd": "なし",
+  "recurringAutoPostTitle": "自動で追加",
+  "recurringAutoPostOnDesc": "日付になると取引に記録されます",
+  "recurringAutoPostOffDesc": "通知が届き、記録するかスキップするか選べます",
+  "recurringSaved": "定期取引を保存しました",
+  "deleteRecurringTitle": "この定期取引を削除しますか？",
+  "deleteRecurringDesc": "すでに追加された取引は残ります。",
+  "recurringEmptyTitle": "定期取引はまだありません",
+  "recurringEmptyDesc": "家賃・給与・サブスクを一度追加すれば、予定どおり記録され続けます。",
+  "recurringDueNow": "期限到来",
+  "recurringAllRules": "すべての定期取引",
+  "recurringWaitingCount": "未処理の回数: {count}",
+  "@recurringWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recurringRecordNow": "記録",
+  "recurringRecorded": "取引を記録しました",
+  "recurringNextOn": "次回: {date}",
+  "@recurringNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPaused": "一時停止中",
+  "recurringDueTitle": "本日期限: {name}",
+  "@recurringDueTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPostedCount": "記録した定期取引: {count}",
+  "@recurringPostedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDaily": "毎日",
+  "selectAccountPrompt": "アカウントを選択してください",
+  "remindersSection": "リマインダーと定期取引",
+  "dailyReminderSettingTitle": "毎日のリマインダー",
+  "dailyReminderSettingDesc": "毎日 {time}",
+  "@dailyReminderSettingDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReminderOffDesc": "支出の記録を促す通知を受け取る",
+  "dailyReminderTitle": "今日の支出を記録しましょう",
+  "dailyReminderBody": "今日の取引を追加する時間をとりましょう。",
+  "remindersChannelName": "リマインダー",
+  "notificationsDenied": "Aspends の通知がオフになっています。リマインダーを受け取るにはシステム設定で許可してください。",
+  "subcategoryOfLabel": "親カテゴリ",
+  "subcategoryNone": "なし（最上位）",
+  "budgetIncludes": "含まれるカテゴリ: {names}",
+  "@budgetIncludes": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyTitle": "{wallet} の通貨",
+  "@walletCurrencyTitle": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyDesc": "このウォレットの金額はこの通貨で入力・表示されます。",
+  "exchangeRateLabel": "1 {code} あたりの {base}",
+  "@exchangeRateLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeRateHelp": "このウォレットを合計・予算・グラフに含めるために使います。オンラインでは取得しないので、いつでも更新できます。",
+  "exchangeRateInvalid": "0 より大きいレートを入力してください",
+  "walletCurrencySaved": "ウォレットの通貨を更新しました",
+  "appColorDefault": "デフォルト",
+  "adaptiveColorDesc": "システムの色を使用します。Android 12 以降では壁紙に合わせた色になります。",
+  "netLabel": "収支",
+  "incomeVsSpendingTitle": "収入と支出",
+  "spendingByCategoryTitle": "カテゴリ別の支出",
+  "spendingByCategoryDesc": "カテゴリをタップすると下の履歴を絞り込めます",
+  "weekdayTitle": "支出の多い曜日",
+  "weekdayDesc": "曜日ごとの支出合計",
+  "showAll": "{count} 件すべて表示",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showLess": "折りたたむ",
+  "vsPreviousPeriod": "前期間比",
+  "previousPeriod": "前の期間",
+  "nextPeriod": "次の期間",
+  "jumpToCurrent": "現在の期間へ",
+  "aboutRate": "評価",
+  "aboutShare": "共有",
+  "aboutSource": "ソース",
+  "aboutSupport": "サポート",
+  "aboutShareText": "Aspends で支出を管理しています。プライベートでオフライン、しかも無料: {url}",
+  "@aboutShareText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutVersion": "バージョン",
+  "aboutVersionCopied": "バージョンをコピーしました",
+  "navTabSemantic": "{label} タブ",
+  "pressBackAgainToExit": "もう一度戻るを押すと終了します"
 }

@@ -8,21 +8,30 @@ import 'package:provider/provider.dart';
 import '../../core/view_models/transaction_view_model.dart';
 import '../../core/models/transaction.dart';
 import '../../widgets/transaction_tile.dart';
+import '../../widgets/tour_target.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 class HomeTransactionList extends StatelessWidget {
   final Map<DateTime, List<Transaction>> grouped;
 
+  /// Tour stop for the first transaction row.
+  final GlobalKey firstTxKey;
+
   const HomeTransactionList({
     super.key,
     required this.grouped,
+    required this.firstTxKey,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+    final l10n = AppLocalizations.of(context)!;
+
     final transactionViewModel = context.read<TransactionViewModel>();
     final items = transactionViewModel.homeItems;
+    // items interleaves date headers with rows; the tour points at the first row.
+    final firstTxIndex = items.indexWhere((item) => item is! DateTime);
 
     return SliverPadding(
       padding:
@@ -31,13 +40,15 @@ class HomeTransactionList extends StatelessWidget {
         itemCount: items.length,
         itemBuilder: (context, index) {
           final item = items[index];
-          
+
           if (item is DateTime) {
             final dateKey = item;
             final dateStr =
                 "${dateKey.year}-${dateKey.month.toString().padLeft(2, '0')}-${dateKey.day.toString().padLeft(2, '0')}";
-            final relativeDate = TransactionUtils.formatRelativeDate(dateStr);
-            
+            final relativeDate = TransactionUtils.formatRelativeDate(dateStr,
+                todayLabel: l10n.todayLabel,
+                yesterdayLabel: l10n.yesterdayLabel);
+
             return RepaintBoundary(
               child: Padding(
                 padding: const EdgeInsets.only(
@@ -49,8 +60,7 @@ class HomeTransactionList extends StatelessWidget {
                   style: GoogleFonts.dmSans(
                     fontWeight: FontWeight.w800,
                     color: theme.colorScheme.primary.withValues(alpha: 0.8),
-                    fontSize: ResponsiveUtils.getResponsiveFontSize(
-                        context,
+                    fontSize: ResponsiveUtils.getResponsiveFontSize(context,
                         mobile: AppTypography.fontSizeSmall,
                         tablet: AppTypography.fontSizeMedium,
                         desktop: AppTypography.fontSizeSmall + 4),
@@ -64,23 +74,36 @@ class HomeTransactionList extends StatelessWidget {
             final map = item as Map<String, dynamic>;
             final transaction = map['transaction'] as Transaction;
             final itemIndex = map['index'] as int;
-            
+
             // Add padding after the last item of a group or if we need bottom spacing
-            final isLastInGroup = index < items.length - 1 && items[index + 1] is DateTime;
+            final isLastInGroup =
+                index < items.length - 1 && items[index + 1] is DateTime;
             final isVeryLast = index == items.length - 1;
-            
+
             Widget tile = TransactionTile(
               transaction: transaction,
               index: itemIndex,
             );
-            
-            if (isLastInGroup || isVeryLast) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: AppDimensions.paddingXLarge),
+            if (index == firstTxIndex) {
+              tile = TourTarget(
+                stopKey: firstTxKey,
+                title: l10n.tourHomeTxTitle,
+                description: l10n.tourHomeTxDesc,
+                radius:
+                    BorderRadius.circular(AppDimensions.borderRadiusMinLarge),
+                autoScroll: true,
                 child: tile,
               );
             }
-            
+
+            if (isLastInGroup || isVeryLast) {
+              return Padding(
+                padding:
+                    const EdgeInsets.only(bottom: AppDimensions.paddingXLarge),
+                child: tile,
+              );
+            }
+
             return tile;
           }
         },

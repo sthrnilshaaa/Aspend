@@ -1,4 +1,6 @@
 import 'package:hive/hive.dart';
+
+import '../utils/json_reader.dart';
 part 'person.g.dart';
 
 @HiveType(typeId: 3)
@@ -20,9 +22,12 @@ class Person extends HiveObject {
         'upiId': upiId,
       };
 
+  /// A detached copy, safe to store as a new record.
+  Person copy() => Person(name: name, photoPath: photoPath, upiId: upiId);
+
   factory Person.fromJson(Map<String, dynamic> json) => Person(
-        name: json['name'],
-        photoPath: json['photoPath'],
-        upiId: json['upiId'],
+        name: JsonReader.string(json, 'name'),
+        photoPath: JsonReader.optionalString(json, 'photoPath'),
+        upiId: JsonReader.optionalString(json, 'upiId'),
       );
 }

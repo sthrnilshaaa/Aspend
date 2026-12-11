@@ -56,6 +56,7 @@
   "upiIdDesc": "قم بتعيين معرف UPI الخاص بك لطلبات الأموال",
   "upiName": "اسم العرض",
   "upiNameDesc": "اختياري: الاسم الموضح في طلب UPI",
+  "personUpiIdHelp": "UPI هي شبكة الدفع الفوري في الهند (الصيغة: name@bank). يظهر هذا الحقل فقط عندما تكون عملة التطبيق الروبية الهندية (₹).",
   "analytics": "التحليلات",
   "people": "الناس",
   "charts": "الرسوم البيانية",
@@ -83,6 +84,14 @@
   },
   "patternsIgnored": "تم تجاهل أنماط {count} بشكل دائم",
   "@patternsIgnored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transactionsCount": "{count} معاملة",
+  "@transactionsCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -125,10 +134,10 @@
   "howItWorksTitle4": "4. قفل الخصوصية المطلق",
   "howItWorksDesc4": "لا توجد خوادم ولا طلبات الويب. تتم حماية بياناتك المالية محليًا داخل وحدة تخزين الخلية المشفرة.",
   "autoDetectionSetup": "إعداد الكشف التلقائي",
-  "autoDetectionSetupDesc": "لاكتشاف المعاملات تلقائيًا، نحتاج إلى أذونات محددة. سيتم مراقبة جميع التطبيقات المصرفية والمعاملات بشكل آمن.",
-  "notificationAccess": "1. الوصول إلى الإخطار",
+  "autoDetectionSetupDesc": "لاكتشاف المعاملات تلقائيًا يحتاج Aspends إلى إذن الرسائل القصيرة. الوصول إلى الإشعارات اختياري ويلتقط أيضًا تنبيهات تطبيقات الدفع. تُقرأ كل البيانات على جهازك دون اتصال تمامًا — لا تُرفع رسائلك ولا تُشارك أبدًا.",
+  "notificationAccess": "2. الوصول إلى الإخطار (اختياري)",
   "notificationAccessDesc": "يسمح لنا بقراءة تنبيهات المعاملات من تطبيقات البنك والدفع.",
-  "smsPermission": "2. إذن الرسائل القصيرة",
+  "smsPermission": "1. إذن الرسائل القصيرة",
   "smsPermissionDesc": "تمكن من قراءة الرسائل القصيرة الخاصة بالمعاملات من البنك الذي تتعامل معه.",
   "finishSetup": "إنهاء الإعداد",
   "grant": "منحة",
@@ -194,6 +203,15 @@
   "readyTitle": "هل أنت مستعد للبدء؟",
   "readySubtitle": "لنبدأ رحلتك",
   "readyDesc": "أنت جاهز تمامًا! ابدأ بتتبع أموالك وتحكم في أموالك اليوم.",
+  "introFeaturesLabel": "ما يمكنك فعله",
+  "introCurrencyTitle": "اختر عملتك",
+  "introCurrencySubtitle": "كل مبلغ بعملتك",
+  "introCurrencyDesc": "اختر العملة التي تستخدمها يوميًا. سنعرض كل مبلغ بها — ويمكنك تغييرها في أي وقت من الإعدادات.",
+  "introCurrencyDetectedLabel": "تم اكتشافها من جهازك",
+  "introTrustOffline": "100% على الجهاز",
+  "introTrustPrivate": "لا يُرفع أي شيء أبدًا",
+  "introTrustControl": "يمكن إيقافه في أي وقت",
+  "introAutoDetectOffLabel": "الكشف التلقائي متوقف",
   "settingUpApp": "جارٍ إعداد تطبيقك...",
   "skip": "يتخطى",
   "next": "التالي",
@@ -282,10 +300,10 @@
   "listeningHint": "جاري الاستماع...",
   "keepSpeaking": "استمر في الحديث...",
   "done": "منتهي",
-  "fullBackupTitle": "النسخ الاحتياطي الكامل (JSON)",
-  "fullBackupDesc": "النسخ الاحتياطي لجميع البيانات إلى JSON",
-  "restoreBackupTitle": "استعادة النسخة الاحتياطية (JSON)",
-  "restoreBackupDesc": "استعادة كافة البيانات من النسخة الاحتياطية JSON",
+  "fullBackupTitle": "نسخة احتياطية كاملة",
+  "fullBackupDesc": "احفظ كل البيانات وصور الإيصالات في ملف واحد",
+  "restoreBackupTitle": "استعادة نسخة احتياطية",
+  "restoreBackupDesc": "استعد بياناتك من ملف نسخة احتياطية",
   "backupCompleted": "اكتمل النسخ الاحتياطي!",
   "backupFailed": "فشل النسخ الاحتياطي: {error}",
   "@backupFailed": {
@@ -379,6 +397,17 @@
   "showDetectionHistorySubtitle": "عرض سجلات تفصيلية للمعاملات المكتشفة",
   "autoDeleteUndetectedTitle": "الحذف التلقائي للسجل غير المكتشف",
   "autoDeleteUndetectedSubtitle": "حذف العناصر غير المكتشفة بعد 12 ساعة",
+  "detectionKeywordsTitle": "الكلمات المفتاحية للكشف",
+  "detectionKeywordsSubtitle": "الكلمات التي تُفعّل الكشف التلقائي",
+  "detectionKeywordsSheetDesc": "تتم مطابقة هذه الكلمات أو العبارات القصيرة مع رسائل البنك الواردة للكشف تلقائيًا عن معاملات الدخل (أخضر) والمصروفات (أحمر). اضغط على أي كلمة لتعديلها أو حذفها.",
+  "keywordsInYourLanguage": "بلغتك",
+  "keywordsEnglishSection": "الإنجليزية",
+  "keywordsOtherSection": "أخرى",
+  "noKeywordsYet": "لا توجد كلمات مفتاحية بعد",
+  "addKeywordTitle": "إضافة كلمة مفتاحية",
+  "keywordHint": "مثال: تم الإيداع، أو عبارة قصيرة مثل \"تم استلام المبلغ\"",
+  "editKeywordTitle": "تعديل الكلمة المفتاحية",
+  "removeKeyword": "إزالة الكلمة المفتاحية",
   "testParserDiagnosticTitle": "تشخيص اختبار المحلل",
   "testParserDiagnosticDesc": "أدخل نص إشعار كعينة لترى كيف يتعامل المحلل معه.",
   "pasteNotificationHint": "الصق نص الإشعار هنا...",
@@ -481,6 +510,7 @@
       }
     }
   },
+  "chooseIconLabel": "اختر أيقونة",
   "monthlyLimitSubtitle": "الحد الشهري: {budget}",
   "@monthlyLimitSubtitle": {
     "placeholders": {
@@ -648,27 +678,463 @@
   "lowestLabel": "الأدنى",
   "glassBlurEffectsTitle": "تأثيرات الضبابية الزجاجية",
   "glassBlurEffectsSubtitle": "تأثير ضبابي ناعم على اللوحات الزجاجية ومربعات الحوار — يستهلك المزيد من قدرة المعالجة، لذا أوقفه على الأجهزة القديمة لأداء أكثر سلاسة.",
-  "tourBalanceCardTitle": "Your Balance",
-  "tourBalanceCardDesc": "Tap for income & expense details. Long-press to edit your starting balance.",
-  "tourAddIncomeTitle": "Add Income",
-  "tourAddIncomeDesc": "Log money you've received.",
-  "tourMicTitle": "Record by Voice",
-  "tourMicDesc": "Press and hold, say the amount and what it was for, then release — it's saved automatically.",
-  "tourAddExpenseTitle": "Add Expense",
-  "tourAddExpenseDesc": "Log money you've spent.",
-  "tourAddPersonTitle": "Add a Person",
-  "tourAddPersonDesc": "Track what you owe each other over time.",
-  "tourPersonCardTitle": "Open Their Ledger",
-  "tourPersonCardDesc": "Tap a card to see the full history with this person and settle up.",
-  "tourPayNowTitle": "Settle Up",
-  "tourPayNowDesc": "Pay what you owe them directly via UPI.",
-  "tourEditPersonTitle": "Edit Person",
-  "tourEditPersonDesc": "Change their name or photo.",
-  "tourDeletePersonTitle": "Careful — Long-Press Deletes",
-  "tourDeletePersonDesc": "Long-pressing this header permanently deletes this person and their history. You'll be asked to confirm first.",
-  "tourDeleteTxTitle": "Long-Press to Delete",
-  "tourDeleteTxDesc": "Tap a transaction to edit it, or long-press to delete it.",
-  "replayTipsTitle": "Show Tips Again",
-  "replayTipsSubtitle": "Replay the pointer-hint tours on Home, People, and Person Details.",
-  "replayTipsDone": "Tips will show again next time you open those screens."
+  "tourBalanceCardTitle": "رصيدك",
+  "tourBalanceCardDesc": "اضغط لعرض تفاصيل الدخل والمصروفات. اضغط مطولاً لتعديل رصيدك الافتتاحي.",
+  "tourAddIncomeTitle": "إضافة دخل",
+  "tourAddIncomeDesc": "سجّل الأموال التي استلمتها.",
+  "tourMicTitle": "التسجيل بالصوت",
+  "tourMicDesc": "اضغط باستمرار وقل المبلغ والغرض ثم ارفع إصبعك — يُحفظ تلقائياً.",
+  "tourAddExpenseTitle": "إضافة مصروف",
+  "tourAddExpenseDesc": "سجّل الأموال التي أنفقتها.",
+  "tourAddPersonTitle": "إضافة شخص",
+  "tourAddPersonDesc": "تابع ما يدين به كل منكما للآخر.",
+  "tourPersonCardTitle": "افتح دفتر حسابه",
+  "tourPersonCardDesc": "اضغط على البطاقة لعرض السجل الكامل مع هذا الشخص وتسوية الحساب.",
+  "tourPayNowTitle": "تسوية الحساب",
+  "tourPayNowDesc": "ادفع ما عليك له مباشرةً عبر UPI.",
+  "tourEditPersonTitle": "تعديل الشخص",
+  "tourEditPersonDesc": "غيّر اسمه أو صورته.",
+  "tourDeletePersonTitle": "انتبه — الضغط المطوّل يحذف",
+  "tourDeletePersonDesc": "الضغط مطولاً على هذا العنوان يحذف الشخص وسجله نهائياً. سيُطلب منك التأكيد أولاً.",
+  "tourDeleteTxTitle": "اضغط مطولاً للحذف",
+  "tourDeleteTxDesc": "اضغط على المعاملة لتعديلها، أو اضغط مطولاً لحذفها.",
+  "replayTipsTitle": "إظهار النصائح مرة أخرى",
+  "replayTipsSubtitle": "أعد تشغيل الجولات الإرشادية في كل شاشة.",
+  "replayTipsDone": "ستظهر النصائح مجدداً عند فتح تلك الشاشات في المرة القادمة.",
+  "undo": "Undo",
+  "transactionDeleted": "Transaction deleted",
+  "rangeCustom": "Custom",
+  "selectDateRangeTitle": "Select Date Range",
+  "filterSectionTitle": "Filter",
+  "allCategories": "All Categories",
+  "allAccounts": "All Accounts",
+  "clearFilters": "Clear Filters",
+  "searchSettingsHint": "Search settings",
+  "noSettingsFound": "No matching settings",
+  "micBlockedTitle": "Microphone Blocked",
+  "micBlockedDesc": "You've denied microphone access. Enable it in system settings to use voice input.",
+  "noResultsInRangeHint": "No matches in the selected range.",
+  "searchAllTime": "Search all time",
+  "exportRangeTitle": "Export Range",
+  "exportRangeAll": "All Time",
+  "exportRangeCustom": "Custom Range",
+  "hapticFeedbackTitle": "Haptic Feedback",
+  "hapticFeedbackDesc": "Vibrate on taps and actions",
+  "transferLabel": "Transfer",
+  "transferBetweenAccounts": "This is a transfer between my own accounts",
+  "toAccountLabel": "To Account",
+  "transferDesc": "Moves money between your own accounts — not counted as income or expense",
+  "accountsMustDiffer": "Choose two different accounts",
+  "multiplePeopleMentioned": "Mentioned more than one person, so this wasn't auto-linked. Add the split manually.",
+  "syncingTooltip": "Checking for new bank messages…",
+  "deleteItemTitle": "Delete this item?",
+  "deleteItemInUseDesc": "It's used by existing transactions — they'll keep their current label. This only removes it from the picker.",
+  "hideAmounts": "Hide amounts",
+  "showAmounts": "Show amounts",
+  "currencyChangeWarningTitle": "Change currency?",
+  "currencyChangeWarningDesc": "This only changes how amounts are displayed. Existing transaction amounts are not converted.",
+  "transactionTypeLabel": "Type",
+  "reviewBeforeSaving": "Review before saving",
+  "invalidAmount": "Enter a valid amount greater than zero",
+  "staleTransactionError": "Couldn't save that change — please reopen this transaction and try again.",
+  "alsoAddToMainTransactions": "Also add to main transactions",
+  "forPersonLabel": "For {name}",
+  "@forPersonLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyNameError": "Please enter a name",
+  "personNameExists": "A person with this name already exists",
+  "todayLabel": "Today",
+  "yesterdayLabel": "Yesterday",
+  "importSmsTitle": "الاستيراد من الرسائل القصيرة",
+  "importSmsSubtitle": "ابحث عن المعاملات السابقة في صندوق الرسائل القصيرة",
+  "importRangeAllTitle": "كل الرسائل",
+  "importRangeAllDesc": "فحص صندوق الرسائل القصيرة بالكامل",
+  "importRangeDateTitle": "من تاريخ محدد",
+  "importRangeDateDesc": "الفحص من تاريخ محدد حتى اليوم",
+  "importPickDateHelp": "استيراد الرسائل من",
+  "importScanning": "جارٍ فحص رسائلك…",
+  "importNothingFound": "لم يتم العثور على معاملات جديدة",
+  "importNothingFoundDesc": "لا توجد رسالة في هذه الفترة تطابق الكشف التلقائي، أو أنها موجودة بالفعل في سجلك.",
+  "importPermissionTitle": "مطلوب إذن الوصول إلى الرسائل القصيرة",
+  "importPermissionDesc": "اسمح بالوصول إلى الرسائل القصيرة ليتمكن Aspends من العثور على رسائل البنك والدفع.",
+  "importFoundCount": "تم العثور على {count}",
+  "@importFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSelectAll": "تحديد الكل",
+  "importDeselectAll": "إلغاء تحديد الكل",
+  "importConfirmButton": "استيراد المحدد ({count})",
+  "@importConfirmButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "اكتمل الاستيراد: تمت إضافة {count}",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tourWalletsTitle": "حساباتك",
+  "tourWalletsDesc": "اسحب لعرض رصيد كل حساب؛ وتتم تصفية القائمة أدناه وفقاً له. اضغط مطولاً على البطاقة لإعادة التسمية أو الحذف. البطاقة الأخيرة تضيف حساباً.",
+  "tourDetectionTitle": "الكشف التلقائي",
+  "tourDetectionDesc": "تُسجَّل رسائل البنك القصيرة وإشعارات الدفع تلقائياً. اضغط لمراجعة ما تم اكتشافه.",
+  "tourSearchTitle": "البحث والتصفية",
+  "tourSearchDesc": "ابحث في معاملاتك، أو اضغط زر التصفية للترتيب والتصفية حسب الفئة أو الحساب.",
+  "tourHomeTxTitle": "تفاصيل المعاملة",
+  "tourHomeTxDesc": "اضغط على المعاملة لعرض تفاصيلها، ثم عدّلها أو احذفها.",
+  "tourPeopleSearchTitle": "البحث والترتيب",
+  "tourPeopleSearchDesc": "ابحث عن شخص بالاسم، أو اضغط زر التصفية للترتيب حسب الاسم أو الرصيد.",
+  "tourPersonSummaryTitle": "من يدين لمن",
+  "tourPersonSummaryDesc": "يوضّح هل يدين لك هذا الشخص أم تدين له، والإجمالي الحالي.",
+  "tourRequestMoneyTitle": "طلب المال",
+  "tourRequestMoneyDesc": "اعرض رمز QR الخاص بـ UPI ليتمكن من الدفع لك فوراً.",
+  "tourPersonSortTitle": "ترتيب السجل",
+  "tourPersonSortDesc": "رتّب المعاملات حسب الأحدث أو الأقدم أو الأعلى أو الأدنى مبلغاً.",
+  "tourPersonActionsTitle": "إضافة وتسوية",
+  "tourPersonActionsDesc": "اضغط + حين يدين لك بالمزيد، أو − حين تدين له بالمزيد. «تسوية الرصيد» تجعل الإجمالي صفراً.",
+  "tourChartsRangeTitle": "اختر الفترة",
+  "tourChartsRangeDesc": "بدّل بين الكل واليوم والأسبوع والشهر والسنة — وكل ما تحتها يتغيّر تبعاً لذلك.",
+  "tourChartsStatsTitle": "الدخل والمصروفات",
+  "tourChartsStatsDesc": "اضغط على أي بطاقة لعرض المعاملات التي شكّلت الإجمالي.",
+  "tourChartsTabsTitle": "استكشف الرسوم",
+  "tourChartsTabsDesc": "المس عمودًا لرؤية أرقامه، واضغط على فئة في الأسفل لتصفية السجل.",
+  "tourSettingsSearchTitle": "البحث في الإعدادات",
+  "tourSettingsSearchDesc": "اكتب للانتقال مباشرةً إلى أي إعداد.",
+  "tourSettingsDetectionTitle": "الكشف التلقائي",
+  "tourSettingsDetectionDesc": "فعّل الكشف التلقائي من رسائل البنك القصيرة والإشعارات. تبقى جميع البيانات على هاتفك.",
+  "tourSettingsBackupTitle": "انسخ بياناتك احتياطياً",
+  "tourSettingsBackupDesc": "لا يوجد حساب أو خادم، لذا أنشئ هنا نسخة احتياطية كاملة لحماية بياناتك.",
+  "tourSettingsReplayTitle": "أعد عرض هذه النصائح",
+  "tourSettingsReplayDesc": "اضغط هنا في أي وقت لمشاهدة جميع الجولات مرة أخرى.",
+  "budgets": "الميزانيات",
+  "categoryBudgets": "ميزانيات الفئات",
+  "categoryBudgetsDesc": "حدّد حدًا للإنفاق لكل فئة",
+  "categoryBudgetsCount": "الميزانيات النشطة: {count}",
+  "@categoryBudgetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addBudget": "إضافة ميزانية",
+  "editBudget": "تعديل الميزانية",
+  "periodWeekly": "أسبوعي",
+  "periodMonthly": "شهري",
+  "periodYearly": "سنوي",
+  "budgetSpentOf": "{spent} من {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLeft": "المتبقي {amount}",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetDaysLeft": "الأيام المتبقية في هذه الفترة: {count}",
+  "@budgetDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetDailyAllowance": "يمكنك إنفاق {amount} يوميًا",
+  "@budgetDailyAllowance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNoBudgetsTitle": "لا توجد ميزانيات فئات بعد",
+  "budgetNoBudgetsDesc": "أضف حدًا لفئة وتابع المتبقي أثناء إنفاقك.",
+  "budgetDuplicate": "لهذه الفئة ميزانية بالفعل لهذه الفترة",
+  "budgetSaved": "تم حفظ الميزانية",
+  "deleteBudgetTitle": "حذف هذه الميزانية؟",
+  "deleteBudgetDesc": "لن تتأثر معاملاتك.",
+  "selectCategoryPrompt": "اختر فئة",
+  "budgetBiggestExpenses": "أكبر المصروفات",
+  "budgetNoSpendingYet": "لا مصروفات في هذه الفترة بعد",
+  "backupProtectTitle": "حماية هذه النسخة الاحتياطية؟",
+  "backupProtectDesc": "أضف كلمة مرور لتشفير ملف النسخة الاحتياطية، أو اتركها فارغة للحفظ بدونها. لا يمكن استرجاع كلمة المرور المنسية.",
+  "backupPasswordOptionalLabel": "كلمة المرور (اختياري)",
+  "backupPasswordRepeatLabel": "أعد إدخال كلمة المرور",
+  "backupPasswordMismatch": "كلمتا المرور غير متطابقتين",
+  "backupPasswordTooShort": "استخدم 8 أحرف على الأقل",
+  "backupCreateAction": "إنشاء نسخة احتياطية",
+  "backupPasswordNeededTitle": "كلمة مرور النسخة الاحتياطية",
+  "backupPasswordNeededDesc": "هذه النسخة الاحتياطية محمية بكلمة مرور.",
+  "backupPasswordWrong": "لم تفتح كلمة المرور هذه النسخة الاحتياطية",
+  "passwordLabel": "كلمة المرور",
+  "restoreAction": "استعادة",
+  "goals": "الأهداف",
+  "goalsDesc": "ادّخر لشيء ما وأشّر على ما تشتريه",
+  "goalsCount": "الأهداف: {count}",
+  "@goalsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addGoal": "إضافة هدف",
+  "editGoal": "تعديل الهدف",
+  "goalTitleLabel": "ما الغرض منه؟",
+  "goalTargetLabel": "المبلغ المستهدف (اختياري)",
+  "goalTargetHelp": "اتركه فارغًا لاستخدام مجموع القائمة",
+  "goalDeadlineLabel": "التاريخ المستهدف",
+  "goalNoDeadline": "لا يوجد تاريخ مستهدف",
+  "goalNoGoalsTitle": "لا توجد أهداف بعد",
+  "goalNoGoalsDesc": "أنشئ هدفًا لرحلة أو جهاز أو زفاف، واكتب ما تحتاجه وتابع اكتماله.",
+  "goalSaved": "تم حفظ الهدف",
+  "deleteGoalTitle": "حذف هذا الهدف؟",
+  "deleteGoalDesc": "سيتم حذف قائمته أيضًا.",
+  "goalFundedOf": "{funded} من {target}",
+  "@goalFundedOf": {
+    "placeholders": {
+      "funded": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSavedLabel": "المدّخر",
+  "goalBoughtLabel": "المشترى",
+  "goalRemainingLabel": "المتبقي",
+  "goalPerMonth": "ادّخر {amount} شهريًا لتصل في الموعد",
+  "@goalPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDaysLeft": "الأيام المتبقية: {count}",
+  "@goalDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalOverdue": "تجاوز التاريخ المستهدف",
+  "goalReached": "تم بلوغ الهدف",
+  "goalUpdateSavings": "تحديث المدّخرات",
+  "goalSavingsLabel": "المبلغ المدّخر",
+  "goalChecklist": "القائمة",
+  "goalChecklistProgress": "تم {done} من {total}",
+  "@goalChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addItem": "إضافة عنصر",
+  "editItem": "تعديل العنصر",
+  "goalItemTitleLabel": "العنصر",
+  "goalItemPriceLabel": "السعر (اختياري)",
+  "goalItemLinkLabel": "المتجر أو الرابط (اختياري)",
+  "goalNoItems": "لا شيء في القائمة بعد",
+  "goalItemRequired": "أدخل اسمًا",
+  "sortAdded": "ترتيب الإضافة",
+  "sortPendingFirst": "غير المشتراة أولًا",
+  "sortCheapest": "الأرخص",
+  "sortMostExpensive": "الأغلى",
+  "goalLogExpense": "إضافة كمصروف",
+  "goalItemBought": "تم تعليم «{title}» كمشترى",
+  "@goalItemBought": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pinGoal": "تثبيت في الرئيسية",
+  "unpinGoal": "إلغاء التثبيت من الرئيسية",
+  "openLink": "فتح الرابط",
+  "paste": "لصق",
+  "netFlowTitle": "صافي التدفق",
+  "netFlowDesc": "الإجمالي التراكمي للدخل ناقص الإنفاق",
+  "netFlowNeedsMoreDays": "أضف معاملات في أكثر من يوم لرؤية الاتجاه",
+  "savingsRate": "معدل الادخار",
+  "spendingVsPrevious": "الإنفاق مقارنة بالفترة السابقة",
+  "recurringTitle": "المعاملات المتكررة",
+  "recurringDesc": "الإيجار والراتب والاشتراكات — تُسجَّل لك في موعدها",
+  "recurringCount": "النشطة: {count}",
+  "@recurringCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addRecurring": "إضافة متكررة",
+  "editRecurring": "تعديل المتكررة",
+  "recurringNameLabel": "الاسم (مثل الإيجار)",
+  "recurringNextDateLabel": "التاريخ التالي",
+  "recurringEndDateLabel": "ينتهي",
+  "recurringNoEnd": "أبدًا",
+  "recurringAutoPostTitle": "الإضافة تلقائيًا",
+  "recurringAutoPostOnDesc": "تُسجَّل في معاملاتك عند حلول التاريخ",
+  "recurringAutoPostOffDesc": "سيتم تذكيرك ويمكنك تسجيلها أو تخطيها",
+  "recurringSaved": "تم حفظ المعاملة المتكررة",
+  "deleteRecurringTitle": "حذف هذه المعاملة المتكررة؟",
+  "deleteRecurringDesc": "المعاملات التي أضافتها سابقًا ستبقى.",
+  "recurringEmptyTitle": "لا توجد معاملات متكررة بعد",
+  "recurringEmptyDesc": "أضف الإيجار أو الراتب أو اشتراكًا مرة واحدة وسيُسجَّل في موعده دائمًا.",
+  "recurringDueNow": "مستحقة الآن",
+  "recurringAllRules": "كل المتكررة",
+  "recurringWaitingCount": "المرات المنتظرة: {count}",
+  "@recurringWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recurringRecordNow": "تسجيل",
+  "recurringRecorded": "تم تسجيل المعاملة",
+  "recurringNextOn": "التالية: {date}",
+  "@recurringNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPaused": "متوقفة مؤقتًا",
+  "recurringDueTitle": "مستحق اليوم: {name}",
+  "@recurringDueTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPostedCount": "المعاملات المتكررة المسجَّلة: {count}",
+  "@recurringPostedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDaily": "يومي",
+  "selectAccountPrompt": "اختر حسابًا",
+  "remindersSection": "التذكيرات والمتكررة",
+  "dailyReminderSettingTitle": "تذكير يومي",
+  "dailyReminderSettingDesc": "كل يوم في {time}",
+  "@dailyReminderSettingDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReminderOffDesc": "احصل على تنبيه لتسجيل إنفاقك",
+  "dailyReminderTitle": "سجّل إنفاق اليوم",
+  "dailyReminderBody": "خذ لحظة لإضافة معاملات اليوم.",
+  "remindersChannelName": "التذكيرات",
+  "notificationsDenied": "إشعارات Aspends متوقفة. اسمح بها من إعدادات النظام لتلقي التذكيرات.",
+  "subcategoryOfLabel": "فئة فرعية من",
+  "subcategoryNone": "لا شيء (المستوى الرئيسي)",
+  "budgetIncludes": "يشمل: {names}",
+  "@budgetIncludes": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyTitle": "عملة {wallet}",
+  "@walletCurrencyTitle": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyDesc": "تُدخَل مبالغ هذه المحفظة وتُعرض بهذه العملة.",
+  "exchangeRateLabel": "1 {code} بعملة {base}",
+  "@exchangeRateLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeRateHelp": "يُستخدم لإدراج هذه المحفظة في الإجماليات والميزانيات والرسوم. لا يُجلب شيء من الإنترنت — حدّثه متى شئت.",
+  "exchangeRateInvalid": "أدخل سعرًا أكبر من صفر",
+  "walletCurrencySaved": "تم تحديث عملة المحفظة",
+  "appColorDefault": "الافتراضي",
+  "adaptiveColorDesc": "يستخدم ألوان النظام. في Android 12 وما بعده تتبع خلفية الشاشة.",
+  "netLabel": "الصافي",
+  "incomeVsSpendingTitle": "الدخل مقابل الإنفاق",
+  "spendingByCategoryTitle": "الإنفاق حسب الفئة",
+  "spendingByCategoryDesc": "اضغط على فئة لتصفية السجل أدناه",
+  "weekdayTitle": "متى تنفق",
+  "weekdayDesc": "إجمالي الإنفاق حسب يوم الأسبوع",
+  "showAll": "عرض الكل ({count})",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showLess": "عرض أقل",
+  "vsPreviousPeriod": "مقابل السابق",
+  "previousPeriod": "الفترة السابقة",
+  "nextPeriod": "الفترة التالية",
+  "jumpToCurrent": "الانتقال إلى الفترة الحالية",
+  "aboutRate": "تقييم",
+  "aboutShare": "مشاركة",
+  "aboutSource": "المصدر",
+  "aboutSupport": "الدعم",
+  "aboutShareText": "أتتبع إنفاقي عبر Aspends — خاص، دون اتصال ومجاني: {url}",
+  "@aboutShareText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutVersion": "الإصدار",
+  "aboutVersionCopied": "تم نسخ الإصدار",
+  "navTabSemantic": "علامة تبويب {label}",
+  "pressBackAgainToExit": "اضغط رجوع مرة أخرى للخروج"
 }

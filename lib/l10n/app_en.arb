@@ -56,8 +56,9 @@
   "upiIdDesc": "Set your UPI ID for money requests",
   "upiName": "Display Name",
   "upiNameDesc": "Optional: Name shown in UPI request",
+  "personUpiIdHelp": "UPI is India's instant payment network (format: name@bank). This field only appears while your app currency is set to Indian Rupee (₹).",
   "analytics": "Analytics",
-  "people": "People",
+  "people": "Peoples",
   "charts": "Charts",
   "sortBy": "Sort By",
   "holdToRecord": "Hold to record transaction",
@@ -83,6 +84,14 @@
   },
   "patternsIgnored": "Permanently ignored {count} patterns",
   "@patternsIgnored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transactionsCount": "{count} transactions",
+  "@transactionsCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -125,10 +134,10 @@
   "howItWorksTitle4": "4. Ultimate Privacy Lock",
   "howItWorksDesc4": "No servers, no web requests. Your financial data is protected locally inside encrypted Hive storage.",
   "autoDetectionSetup": "Auto-Detection Setup",
-  "autoDetectionSetupDesc": "To automatically detect transactions, Aspends requires Notification Listener and SMS permissions. This allows the app to extract transaction details completely offline. Your financial messages are processed strictly on your device and are never uploaded or shared.",
-  "notificationAccess": "1. Notification Access",
+  "autoDetectionSetupDesc": "To detect transactions automatically, Aspends needs SMS permission. Notification access is optional and also picks up alerts from payment apps. Everything is read on your device, fully offline — your messages are never uploaded or shared.",
+  "notificationAccess": "2. Notification Access (Optional)",
   "notificationAccessDesc": "Allows reading transaction notification alerts from bank and payment apps to record them automatically.",
-  "smsPermission": "2. SMS Permission",
+  "smsPermission": "1. SMS Permission",
   "smsPermissionDesc": "Allows reading incoming transaction SMS alerts from your banks to record them automatically.",
   "finishSetup": "Finish Setup",
   "grant": "Grant",
@@ -194,6 +203,15 @@
   "readyTitle": "Ready to Start?",
   "readySubtitle": "Let's begin your journey",
   "readyDesc": "You're all set! Start tracking your finances and take control of your money today.",
+  "introFeaturesLabel": "What you can do",
+  "introCurrencyTitle": "Choose Your Currency",
+  "introCurrencySubtitle": "Every amount, in your currency",
+  "introCurrencyDesc": "Pick the currency you spend in day to day. We'll format every amount to match — you can change this anytime in Settings.",
+  "introCurrencyDetectedLabel": "Detected from your device",
+  "introTrustOffline": "100% On-Device",
+  "introTrustPrivate": "Nothing Ever Uploaded",
+  "introTrustControl": "Turn Off Anytime",
+  "introAutoDetectOffLabel": "Auto-Detection Off",
   "settingUpApp": "Setting up your app...",
   "skip": "Skip",
   "next": "Next",
@@ -282,10 +300,10 @@
   "listeningHint": "Listening...",
   "keepSpeaking": "Keep speaking...",
   "done": "Done",
-  "fullBackupTitle": "Full Backup (JSON)",
-  "fullBackupDesc": "Backup all data to JSON",
-  "restoreBackupTitle": "Restore Backup (JSON)",
-  "restoreBackupDesc": "Restore all data from JSON backup",
+  "fullBackupTitle": "Full Backup",
+  "fullBackupDesc": "Save all data and receipt photos to one file",
+  "restoreBackupTitle": "Restore Backup",
+  "restoreBackupDesc": "Restore your data from a backup file",
   "backupCompleted": "Backup completed!",
   "backupFailed": "Backup failed: {error}",
   "@backupFailed": {
@@ -379,6 +397,17 @@
   "showDetectionHistorySubtitle": "View detailed logs of detected transactions",
   "autoDeleteUndetectedTitle": "Auto-delete undetected history",
   "autoDeleteUndetectedSubtitle": "Delete undetected items after 12 hours",
+  "detectionKeywordsTitle": "Detection Keywords",
+  "detectionKeywordsSubtitle": "Words that trigger auto-detection",
+  "detectionKeywordsSheetDesc": "These words or short phrases are matched against incoming bank messages to detect income (green) and expense (red) transactions automatically. Tap any keyword to edit or remove it.",
+  "keywordsInYourLanguage": "In Your Language",
+  "keywordsEnglishSection": "English",
+  "keywordsOtherSection": "Other",
+  "noKeywordsYet": "No keywords yet",
+  "addKeywordTitle": "Add Keyword",
+  "keywordHint": "e.g. credited, or a short phrase like 'money received'",
+  "editKeywordTitle": "Edit Keyword",
+  "removeKeyword": "Remove Keyword",
   "testParserDiagnosticTitle": "Test Parser Diagnostic",
   "testParserDiagnosticDesc": "Enter a sample notification message to see how our parser handles it.",
   "pasteNotificationHint": "Paste notification text here...",
@@ -481,6 +510,7 @@
       }
     }
   },
+  "chooseIconLabel": "Choose Icon",
   "monthlyLimitSubtitle": "Monthly limit: {budget}",
   "@monthlyLimitSubtitle": {
     "placeholders": {
@@ -669,6 +699,449 @@
   "tourDeleteTxTitle": "Long-Press to Delete",
   "tourDeleteTxDesc": "Tap a transaction to edit it, or long-press to delete it.",
   "replayTipsTitle": "Show Tips Again",
-  "replayTipsSubtitle": "Replay the pointer-hint tours on Home, People, and Person Details.",
-  "replayTipsDone": "Tips will show again next time you open those screens."
+  "replayTipsSubtitle": "Replay the pointer-hint tours on every screen.",
+  "replayTipsDone": "Tips will show again next time you open those screens.",
+  "undo": "Undo",
+  "transactionDeleted": "Transaction deleted",
+  "rangeCustom": "Custom",
+  "selectDateRangeTitle": "Select Date Range",
+  "filterSectionTitle": "Filter",
+  "allCategories": "All Categories",
+  "allAccounts": "All Accounts",
+  "clearFilters": "Clear Filters",
+  "searchSettingsHint": "Search settings",
+  "noSettingsFound": "No matching settings",
+  "micBlockedTitle": "Microphone Blocked",
+  "micBlockedDesc": "You've denied microphone access. Enable it in system settings to use voice input.",
+  "noResultsInRangeHint": "No matches in the selected range.",
+  "searchAllTime": "Search all time",
+  "exportRangeTitle": "Export Range",
+  "exportRangeAll": "All Time",
+  "exportRangeCustom": "Custom Range",
+  "hapticFeedbackTitle": "Haptic Feedback",
+  "hapticFeedbackDesc": "Vibrate on taps and actions",
+  "transferLabel": "Transfer",
+  "transferBetweenAccounts": "This is a transfer between my own accounts",
+  "toAccountLabel": "To Account",
+  "transferDesc": "Moves money between your own accounts — not counted as income or expense",
+  "accountsMustDiffer": "Choose two different accounts",
+  "multiplePeopleMentioned": "Mentioned more than one person, so this wasn't auto-linked. Add the split manually.",
+  "syncingTooltip": "Checking for new bank messages…",
+  "deleteItemTitle": "Delete this item?",
+  "deleteItemInUseDesc": "It's used by existing transactions — they'll keep their current label. This only removes it from the picker.",
+  "hideAmounts": "Hide amounts",
+  "showAmounts": "Show amounts",
+  "currencyChangeWarningTitle": "Change currency?",
+  "currencyChangeWarningDesc": "This only changes how amounts are displayed. Existing transaction amounts are not converted.",
+  "transactionTypeLabel": "Type",
+  "reviewBeforeSaving": "Review before saving",
+  "invalidAmount": "Enter a valid amount greater than zero",
+  "staleTransactionError": "Couldn't save that change — please reopen this transaction and try again.",
+  "alsoAddToMainTransactions": "Also add to main transactions",
+  "forPersonLabel": "For {name}",
+  "@forPersonLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyNameError": "Please enter a name",
+  "personNameExists": "A person with this name already exists",
+  "todayLabel": "Today",
+  "yesterdayLabel": "Yesterday",
+  "importSmsTitle": "Import from SMS",
+  "importSmsSubtitle": "Find past transactions in your SMS inbox",
+  "importRangeAllTitle": "All messages",
+  "importRangeAllDesc": "Scan your entire SMS inbox",
+  "importRangeDateTitle": "From a date",
+  "importRangeDateDesc": "Scan from a date up to today",
+  "importPickDateHelp": "Import messages from",
+  "importScanning": "Scanning your messages…",
+  "importNothingFound": "No new transactions found",
+  "importNothingFoundDesc": "No message in this range matched auto-detection, or it's already in your history.",
+  "importPermissionTitle": "SMS access needed",
+  "importPermissionDesc": "Allow SMS access so Aspends can find your bank and payment messages.",
+  "importFoundCount": "{count} found",
+  "@importFoundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSelectAll": "Select all",
+  "importDeselectAll": "Deselect all",
+  "importConfirmButton": "Import {count} selected",
+  "@importConfirmButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importDone": "Import complete: {count} added",
+  "@importDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tourWalletsTitle": "Your Accounts",
+  "tourWalletsDesc": "Swipe to see each account's balance; the list below filters to it. Long-press a card to rename or delete. The last card adds an account.",
+  "tourDetectionTitle": "Auto-Detection",
+  "tourDetectionDesc": "Bank SMS and payment notifications are logged automatically. Tap to review what was found.",
+  "tourSearchTitle": "Search & Filter",
+  "tourSearchDesc": "Search your transactions, or tap the filter button to sort and filter by category or account.",
+  "tourHomeTxTitle": "Transaction Details",
+  "tourHomeTxDesc": "Tap a transaction to see its details, then edit or delete it.",
+  "tourPeopleSearchTitle": "Search & Sort",
+  "tourPeopleSearchDesc": "Find someone by name, or tap the filter button to sort by name or by balance.",
+  "tourPersonSummaryTitle": "Who Owes Whom",
+  "tourPersonSummaryDesc": "Shows whether they owe you or you owe them, and the running total.",
+  "tourRequestMoneyTitle": "Request Money",
+  "tourRequestMoneyDesc": "Show a UPI QR code so they can pay you right away.",
+  "tourPersonSortTitle": "Sort the History",
+  "tourPersonSortDesc": "Order transactions by most recent, oldest, highest or lowest amount.",
+  "tourPersonActionsTitle": "Add & Settle",
+  "tourPersonActionsDesc": "Tap + when they owe you more, or − when you owe them more. Settle Balance squares up the total.",
+  "tourChartsRangeTitle": "Pick a Period",
+  "tourChartsRangeDesc": "Switch between All, Day, Week, Month and Year — everything below follows.",
+  "tourChartsStatsTitle": "Income & Expenses",
+  "tourChartsStatsDesc": "Tap either card to see the transactions behind the total.",
+  "tourChartsTabsTitle": "Explore the Charts",
+  "tourChartsTabsDesc": "Touch a bar to see its figures, and tap a category further down to filter the history.",
+  "tourSettingsSearchTitle": "Search Settings",
+  "tourSettingsSearchDesc": "Type to jump straight to any setting.",
+  "tourSettingsDetectionTitle": "Auto-Detection",
+  "tourSettingsDetectionDesc": "Turn on automatic detection from bank SMS and notifications. Everything stays on your phone.",
+  "tourSettingsBackupTitle": "Back Up Your Data",
+  "tourSettingsBackupDesc": "There's no account or server, so make a full backup here to keep your data safe.",
+  "tourSettingsReplayTitle": "Replay These Tips",
+  "tourSettingsReplayDesc": "Tap here any time to see every tour again.",
+  "budgets": "Budgets",
+  "categoryBudgets": "Category Budgets",
+  "categoryBudgetsDesc": "Set a spending limit for each category",
+  "categoryBudgetsCount": "Active budgets: {count}",
+  "@categoryBudgetsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addBudget": "Add Budget",
+  "editBudget": "Edit Budget",
+  "periodWeekly": "Weekly",
+  "periodMonthly": "Monthly",
+  "periodYearly": "Yearly",
+  "budgetSpentOf": "{spent} of {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetLeft": "{amount} left",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetDaysLeft": "Days left in this period: {count}",
+  "@budgetDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetDailyAllowance": "You can spend {amount} per day",
+  "@budgetDailyAllowance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetNoBudgetsTitle": "No category budgets yet",
+  "budgetNoBudgetsDesc": "Add a limit for a category and see what is left as you spend.",
+  "budgetDuplicate": "This category already has a budget for that period",
+  "budgetSaved": "Budget saved",
+  "deleteBudgetTitle": "Delete this budget?",
+  "deleteBudgetDesc": "Your transactions are not affected.",
+  "selectCategoryPrompt": "Select a category",
+  "budgetBiggestExpenses": "Biggest expenses",
+  "budgetNoSpendingYet": "Nothing spent in this period yet",
+  "backupProtectTitle": "Protect this backup?",
+  "backupProtectDesc": "Add a password to encrypt the backup file, or leave it empty to save without one. A forgotten password cannot be recovered.",
+  "backupPasswordOptionalLabel": "Password (optional)",
+  "backupPasswordRepeatLabel": "Repeat password",
+  "backupPasswordMismatch": "Passwords do not match",
+  "backupPasswordTooShort": "Use at least 8 characters",
+  "backupCreateAction": "Create backup",
+  "backupPasswordNeededTitle": "Backup password",
+  "backupPasswordNeededDesc": "This backup is password protected.",
+  "backupPasswordWrong": "That password did not open the backup",
+  "passwordLabel": "Password",
+  "restoreAction": "Restore",
+  "goals": "Goals",
+  "goalsDesc": "Save for something and tick off what you buy",
+  "goalsCount": "Goals: {count}",
+  "@goalsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addGoal": "Add Goal",
+  "editGoal": "Edit Goal",
+  "goalTitleLabel": "What is it for?",
+  "goalTargetLabel": "Target amount (optional)",
+  "goalTargetHelp": "Leave empty to use the checklist total",
+  "goalDeadlineLabel": "Target date",
+  "goalNoDeadline": "No target date",
+  "goalNoGoalsTitle": "No goals yet",
+  "goalNoGoalsDesc": "Create a goal for a trip, a gadget or a wedding, list what you need and watch it fill up.",
+  "goalSaved": "Goal saved",
+  "deleteGoalTitle": "Delete this goal?",
+  "deleteGoalDesc": "Its checklist will be deleted too.",
+  "goalFundedOf": "{funded} of {target}",
+  "@goalFundedOf": {
+    "placeholders": {
+      "funded": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSavedLabel": "Set aside",
+  "goalBoughtLabel": "Bought",
+  "goalRemainingLabel": "Still needed",
+  "goalPerMonth": "Set aside {amount} a month to get there in time",
+  "@goalPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDaysLeft": "Days left: {count}",
+  "@goalDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalOverdue": "Past its target date",
+  "goalReached": "Goal reached",
+  "goalUpdateSavings": "Update savings",
+  "goalSavingsLabel": "Amount set aside",
+  "goalChecklist": "Checklist",
+  "goalChecklistProgress": "{done} of {total} done",
+  "@goalChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addItem": "Add item",
+  "editItem": "Edit item",
+  "goalItemTitleLabel": "Item",
+  "goalItemPriceLabel": "Price (optional)",
+  "goalItemLinkLabel": "Shop or link (optional)",
+  "goalNoItems": "Nothing on the checklist yet",
+  "goalItemRequired": "Enter a name",
+  "sortAdded": "Order added",
+  "sortPendingFirst": "Not bought first",
+  "sortCheapest": "Cheapest",
+  "sortMostExpensive": "Most expensive",
+  "goalLogExpense": "Add as expense",
+  "goalItemBought": "Marked “{title}” as bought",
+  "@goalItemBought": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pinGoal": "Pin to home",
+  "unpinGoal": "Unpin from home",
+  "openLink": "Open link",
+  "paste": "Paste",
+  "netFlowTitle": "Net flow",
+  "netFlowDesc": "Running total of income minus spending",
+  "netFlowNeedsMoreDays": "Add transactions on more than one day to see the trend",
+  "savingsRate": "Savings rate",
+  "spendingVsPrevious": "Spending vs previous period",
+  "recurringTitle": "Recurring transactions",
+  "recurringDesc": "Rent, salary, subscriptions — recorded for you on schedule",
+  "recurringCount": "Active: {count}",
+  "@recurringCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addRecurring": "Add recurring",
+  "editRecurring": "Edit recurring",
+  "recurringNameLabel": "Name (e.g. Rent)",
+  "recurringNextDateLabel": "Next date",
+  "recurringEndDateLabel": "Ends",
+  "recurringNoEnd": "Never",
+  "recurringAutoPostTitle": "Add automatically",
+  "recurringAutoPostOnDesc": "Recorded in your transactions when the date arrives",
+  "recurringAutoPostOffDesc": "You'll be reminded and can record or skip it",
+  "recurringSaved": "Recurring transaction saved",
+  "deleteRecurringTitle": "Delete this recurring transaction?",
+  "deleteRecurringDesc": "Transactions it already added are kept.",
+  "recurringEmptyTitle": "Nothing recurring yet",
+  "recurringEmptyDesc": "Add rent, salary or a subscription once and it keeps being recorded on schedule.",
+  "recurringDueNow": "Due now",
+  "recurringAllRules": "All recurring",
+  "recurringWaitingCount": "Occurrences waiting: {count}",
+  "@recurringWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recurringRecordNow": "Record",
+  "recurringRecorded": "Transaction recorded",
+  "recurringNextOn": "Next: {date}",
+  "@recurringNextOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPaused": "Paused",
+  "recurringDueTitle": "Due today: {name}",
+  "@recurringDueTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringPostedCount": "Recurring transactions recorded: {count}",
+  "@recurringPostedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDaily": "Daily",
+  "selectAccountPrompt": "Select an account",
+  "remindersSection": "Reminders & Recurring",
+  "dailyReminderSettingTitle": "Daily reminder",
+  "dailyReminderSettingDesc": "Every day at {time}",
+  "@dailyReminderSettingDesc": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReminderOffDesc": "Get a nudge to log your spending",
+  "dailyReminderTitle": "Log today's spending",
+  "dailyReminderBody": "Take a moment to add today's transactions.",
+  "remindersChannelName": "Reminders",
+  "notificationsDenied": "Notifications are turned off for Aspends. Allow them in system settings to get reminders.",
+  "subcategoryOfLabel": "Sub-category of",
+  "subcategoryNone": "None (top level)",
+  "budgetIncludes": "Includes: {names}",
+  "@budgetIncludes": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyTitle": "Currency for {wallet}",
+  "@walletCurrencyTitle": {
+    "placeholders": {
+      "wallet": {
+        "type": "String"
+      }
+    }
+  },
+  "walletCurrencyDesc": "Amounts in this wallet are entered and shown in this currency.",
+  "exchangeRateLabel": "1 {code} in {base}",
+  "@exchangeRateLabel": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "exchangeRateHelp": "Used to include this wallet in totals, budgets and charts. Nothing is fetched online — update it whenever you like.",
+  "exchangeRateInvalid": "Enter a rate greater than zero",
+  "walletCurrencySaved": "Wallet currency updated",
+  "appColorDefault": "Default",
+  "adaptiveColorDesc": "Uses your system colours. On Android 12 and later they follow your wallpaper.",
+  "netLabel": "Net",
+  "incomeVsSpendingTitle": "Income vs spending",
+  "spendingByCategoryTitle": "Spending by category",
+  "spendingByCategoryDesc": "Tap a category to filter the history below",
+  "weekdayTitle": "When you spend",
+  "weekdayDesc": "Total spending by day of the week",
+  "showAll": "Show all {count}",
+  "@showAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showLess": "Show less",
+  "vsPreviousPeriod": "vs previous",
+  "previousPeriod": "Previous period",
+  "nextPeriod": "Next period",
+  "jumpToCurrent": "Go to current period",
+  "aboutRate": "Rate",
+  "aboutShare": "Share",
+  "aboutSource": "Source",
+  "aboutSupport": "Support",
+  "aboutShareText": "I track my spending with Aspends — private, offline and free: {url}",
+  "@aboutShareText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutVersion": "Version",
+  "aboutVersionCopied": "Version copied",
+  "navTabSemantic": "{label} tab",
+  "@navTabSemantic": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "pressBackAgainToExit": "Press back again to exit"
 }

@@ -1,11 +1,11 @@
-import 'dart:ui';
-import 'package:aspends_tracker/core/utils/blur_utils.dart';
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+import '../shared/widgets/glass_bottom_navigation.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:zoom_tap_animation/zoom_tap_animation.dart';
 import '../core/const/app_typography.dart';
+import 'package:aspends_tracker/core/utils/app_haptics.dart';
 
 class GlassActionButton extends StatelessWidget {
   final dynamic icon;
@@ -26,58 +26,50 @@ class GlassActionButton extends StatelessWidget {
     final theme = Theme.of(context);
     return ZoomTapAnimation(
       onTap: () {
-        HapticFeedback.lightImpact();
+        AppHaptics.lightImpact();
         onTap();
       },
-      child: ClipRRect(
-        child: ConditionalBackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-          child: Container(
-            width: 60,
-            height: 60,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-              // borderRadius: BorderRadius.circular(AppDimensions.borderRadiusLarge),
-              border: Border.all(
-                color: color.withValues(alpha: 0.5),
-                width: 0.8,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                icon is String
-                    ? SvgPicture.asset(
-                        icon,
-                        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-                        width: 20,
-                        height: 20,
-                      )
-                    : Icon(
-                        icon,
-                        color: color,
-                        size: 30,
-                        // fill: 1,
-                        // weight: 1,
-                         weight: 30,
-                      ),
-                if (label != null && label!.isNotEmpty) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    label!,
-                    style: GoogleFonts.dmSans(
-                      fontSize: AppTypography.fontSizeSmall,
-                      fontWeight: AppTypography.fontWeightBold,
-                      color: theme.colorScheme.onSurface,
+      // Same liquid-glass surface and rim as the bottom nav bar.
+      child: AdaptiveGlass(
+        shape: const LiquidOval(),
+        settings:
+            navGlassSettings(context, tint: color.withValues(alpha: 0.15)),
+        child: Container(
+          width: 60,
+          height: 60,
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              icon is String
+                  ? SvgPicture.asset(
+                      icon,
+                      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                      width: 20,
+                      height: 20,
+                    )
+                  : Icon(
+                      icon,
+                      color: color,
+                      size: 30,
+                      // fill: 1,
+                      // weight: 1,
+                      weight: 30,
                     ),
+              if (label != null && label!.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Text(
+                  label!,
+                  style: GoogleFonts.dmSans(
+                    fontSize: AppTypography.fontSizeSmall,
+                    fontWeight: AppTypography.fontWeightBold,
+                    color: theme.colorScheme.onSurface,
                   ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),
