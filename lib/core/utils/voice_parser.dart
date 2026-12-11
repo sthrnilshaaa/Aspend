@@ -48,6 +48,8 @@ class VoiceParser {
     'получил', 'пришло', 'зарплата', 'доход', 'выиграл', 'заработал',
     // Arabic
     'استلمت', 'حصلت', 'دخل', 'راتب', 'جائزة', 'كسبت', 'وارد',
+    // Persian
+    'دریافت', 'حقوق', 'درآمد', 'پاداش', 'واریز', 'برگشت', 'گرفتم',
     // Hindi/Hinglish
     'mila', 'aaya', 'mile', 'kamaya', 'stipend', 'udhaar',
     ..._requestKeywords
@@ -63,9 +65,16 @@ class VoiceParser {
     'потратил', 'оплатил', 'купил', 'расход', 'отправил',
     // Arabic
     'صرفت', 'دفعت', 'شريت', 'مصروف', 'أرسلت',
+    // Persian
+    'خرج', 'پرداخت', 'خرید', 'هزینه', 'ارسال', 'برداشت', 'پرداختم', 'خریدم',
     // Hindi/Hinglish
     'kharcha', 'diya', 'bheja', 'kharida', 'bhugtan'
   ];
+
+  static bool _matchesKeyword(String text, String kw) => RegExp(
+        r'(?:^|[^\p{L}\p{N}_])' + RegExp.escape(kw) + r'(?:$|[^\p{L}\p{N}_])',
+        unicode: true,
+      ).hasMatch(text);
 
   static VoiceParsedResult parse(String text, {List<String>? knownPeople}) {
     String lower = text.toLowerCase();
@@ -85,7 +94,7 @@ class VoiceParser {
 
     // Check for Request intent specifically
     for (var kw in _requestKeywords) {
-      if (RegExp(r'\b' + kw + r'\b').hasMatch(lower)) {
+      if (_matchesKeyword(lower, kw)) {
         isRequest = true;
         isIncome = true; // Requesting money is an income intent
         break;
@@ -94,13 +103,13 @@ class VoiceParser {
 
     if (!isRequest) {
       for (var kw in _incomeKeywords) {
-        if (RegExp(r'\b' + kw + r'\b').hasMatch(lower)) {
+        if (_matchesKeyword(lower, kw)) {
           isIncome = true;
           break;
         }
       }
       for (var kw in _expenseKeywords) {
-        if (RegExp(r'\b' + kw + r'\b').hasMatch(lower)) {
+        if (_matchesKeyword(lower, kw)) {
           isIncome = false;
           break;
         }

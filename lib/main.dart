@@ -14,6 +14,16 @@ import 'core/models/person_transaction.dart';
 import 'core/models/theme.dart';
 import 'core/models/transaction.dart';
 import 'core/models/detection_history.dart';
+import 'core/models/budget.dart';
+import 'core/models/goal.dart';
+import 'core/models/recurring_rule.dart';
+import 'core/repositories/recurring_repository.dart';
+import 'core/view_models/recurring_view_model.dart';
+import 'core/repositories/goal_repository.dart';
+import 'core/view_models/goal_view_model.dart';
+import 'core/const/app_constants.dart';
+import 'core/repositories/budget_repository.dart';
+import 'core/view_models/budget_view_model.dart';
 import 'core/repositories/transaction_repository.dart';
 import 'core/repositories/person_repository.dart';
 import 'core/repositories/settings_repository.dart';
@@ -29,9 +39,11 @@ import 'core/const/app_typography.dart';
 import 'core/const/app_dimensions.dart';
 
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await LiquidGlassWidgets.initialize();
   await initializeDateFormatting(); // Required for intl date formatting in different locales
   await Hive.initFlutter();
 
@@ -40,6 +52,10 @@ void main() async {
   Hive.registerAdapter(PersonAdapter());
   Hive.registerAdapter(PersonTransactionAdapter());
   Hive.registerAdapter(DetectionHistoryAdapter());
+  Hive.registerAdapter(BudgetAdapter());
+  Hive.registerAdapter(GoalAdapter());
+  Hive.registerAdapter(GoalItemAdapter());
+  Hive.registerAdapter(RecurringRuleAdapter());
 
   try {
     await Future.wait([
@@ -52,6 +68,14 @@ void main() async {
         Hive.openBox<PersonTransaction>('personTransactions'),
       if (!Hive.isBoxOpen('detection_history'))
         Hive.openBox<DetectionHistory>('detection_history'),
+      if (!Hive.isBoxOpen(AppConstants.budgetsBox))
+        Hive.openBox<Budget>(AppConstants.budgetsBox),
+      if (!Hive.isBoxOpen(AppConstants.goalsBox))
+        Hive.openBox<Goal>(AppConstants.goalsBox),
+      if (!Hive.isBoxOpen(AppConstants.goalItemsBox))
+        Hive.openBox<GoalItem>(AppConstants.goalItemsBox),
+      if (!Hive.isBoxOpen(AppConstants.recurringBox))
+        Hive.openBox<RecurringRule>(AppConstants.recurringBox),
     ]);
   } catch (e) {
     runApp(MaterialApp(
@@ -87,6 +111,9 @@ void main() async {
   final transactionRepo = TransactionRepository();
   final personRepo = PersonRepository();
   final settingsRepo = SettingsRepository();
+  final budgetRepo = BudgetRepository();
+  final goalRepo = GoalRepository();
+  final recurringRepo = RecurringRepository();
 
   runApp(
     MultiProvider(
@@ -95,8 +122,22 @@ void main() async {
         ChangeNotifierProvider(
             create: (_) => TransactionViewModel(transactionRepo, settingsRepo)),
         ChangeNotifierProvider(create: (_) => PersonViewModel(personRepo)),
+        ChangeNotifierProvider(create: (_) => BudgetViewModel(budgetRepo)),
+        ChangeNotifierProvider(create: (_) => GoalViewModel(goalRepo)),
+        ChangeNotifierProvider(
+            create: (_) => RecurringViewModel(recurringRepo)),
       ],
-      child: const MyApp(),
+      child: LiquidGlassWidgets.wrap(
+        adaptiveQuality: true,
+        // The minimal tier swaps the glass rim for a flat border mid-session.
+        adaptiveConfig: const GlassAdaptiveScopeConfig(
+          initialQuality: GlassQuality.standard,
+          minQuality: GlassQuality.standard,
+        ),
+        respectSystemAccessibility: true,
+        brightnessResolver: Theme.maybeBrightnessOf,
+        child: const MyApp(),
+      ),
     ),
   );
 }
@@ -199,7 +240,6 @@ class MyApp extends StatelessWidget {
           );
         }
 
-
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
@@ -236,6 +276,7 @@ class MyApp extends StatelessWidget {
               Locale('ar', ''),
               Locale('pt', ''),
               Locale('ru', ''),
+              Locale('fa', ''),
             ],
             home: SplashScreen(
               isDarkMode: themeViewModel.isDarkMode,

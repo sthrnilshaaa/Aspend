@@ -156,6 +156,10 @@ class AppCurrencies {
       code: 'ISK', symbol: 'kr', name: 'Icelandic Króna', flag: '🇮🇸');
   static const AppCurrency bgn = AppCurrency(
       code: 'BGN', symbol: 'лв', name: 'Bulgarian Lev', flag: '🇧🇬');
+  static const AppCurrency irr = AppCurrency(
+      code: 'IRR', symbol: '﷼', name: 'Iranian Rial', flag: '🇮🇷');
+  static const AppCurrency irt = AppCurrency(
+      code: 'IRT', symbol: 'تومان', name: 'Iranian Toman', flag: '🇮🇷');
 
   /// Every supported currency, ordered with the most commonly used ones
   /// first — this order also drives the "Popular" section of the picker.
@@ -221,6 +225,8 @@ class AppCurrencies {
     tnd,
     isk,
     bgn,
+    irr,
+    irt,
   ];
 
   /// Codes shown in the picker's "Popular" shortcut row.
